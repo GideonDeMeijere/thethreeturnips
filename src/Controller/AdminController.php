@@ -79,7 +79,7 @@ final class AdminController extends AdminBase
                 }
                 $new = $this->app->media()->store('site', 'site', $f['tmp']);
                 if ($hero) {
-                    $this->app->media()->remove('site', 'site', $hero, $this->app->trash(), ['title' => 'Grote foto homepage']);
+                    $this->app->media()->remove('site', 'site', $hero, $this->app->trash(), ['title' => 'Grote foto homepage', 'hero' => true]);
                 }
                 $hero = $new;
             } catch (ImageRejected $e) {
