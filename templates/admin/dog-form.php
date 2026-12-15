@@ -1,0 +1,72 @@
+<?php
+use Kennel\Auth\Csrf;
+use Kennel\Content\Breeds;
+use Kennel\Media\MediaStore;
+$action = $dog ? '/beheer/honden/' . $dog['slug'] : '/beheer/honden/nieuw';
+$health = $v['health'] ?? [];
+while (count($health) < 5) { $health[] = ['label' => '', 'value' => '']; }
+?>
+<p class="crumbs"><a href="/beheer/honden">← Terug naar de honden</a></p>
+<h1><?= $dog ? e($dog['call_name']) : 'Nieuwe hond' ?></h1>
+<?php if ($dog): ?><p><a href="/honden/<?= e($dog['slug']) ?>" target="_blank" rel="noopener">Bekijk op de website</a></p><?php endif ?>
+<form method="post" action="<?= e($action) ?>" class="form">
+  <?= Csrf::field() ?>
+  <fieldset>
+    <legend>Gegevens</legend>
+    <label for="call_name">Roepnaam</label>
+    <input id="call_name" name="call_name" value="<?= e($v['call_name'] ?? '') ?>" required>
+    <label for="registered_name">Stamboomnaam (optioneel)</label>
+    <input id="registered_name" name="registered_name" value="<?= e($v['registered_name'] ?? '') ?>">
+    <label>Ras</label>
+    <div class="radio-row">
+      <?php foreach (Breeds::BREEDS as $k => $label): ?><label><input type="radio" name="breed" value="<?= $k ?>"<?= ($v['breed'] ?? '') === $k ? ' checked' : '' ?>> <?= e($label) ?></label><?php endforeach ?>
+    </div>
+    <label>Reu of teef</label>
+    <div class="radio-row">
+      <?php foreach (Breeds::SEXES as $k => $label): ?><label><input type="radio" name="sex" value="<?= $k ?>"<?= ($v['sex'] ?? '') === $k ? ' checked' : '' ?>> <?= e($label) ?></label><?php endforeach ?>
+    </div>
+    <label for="born">Geboortedatum (optioneel)</label>
+    <input id="born" name="born" type="date" value="<?= e($v['born'] ?? '') ?>">
+    <label for="color">Kleur (optioneel)</label>
+    <input id="color" name="color" value="<?= e($v['color'] ?? '') ?>">
+    <div class="check"><label><input type="checkbox" name="past" value="1"<?= !empty($v['past']) ? ' checked' : '' ?>> Uit het verleden (overleden of niet meer bij ons)</label></div>
+  </fieldset>
+  <fieldset>
+    <legend>Gezondheid</legend>
+    <p class="hint">Links wat er getest is, rechts de uitslag. Lege regels worden niet getoond.</p>
+    <?php foreach ($health as $h): ?>
+    <div class="health-row">
+      <input name="health_label[]" value="<?= e($h['label']) ?>" aria-label="Onderzoek" placeholder="Bijv. HD">
+      <input name="health_value[]" value="<?= e($h['value']) ?>" aria-label="Uitslag" placeholder="Bijv. A">
+    </div>
+    <?php endforeach ?>
+  </fieldset>
+  <fieldset>
+    <legend>Tekst (optioneel)</legend>
+    <textarea name="text" rows="6" aria-label="Tekst over de hond"><?= e($v['text'] ?? '') ?></textarea>
+  </fieldset>
+  <button class="btn big" type="submit">Opslaan</button>
+</form>
+
+<?php if ($dog): ?>
+<h2 id="fotos">Foto's van <?= e($dog['call_name']) ?></h2>
+<form method="post" action="/beheer/honden/<?= e($dog['slug']) ?>/foto" enctype="multipart/form-data" class="panel" data-uploader>
+  <?= Csrf::field() ?>
+  <label for="photo">Foto's kiezen (u kunt er meerdere tegelijk kiezen)</label>
+  <input id="photo" name="photo[]" type="file" accept="image/*" multiple>
+  <button class="btn" type="submit">Foto's toevoegen</button>
+</form>
+<div class="thumbs">
+  <?php foreach ($dog['photos'] as $id): $isProfile = $dog['profile_photo'] === $id; ?>
+  <div class="thumb<?= $isProfile ? ' cover' : '' ?>">
+    <img src="<?= e(MediaStore::url('dogs', $dog['slug'], $id, 's')) ?>" alt="" loading="lazy">
+    <?php if ($isProfile): ?><span class="badge">✔ Profielfoto</span><?php else: ?>
+    <form method="post" action="/beheer/honden/<?= e($dog['slug']) ?>/foto/<?= e($id) ?>/profiel"><?= Csrf::field() ?><button class="btn small light" type="submit">Maak profielfoto</button></form>
+    <?php endif ?>
+    <form method="post" action="/beheer/honden/<?= e($dog['slug']) ?>/foto/<?= e($id) ?>/verwijder"><?= Csrf::field() ?><button class="btn small danger" type="submit">Verwijderen</button></form>
+  </div>
+  <?php endforeach ?>
+</div>
+<h2>Hond verwijderen</h2>
+<p><a class="btn danger" href="/beheer/honden/<?= e($dog['slug']) ?>/verwijder">Deze hond verwijderen…</a></p>
+<?php endif ?>

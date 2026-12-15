@@ -91,7 +91,7 @@ final class LitterRepo
     {
         $l = self::normalize($in);
         $base = $l['name'] !== '' ? $l['name'] : $l['breed'] . '-nest-' . substr((string) ($l['born'] ?? $l['expected']), 0, 7);
-        $l['slug'] = Slug::unique($base, fn($s) => $this->find($s) !== null);
+        $l['slug'] = Slug::unique($base, fn($s) => $s === 'nieuw' || $this->find($s) !== null);
         $this->save($l);
         return $l;
     }

@@ -6,6 +6,7 @@ namespace Kennel\Controller;
 use Kennel\App;
 use Kennel\Auth\Csrf;
 use Kennel\Http\Response;
+use Kennel\Media\ImageRejected;
 
 /** Shared helpers for the /beheer controllers. */
 abstract class AdminBase
@@ -108,5 +109,37 @@ abstract class AdminBase
             !(is_uploaded_file($file['tmp']) || (defined('KENNEL_TESTING') && is_file($file['tmp']))) => 'Het uploaden is mislukt. Probeer het nog eens.',
             default => null,
         };
+    }
+
+    /**
+     * Stores every uploaded file of $field as a photo.
+     * @return array{0: string[], 1: string[]} [stored ids, Dutch error lines]
+     */
+    protected function storeUploads(string $field, string $kind, string $slug): array
+    {
+        $ids = [];
+        $errors = [];
+        foreach ($this->files($field) as $f) {
+            try {
+                $err = self::uploadError($f);
+                if ($err !== null) {
+                    throw new ImageRejected($err);
+                }
+                $ids[] = $this->app->media()->store($kind, $slug, $f['tmp']);
+            } catch (ImageRejected $e) {
+                $errors[] = $f['name'] . ': ' . $e->getMessage();
+            }
+        }
+        return [$ids, $errors];
+    }
+
+    protected function isAjax(): bool
+    {
+        return ($_POST['ajax'] ?? '') === '1';
+    }
+
+    protected function confirm(string $question, string $action, string $back): Response
+    {
+        return $this->render('admin/confirm', ['question' => $question, 'action' => $action, 'back' => $back], 'Weet u het zeker?');
     }
 }

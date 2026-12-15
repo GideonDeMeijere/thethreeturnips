@@ -5,6 +5,7 @@ use Kennel\Media\MediaStore;
 use Kennel\Util\Dates;
 use Kennel\View\Markup;
 $img = $dog['profile_photo'] ?? ($dog['photos'][0] ?? null);
+$health = array_values(array_filter($dog['health'], fn($h) => $h['value'] !== ''));
 $gallery = array_values(array_filter($dog['photos'], fn($id) => $id !== $img));
 ?>
 <section class="block">
@@ -25,10 +26,10 @@ $gallery = array_values(array_filter($dog['photos'], fn($id) => $id !== $img));
           <?php if ($dog['born']): ?><tr><th>Geboren</th><td><?= e(Dates::dutch($dog['born'])) ?></td></tr><?php endif ?>
           <?php if ($dog['color'] !== ''): ?><tr><th>Kleur</th><td><?= e($dog['color']) ?></td></tr><?php endif ?>
         </table>
-        <?php if ($dog['health']): ?>
+        <?php if ($health): ?>
         <h2 class="small">Gezondheid</h2>
         <table class="data">
-          <?php foreach ($dog['health'] as $h): ?><tr><th><?= e($h['label']) ?></th><td><?= e($h['value']) ?></td></tr><?php endforeach ?>
+          <?php foreach ($health as $h): ?><tr><th><?= e($h['label']) ?></th><td><?= e($h['value']) ?></td></tr><?php endforeach ?>
         </table>
         <?php endif ?>
       </div>

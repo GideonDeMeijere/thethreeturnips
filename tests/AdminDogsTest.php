@@ -1,0 +1,90 @@
+<?php
+declare(strict_types=1);
+
+function dog_post(array $over = []): array
+{
+    return $over + ['call_name' => 'Zoë', 'registered_name' => 'Zoë Of The Three Turnips', 'breed' => 'dalmatier', 'sex' => 'teef', 'born' => '2021-03-14', 'color' => 'Zwart-wit',
+        'health_label' => ['Gehoor (BAER)', 'HD', '', '', ''], 'health_value' => ['Tweezijdig horend', 'A', '', '', ''], 'text' => 'Lief'];
+}
+
+function fake_upload(string $field, array $paths): void
+{
+    $_FILES[$field] = ['name' => array_map('basename', $paths), 'tmp_name' => $paths, 'error' => array_fill(0, count($paths), UPLOAD_ERR_OK), 'size' => array_map('filesize', $paths), 'type' => array_fill(0, count($paths), 'image/png')];
+}
+
+function test_admin_dog_create()
+{
+    $app = admin_app();
+    admin_login();
+    assert_same(200, $app->handle('GET', '/beheer/honden/nieuw')->status);
+    $r = admin_post($app, '/beheer/honden/nieuw', dog_post());
+    assert_same('/beheer/honden/zoe', header_value($r, 'Location'));
+    $dog = $app->dogs()->find('zoe');
+    assert_same([['label' => 'Gehoor (BAER)', 'value' => 'Tweezijdig horend'], ['label' => 'HD', 'value' => 'A']], $dog['health']);
+    $page = $app->handle('GET', '/beheer/honden/zoe');
+    assert_true(str_contains($page->body, '✔ Hond opgeslagen'));
+    assert_true(str_contains($app->handle('GET', '/beheer/honden')->body, 'Zoë'));
+}
+
+function test_admin_dog_invalid_keeps_values()
+{
+    $app = admin_app();
+    admin_login();
+    $r = admin_post($app, '/beheer/honden/nieuw', dog_post(['call_name' => '', 'color' => 'Bruinig']));
+    assert_same(422, $r->status);
+    assert_true(str_contains($r->body, 'Vul een roepnaam in.'));
+    assert_true(str_contains($r->body, 'value="Bruinig"'));
+    assert_same([], $app->dogs()->all());
+}
+
+function test_admin_dog_edit_and_past()
+{
+    $app = admin_app();
+    admin_login();
+    admin_post($app, '/beheer/honden/nieuw', dog_post());
+    admin_post($app, '/beheer/honden/zoe', dog_post(['color' => 'Zwart', 'past' => '1']));
+    $d = $app->dogs()->find('zoe');
+    assert_same('Zwart', $d['color']);
+    assert_same(true, $d['past']);
+}
+
+function test_admin_dog_photos_and_delete()
+{
+    $app = admin_app();
+    admin_login();
+    admin_post($app, '/beheer/honden/nieuw', dog_post());
+    fake_upload('photo', [make_png(800, 600), make_png(600, 800)]);
+    $r = admin_post($app, '/beheer/honden/zoe/foto', []);
+    $_FILES = [];
+    assert_same('/beheer/honden/zoe#fotos', header_value($r, 'Location'));
+    $d = $app->dogs()->find('zoe');
+    assert_same(2, count($d['photos']));
+    assert_same($d['photos'][0], $d['profile_photo']);
+    admin_post($app, '/beheer/honden/zoe/foto/' . $d['photos'][1] . '/profiel', []);
+    assert_same($d['photos'][1], $app->dogs()->find('zoe')['profile_photo']);
+    admin_post($app, '/beheer/honden/zoe/foto/' . $d['photos'][1] . '/verwijder', []);
+    $d2 = $app->dogs()->find('zoe');
+    assert_same([$d['photos'][0]], $d2['photos']);
+    assert_same($d['photos'][0], $d2['profile_photo'], 'profile falls back to remaining photo');
+    // delete needs confirmation page first
+    $c = $app->handle('GET', '/beheer/honden/zoe/verwijder');
+    assert_true(str_contains($c->body, 'Weet u zeker dat u'));
+    admin_post($app, '/beheer/honden/zoe/verwijder', []);
+    assert_same(null, $app->dogs()->find('zoe'));
+    assert_same(404, $app->handle('GET', '/honden/zoe')->status);
+    $kinds = array_column($app->trash()->list(), 'kind');
+    assert_true(in_array('dog', $kinds, true));
+}
+
+function test_admin_dog_photo_ajax_json()
+{
+    $app = admin_app();
+    admin_login();
+    admin_post($app, '/beheer/honden/nieuw', dog_post());
+    fake_upload('photo', [make_png(500, 400)]);
+    $r = admin_post($app, '/beheer/honden/zoe/foto', ['ajax' => '1']);
+    $_FILES = [];
+    $j = json_decode($r->body, true);
+    assert_same(true, $j['ok']);
+    assert_true(str_starts_with($j['thumb'], '/media/dogs/zoe/'));
+}
