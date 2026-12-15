@@ -1,0 +1,14 @@
+// Alleen voor de DEMO: een statische versie van de publieke site met voorbeeldinhoud op Cloudflare.
+// Publiceren gebeurt door de GitHub-workflow .github/workflows/demo.yml (npx wrangler deploy).
+// De echte site draait met PHP op de eigen hosting van de kennel, niet hier.
+{
+  "name": "threeturnips-demo",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./build/demo",
+    "html_handling": "none",
+    "not_found_handling": "none"
+  }
+}

@@ -1,0 +1,46 @@
+name: Demo bouwen en publiceren
+
+on:
+  push:
+    branches: [main, 2026-12-15-kennel-website]
+  workflow_dispatch: # handmatig starten via het tabblad Actions
+
+# Minimale rechten: alleen de repository lezen. Publiceren gebeurt met het Cloudflare-token.
+permissions:
+  contents: read
+
+concurrency:
+  group: demo
+  cancel-in-progress: true
+
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Code ophalen
+        uses: actions/checkout@v4
+
+      - name: PHP instellen (met GD voor de voorbeeldfoto's)
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: gd, exif, fileinfo, zip
+
+      - name: Tests draaien
+        run: php tests/run.php
+
+      - name: Statische demo bouwen
+        run: bin/build-demo.sh build/demo
+
+      - name: Publiceren naar Cloudflare
+        # Geheimen staan in GitHub (Settings → Secrets and variables → Actions), nooit in de code.
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::warning::Geen CLOUDFLARE_API_TOKEN/CLOUDFLARE_ACCOUNT_ID in deze repository; de demo is gebouwd maar niet gepubliceerd."
+            exit 0
+          fi
+          npx --yes wrangler@4 deploy
