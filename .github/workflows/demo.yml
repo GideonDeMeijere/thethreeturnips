@@ -2,7 +2,7 @@ name: Demo bouwen en publiceren
 
 on:
   push:
-    branches: [main, 2026-12-15-kennel-website]
+    branches: [main, demo-php-wasm]
   workflow_dispatch: # handmatig starten via het tabblad Actions
 
 # Minimale rechten: alleen de repository lezen. Publiceren gebeurt met het Cloudflare-token.
@@ -16,12 +16,12 @@ concurrency:
 jobs:
   demo:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - name: Code ophalen
         uses: actions/checkout@v7
 
-      - name: PHP instellen (met GD voor de voorbeeldfoto's)
+      - name: PHP instellen (met GD voor de tests)
         uses: shivammathur/setup-php@v2
         with:
           php-version: "8.3"
@@ -30,8 +30,18 @@ jobs:
       - name: Tests draaien
         run: php tests/run.php
 
-      - name: Statische demo bouwen
-        run: bin/build-demo.sh build/demo
+      - name: Node instellen
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: demo/package-lock.json
+
+      - name: Demo bouwen (PHP in de browser)
+        working-directory: demo
+        run: |
+          npm ci --no-audit --no-fund
+          node build.mjs ../build/demo
 
       - name: Publiceren naar Cloudflare
         # Geheimen staan in GitHub (Settings → Secrets and variables → Actions), nooit in de code.

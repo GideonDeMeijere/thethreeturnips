@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Demo – Kennel Of The Three Turnips</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{display:flex;flex-direction:column;font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;background:#F6F6F6}
+  header{background:#1E2A44;color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px 14px}
+  header strong{font-weight:600}
+  header .where{font-family:ui-monospace,Menlo,monospace;background:#2E3D5E;border-radius:6px;padding:3px 8px;color:#DCE6FA;max-width:40ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  header .login{color:#9DBDF5}
+  header .sp{flex:1}
+  header button{font:inherit;font-weight:600;border:0;border-radius:6px;padding:6px 12px;min-height:32px;cursor:pointer;background:#9DBDF5;color:#1E2A44}
+  header button.ghost{background:transparent;color:#fff;border:1px solid #9DBDF5}
+  header button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+  main{flex:1;position:relative;min-height:0}
+  iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+  #loading{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:12px;background:#F6F6F6;color:#2B2B2B;padding:24px}
+  #loading[hidden]{display:none}
+  #loading h1{font-size:24px;margin:0}
+  #loading .bar{width:min(320px,80vw);height:6px;border-radius:3px;background:#DDE5F5;overflow:hidden;margin:0 auto}
+  #loading .bar i{display:block;height:100%;width:40%;background:#4E7BCF;animation:slide 1.2s ease-in-out infinite alternate}
+  #loading.error .bar{display:none}
+  #loading.error #status{color:#C8323A}
+  @media (max-width:600px){header{padding:6px 10px}header .where{display:none}header button{padding:4px 10px}}
+  @keyframes slide{from{transform:translateX(-60%)}to{transform:translateX(210%)}}
+  @media (prefers-reduced-motion:reduce){#loading .bar i{animation:none;width:100%}}
+</style>
+</head>
+<body>
+<header>
+  <strong>Demo</strong>
+  <span class="where" id="where">/</span>
+  <span class="login">Inloggen: <b>demo</b> / <b>demo-wachtwoord</b></span>
+  <span class="sp"></span>
+  <button type="button" data-go="/">Website</button>
+  <button type="button" data-go="/beheer">Beheer</button>
+  <button type="button" class="ghost" id="reset" title="Alles terug naar de voorbeeldinhoud">Opnieuw beginnen</button>
+</header>
+<main>
+  <iframe id="site" title="De website"></iframe>
+  <div id="loading">
+    <h1>Demo wordt gestart</h1>
+    <p>De echte website draait hier in je browser. Alles werkt: inloggen, nesten en foto's toevoegen. Wat je verandert blijft alleen in dit venster en verdwijnt bij herladen.</p>
+    <div class="bar"><i></i></div>
+    <p id="status">Even geduld…</p>
+  </div>
+</main>
+<script type="module" src="/__demo/boot.js"></script>
+</body>
+</html>

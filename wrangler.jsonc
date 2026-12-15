@@ -1,5 +1,5 @@
-// Alleen voor de DEMO: een statische versie van de publieke site met voorbeeldinhoud op Cloudflare.
-// Publiceren gebeurt door de GitHub-workflow .github/workflows/demo.yml (npx wrangler deploy).
+// Alleen voor de DEMO op Cloudflare: de echte PHP-site draait daar in de browser van de bezoeker (php-wasm).
+// Bouwen: cd demo && npm ci && node build.mjs ../build/demo. Publiceren gebeurt door .github/workflows/demo.yml.
 // De echte site draait met PHP op de eigen hosting van de kennel, niet hier.
 {
   "name": "threeturnips-demo",
@@ -8,7 +8,7 @@
   "preview_urls": false,
   "assets": {
     "directory": "./build/demo",
-    "html_handling": "auto-trailing-slash",
-    "not_found_handling": "none"
+    // Elk ander adres (zoals /beheer of /nesten/...) krijgt het demo-omhulsel; dat laadt de pagina in PHP.
+    "not_found_handling": "single-page-application"
   }
 }

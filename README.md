@@ -71,3 +71,17 @@ Gebruik `--texts-only` voor een kleine back-up zonder foto's.
 
 De lettertypes Montserrat en Poppins vallen onder de SIL Open Font License (zie `public/assets/fonts/`).
 Het NCDH-logo wordt met toestemming gebruikt, omdat de kennel lid is van de NCDH.
+
+## Online demo (Cloudflare)
+
+Om de site te laten zien en te testen staat er een demo op Cloudflare: **https://threeturnips-demo.7wstzfccrt.workers.dev**.
+Daar draait de echte PHP-code van deze repository in de browser van de bezoeker (php-wasm, PHP 8.3 met GD).
+Alles werkt, ook inloggen (`demo` / `demo-wachtwoord`) en foto's uploaden, maar wat je verandert blijft alleen
+in dat browservenster en is weg na herladen. Er worden dus nooit echte gegevens opgeslagen.
+
+- Bouwen: `cd demo && npm ci && node build.mjs ../build/demo`
+- Lokaal bekijken: serveer `build/demo` en stuur onbekende adressen naar `index.html` (zoals Cloudflare doet).
+- Publiceren: `.github/workflows/demo.yml` bij elke push naar `main` (tests, bouwen, `wrangler deploy`).
+  Nodig in GitHub: de geheimen `CLOUDFLARE_API_TOKEN` en `CLOUDFLARE_ACCOUNT_ID`.
+- Verschillen met de echte hosting: Argon2id ontbreekt in php-wasm (de demo gebruikt bcrypt) en de kopjes die
+  inbedden verbieden worden in de demo weggelaten, omdat de site daar in een kader draait.

@@ -1,0 +1,13 @@
+{
+  "name": "threeturnips-demo",
+  "private": true,
+  "description": "Demo van de kennelsite: de echte PHP-code draait in de browser (php-wasm).",
+  "type": "module",
+  "scripts": { "build": "node build.mjs" },
+  "dependencies": {
+    "@php-wasm/universal": "3.1.68",
+    "@php-wasm/web": "3.1.68",
+    "events": "3.3.0"
+  },
+  "devDependencies": { "esbuild": "0.25.12" }
+}
