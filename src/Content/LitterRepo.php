@@ -1,0 +1,221 @@
+<?php
+declare(strict_types=1);
+
+namespace Kennel\Content;
+
+use Kennel\Store\JsonStore;
+use Kennel\Util\Dates;
+use Kennel\Util\Slug;
+
+final class LitterRepo
+{
+    private const DIR = 'content/litters';
+
+    public function __construct(private JsonStore $store)
+    {
+    }
+
+    public function all(bool $includeHidden = false): array
+    {
+        $all = array_values(array_filter(array_map(fn($s) => $this->find($s), $this->store->list(self::DIR))));
+        if (!$includeHidden) {
+            $all = array_values(array_filter($all, fn($l) => !$l['hidden']));
+        }
+        usort($all, fn($a, $b) => [self::sortDate($b), $b['slug']] <=> [self::sortDate($a), $a['slug']]);
+        return $all;
+    }
+
+    public function current(): ?array
+    {
+        foreach ($this->all() as $l) {
+            if ($l['status'] !== 'geplaatst') {
+                return $l;
+            }
+        }
+        return null;
+    }
+
+    /** @return array<int, array> year => litters (newest year first) */
+    public function byYear(bool $includeHidden = false): array
+    {
+        $out = [];
+        foreach ($this->all($includeHidden) as $l) {
+            $out[(int) substr(self::sortDate($l), 0, 4)][] = $l;
+        }
+        krsort($out);
+        return $out;
+    }
+
+    public function find(string $slug): ?array
+    {
+        if (!preg_match('/^[a-z0-9-]+$/', $slug)) {
+            return null;
+        }
+        $d = $this->store->read(self::DIR . "/$slug.json");
+        return $d ? self::normalize($d) + ['slug' => $slug] : null;
+    }
+
+    public function validate(array $in): array
+    {
+        $e = [];
+        if (!isset(Breeds::BREEDS[$in['breed'] ?? ''])) {
+            $e[] = 'Kies een ras.';
+        }
+        $born = trim((string) ($in['born'] ?? ''));
+        $exp = trim((string) ($in['expected'] ?? ''));
+        if ($born === '' && $exp === '') {
+            $e[] = 'Vul een geboortedatum of een verwachte datum in.';
+        }
+        if ($born !== '' && !Dates::isValid($born)) {
+            $e[] = 'De geboortedatum klopt niet.';
+        }
+        if ($exp !== '' && !Dates::isValid($exp)) {
+            $e[] = 'De verwachte datum klopt niet.';
+        }
+        foreach (['males' => 'reutjes', 'females' => 'teefjes'] as $k => $word) {
+            $v = $in[$k] ?? 0;
+            if ($v === '' || $v === null) {
+                $v = 0;
+            }
+            if (filter_var($v, FILTER_VALIDATE_INT) === false || (int) $v < 0 || (int) $v > 20) {
+                $e[] = "Het aantal $word moet tussen 0 en 20 liggen.";
+            }
+        }
+        if (!isset(Breeds::STATUSES[$in['status'] ?? ''])) {
+            $e[] = 'Kies een status.';
+        }
+        return $e;
+    }
+
+    public function create(array $in): array
+    {
+        $l = self::normalize($in);
+        $base = $l['name'] !== '' ? $l['name'] : $l['breed'] . '-nest-' . substr((string) ($l['born'] ?? $l['expected']), 0, 7);
+        $l['slug'] = Slug::unique($base, fn($s) => $this->find($s) !== null);
+        $this->save($l);
+        return $l;
+    }
+
+    public function save(array $l): void
+    {
+        $this->store->write(self::DIR . "/{$l['slug']}.json", self::normalize($l) + ['slug' => $l['slug']]);
+    }
+
+    /** @param callable(array):array $fn */
+    public function update(string $slug, callable $fn): array
+    {
+        return $this->store->update(self::DIR . "/$slug.json", fn($d) => self::normalize($fn(self::normalize($d) + ['slug' => $slug])) + ['slug' => $slug]);
+    }
+
+    public function addPhoto(string $slug, string $date, string $id): void
+    {
+        $this->update($slug, function (array $l) use ($date, $id) {
+            $l['days'][$date][] = $id;
+            return $l;
+        });
+    }
+
+    public function removePhoto(string $slug, string $id): void
+    {
+        $this->update($slug, function (array $l) use ($id) {
+            foreach ($l['days'] as $date => $ids) {
+                $ids = array_values(array_filter($ids, fn($x) => $x !== $id));
+                if ($ids) {
+                    $l['days'][$date] = $ids;
+                } else {
+                    unset($l['days'][$date]);
+                }
+            }
+            if ($l['cover'] === $id) {
+                $l['cover'] = null;
+            }
+            return $l;
+        });
+    }
+
+    public function dateOfPhoto(array $litter, string $id): ?string
+    {
+        foreach ($litter['days'] as $date => $ids) {
+            if (in_array($id, $ids, true)) {
+                return (string) $date;
+            }
+        }
+        return null;
+    }
+
+    /** @return array<int, array{date:string,label:string,photos:string[]}> newest first */
+    public function orderedDays(array $litter): array
+    {
+        $days = $litter['days'];
+        krsort($days, SORT_STRING);
+        $out = [];
+        foreach ($days as $date => $ids) {
+            $date = (string) $date;
+            $label = $litter['born'] ? Dates::dayLabel($litter['born'], $date) : 'Voor de geboorte';
+            $out[] = ['date' => $date, 'label' => $label, 'photos' => array_values($ids)];
+        }
+        return $out;
+    }
+
+    public function photoCount(array $litter): int
+    {
+        return array_sum(array_map('count', $litter['days']));
+    }
+
+    /** Newest photo ids across all days. */
+    public function latestPhotos(array $litter, int $n): array
+    {
+        $out = [];
+        foreach ($this->orderedDays($litter) as $d) {
+            foreach (array_reverse($d['photos']) as $id) {
+                $out[] = $id;
+                if (count($out) >= $n) {
+                    return $out;
+                }
+            }
+        }
+        return $out;
+    }
+
+    public function filePath(string $slug): string
+    {
+        return $this->store->baseDir() . '/' . self::DIR . "/$slug.json";
+    }
+
+    public static function sortDate(array $l): string
+    {
+        return (string) ($l['born'] ?? $l['expected'] ?? '0000-00-00');
+    }
+
+    public static function normalize(array $in): array
+    {
+        $parent = static function ($p): array {
+            $p = is_array($p) ? $p : [];
+            $dog = isset($p['dog']) && is_string($p['dog']) && preg_match('/^[a-z0-9-]+$/', $p['dog']) ? $p['dog'] : null;
+            return ['dog' => $dog, 'name' => trim((string) ($p['name'] ?? ''))];
+        };
+        $born = trim((string) ($in['born'] ?? ''));
+        $exp = trim((string) ($in['expected'] ?? ''));
+        $days = [];
+        foreach (($in['days'] ?? []) as $date => $ids) {
+            if (Dates::isValid((string) $date) && is_array($ids) && $ids) {
+                $days[(string) $date] = array_values(array_map('strval', $ids));
+            }
+        }
+        return [
+            'name' => trim((string) ($in['name'] ?? '')),
+            'breed' => (string) ($in['breed'] ?? ''),
+            'mother' => $parent($in['mother'] ?? []),
+            'father' => $parent($in['father'] ?? []),
+            'born' => Dates::isValid($born) ? $born : null,
+            'expected' => Dates::isValid($exp) ? $exp : null,
+            'males' => max(0, min(20, (int) ($in['males'] ?? 0))),
+            'females' => max(0, min(20, (int) ($in['females'] ?? 0))),
+            'status' => isset(Breeds::STATUSES[$in['status'] ?? '']) ? $in['status'] : 'geboren',
+            'text' => trim((string) ($in['text'] ?? '')),
+            'cover' => $in['cover'] ?? null,
+            'hidden' => !empty($in['hidden']),
+            'days' => $days,
+        ];
+    }
+}
