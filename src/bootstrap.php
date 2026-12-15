@@ -25,7 +25,9 @@ function kennel_config(): array
     if ($config !== null) {
         return $config;
     }
-    $file = KENNEL_ROOT . '/config/config.php';
+    // KENNEL_CONFIG lets tests (and unusual hostings) point to another config file.
+    $env = getenv('KENNEL_CONFIG');
+    $file = is_string($env) && $env !== '' && is_file($env) ? $env : KENNEL_ROOT . '/config/config.php';
     if (!is_file($file)) {
         if (defined('KENNEL_TESTING') || PHP_SAPI === 'cli') {
             $file = KENNEL_ROOT . '/config/config.example.php';
