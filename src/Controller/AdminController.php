@@ -19,6 +19,7 @@ final class AdminController extends AdminBase
         $r->get('/beheer', $this->guard(fn() => $this->dashboard()));
         $r->get('/beheer/teksten', $this->guard(fn() => $this->texts()));
         $r->post('/beheer/teksten', $this->guard(fn() => $this->saveTexts()));
+        $r->get('/beheer/backup', $this->guard(fn() => $this->backup()));
         $r->post('/beheer/teksten/foto/{id}/verwijder', $this->guard(fn(array $p) => $this->removeAboutPhoto($p['id'])));
     }
 
@@ -117,5 +118,22 @@ final class AdminController extends AdminBase
         $this->app->site()->save(['about' => ['photos' => array_values(array_filter($site['about']['photos'], fn($x) => $x !== $id))]]);
         $this->flash('✔ Foto verwijderd. U kunt hem 30 dagen terugzetten via de prullenbak.');
         return Response::redirect('/beheer/teksten');
+    }
+
+    private function backup(): Response
+    {
+        if (!class_exists(\ZipArchive::class)) {
+            $this->flash('Back-up maken is op deze server niet mogelijk; vraag uw helper.');
+            return Response::redirect('/beheer');
+        }
+        $tmp = tempnam(sys_get_temp_dir(), 'ktb');
+        \Kennel\Backup::zip($this->app->dataDir(), $tmp);
+        register_shutdown_function(static fn() => @unlink($tmp));
+        return new Response(200, '', [
+            'Content-Type: application/zip',
+            'Content-Length: ' . filesize($tmp),
+            'Content-Disposition: attachment; filename="threeturnips-backup-' . date('Y-m-d') . '.zip"',
+            'Cache-Control: no-store',
+        ], $tmp);
     }
 }
