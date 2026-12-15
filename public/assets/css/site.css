@@ -1,0 +1,19 @@
+/*
+ * Kennel Of The Three Turnips – gekozen uitstraling: richting D "Strak en licht"
+ * (in de stijl van ncdh.nl). Gekozen door de opdrachtgever op 2026-12-15.
+ * Kleuren: achtergrond #F6F6F6, wit #FFFFFF, tekst #444444, koppen #2B2B2B,
+ * accent rood #C8323A, knoppen blauw #4E7BCF, voettekst lichtblauw #9DBDF5 met tekst #1E2A44.
+ * Letters: Montserrat (koppen, 600/700), Poppins (tekst, 400/500/600) – SIL OFL, lokaal opgeslagen.
+ */
+@font-face{font-family:Montserrat;src:url(../fonts/montserrat-latin-600-normal.woff2) format('woff2');font-weight:600;font-display:swap}
+@font-face{font-family:Montserrat;src:url(../fonts/montserrat-latin-700-normal.woff2) format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:Poppins;src:url(../fonts/poppins-latin-400-normal.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Poppins;src:url(../fonts/poppins-latin-500-normal.woff2) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:Poppins;src:url(../fonts/poppins-latin-600-normal.woff2) format('woff2');font-weight:600;font-display:swap}
+
+:root{
+  --bg:#F6F6F6;--white:#FFFFFF;--text:#444444;--head:#2B2B2B;--muted:#767676;
+  --red:#C8323A;--blue:#4E7BCF;--blue-dark:#3B64B0;--footer:#9DBDF5;--footer-text:#1E2A44;
+  --line:#E4E4E4;--radius:4px;--shadow:0 2px 12px rgba(0,0,0,.07);
+  --font-head:Montserrat,'Segoe UI',Arial,sans-serif;--font-body:Poppins,'Segoe UI',Arial,sans-serif;
+}
