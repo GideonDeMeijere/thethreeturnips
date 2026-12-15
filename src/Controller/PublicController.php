@@ -1,0 +1,145 @@
+<?php
+declare(strict_types=1);
+
+namespace Kennel\Controller;
+
+use Kennel\App;
+use Kennel\Content\Breeds;
+use Kennel\Http\Response;
+use Kennel\Http\Router;
+use Kennel\Media\MediaStore;
+use Kennel\View\Markup;
+
+final class PublicController
+{
+    public function __construct(private App $app)
+    {
+    }
+
+    public function register(Router $r): void
+    {
+        $r->get('/', fn() => $this->home());
+        $r->get('/honden', fn() => $this->dogs());
+        $r->get('/honden/{slug}', fn(array $p) => $this->dog($p['slug']));
+        $r->get('/nesten', fn() => $this->litters());
+        $r->get('/nesten/{slug}', fn(array $p) => $this->litter($p['slug']));
+        $r->get('/over-ons', fn() => $this->about());
+        $r->get('/contact', fn() => $this->contact());
+    }
+
+    private function page(string $tpl, string $title, string $active, array $vars = [], string $description = '', ?string $ogImage = null): Response
+    {
+        $site = $this->app->site()->get();
+        $vars += [
+            'app' => $this->app,
+            'site' => $site,
+            'title' => $title,
+            'active' => $active,
+            'description' => $description !== '' ? $description : 'Kennel Of The Three Turnips – fokker van dalmatiërs en whippets.',
+            'ogImage' => $ogImage ?? ($site['home']['hero'] ? MediaStore::url('site', 'site', $site['home']['hero'], 'l') : null),
+        ];
+        return Response::html($this->app->view()->render("public/$tpl", $vars, 'layout-public'));
+    }
+
+    private function home(): Response
+    {
+        $site = $this->app->site()->get();
+        $current = $this->app->litters()->current();
+        return $this->page('home', 'Home', 'home', [
+            'current' => $current,
+            'latest' => $current ? $this->app->litters()->latestPhotos($current, 6) : [],
+            'dogs' => $this->app->dogs()->all(),
+        ], self::summary($site['home']['intro']));
+    }
+
+    private function dogs(): Response
+    {
+        $groups = ['Dalmatiërs' => [], 'Whippets' => [], 'Uit het verleden' => []];
+        foreach ($this->app->dogs()->all() as $d) {
+            if ($d['past'] || $d['breed'] === 'basset') {
+                $groups['Uit het verleden'][] = $d;
+            } elseif ($d['breed'] === 'dalmatier') {
+                $groups['Dalmatiërs'][] = $d;
+            } else {
+                $groups['Whippets'][] = $d;
+            }
+        }
+        return $this->page('dogs', 'Onze honden', 'honden', ['groups' => array_filter($groups)], 'Maak kennis met onze dalmatiërs en whippets.');
+    }
+
+    private function dog(string $slug): Response
+    {
+        $dog = $this->app->dogs()->find($slug);
+        if (!$dog) {
+            return $this->app->notFound();
+        }
+        $img = $dog['profile_photo'] ?? ($dog['photos'][0] ?? null);
+        $litters = array_values(array_filter($this->app->litters()->all(), fn($l) => $l['mother']['dog'] === $slug || $l['father']['dog'] === $slug));
+        return $this->page('dog', $dog['call_name'], 'honden', ['dog' => $dog, 'litters' => $litters],
+            trim(Breeds::label($dog['breed']) . ' ' . $dog['call_name'] . ' ' . $dog['registered_name']),
+            $img ? MediaStore::url('dogs', $slug, $img, 'l') : null);
+    }
+
+    private function litters(): Response
+    {
+        $all = $this->app->litters()->all();
+        $active = array_values(array_filter($all, fn($l) => $l['status'] !== 'geplaatst'));
+        $archive = [];
+        foreach ($this->app->litters()->byYear() as $year => $ls) {
+            $ls = array_values(array_filter($ls, fn($l) => $l['status'] === 'geplaatst'));
+            if ($ls) {
+                $archive[$year] = $ls;
+            }
+        }
+        return $this->page('litters', 'Nesten', 'nesten', ['current' => $active, 'archive' => $archive], 'Onze actuele en eerdere nesten.');
+    }
+
+    private function litter(string $slug): Response
+    {
+        $l = $this->app->litters()->find($slug);
+        if (!$l || $l['hidden']) {
+            return $this->app->notFound();
+        }
+        $days = $this->app->litters()->orderedDays($l);
+        $all = ($_GET['dagen'] ?? '') === 'alle';
+        $shown = $all ? $days : array_slice($days, 0, 5);
+        $cover = $l['cover'] ?? ($this->app->litters()->latestPhotos($l, 1)[0] ?? null);
+        $parents = [];
+        foreach (['mother' => 'Moeder', 'father' => 'Vader'] as $k => $label) {
+            $p = $l[$k];
+            $dog = $p['dog'] ? $this->app->dogs()->find($p['dog']) : null;
+            $parents[$label] = ['name' => $dog ? $dog['call_name'] : $p['name'], 'url' => $dog ? '/honden/' . $dog['slug'] : null];
+        }
+        return $this->page('litter', self::litterTitle($l), 'nesten', [
+            'litter' => $l, 'days' => $shown, 'moreDays' => count($days) - count($shown), 'parents' => $parents,
+            'photoCount' => $this->app->litters()->photoCount($l),
+        ], self::summary($l['text']) ?: self::litterTitle($l), $cover ? MediaStore::url('litters', $slug, $cover, 'l') : null);
+    }
+
+    private function about(): Response
+    {
+        $site = $this->app->site()->get();
+        return $this->page('about', 'Over ons', 'over-ons', [], self::summary($site['about']['text']));
+    }
+
+    private function contact(): Response
+    {
+        return $this->page('contact', 'Contact', 'contact', [], 'Contactgegevens van Kennel Of The Three Turnips.');
+    }
+
+    public static function litterTitle(array $l): string
+    {
+        if ($l['name'] !== '') {
+            return $l['name'];
+        }
+        $d = $l['born'] ?? $l['expected'];
+        $months = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
+        return Breeds::label($l['breed']) . 'nest ' . ($d ? $months[(int) substr($d, 5, 2) - 1] . ' ' . substr($d, 0, 4) : '');
+    }
+
+    private static function summary(string $text): string
+    {
+        $plain = trim(preg_replace('/\s+/', ' ', strip_tags(Markup::toHtml($text))) ?? '');
+        return mb_strlen($plain) > 155 ? mb_substr($plain, 0, 152) . '…' : $plain;
+    }
+}

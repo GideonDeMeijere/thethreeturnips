@@ -1,0 +1,21 @@
+# Kennel Of The Three Turnips
+Options -Indexes
+DirectoryIndex index.php
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # Geen verborgen bestanden (.git, .env, ...)
+  RewriteRule (^|/)\. - [F,L]
+  # Alleen index.php mag als PHP worden uitgevoerd
+  RewriteCond %{REQUEST_URI} !^/index\.php$
+  RewriteRule \.(php\d?|phtml|phar|json|log)$ - [F,L]
+  # Alles wat geen bestaand bestand is gaat naar index.php
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteRule ^ index.php [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+  <FilesMatch "\.(css|js|woff2|svg|png|jpg|webp|ico)$">
+    Header set Cache-Control "public, max-age=604800"
+  </FilesMatch>
+</IfModule>

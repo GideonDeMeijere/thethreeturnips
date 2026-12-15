@@ -1,0 +1,58 @@
+<?php
+use Kennel\Auth\Csrf;
+use Kennel\Media\MediaStore;
+?>
+<p class="crumbs"><a href="/beheer">← Terug naar het begin</a></p>
+<h1>Teksten</h1>
+<p class="help">Een witregel begint een nieuwe alinea. **vet** maakt tekst vet. Een link: [tekst](https://www.voorbeeld.nl)</p>
+<form method="post" action="/beheer/teksten" class="form">
+  <?= Csrf::field() ?>
+  <fieldset>
+    <legend>Homepagina</legend>
+    <label for="intro">Welkomsttekst</label>
+    <textarea id="intro" name="intro" rows="7"><?= e($site['home']['intro']) ?></textarea>
+  </fieldset>
+  <fieldset>
+    <legend>Over ons</legend>
+    <label for="about">Tekst</label>
+    <textarea id="about" name="about" rows="9"><?= e($site['about']['text']) ?></textarea>
+  </fieldset>
+  <fieldset>
+    <legend>Contact</legend>
+    <label for="phone">Telefoonnummer</label>
+    <input id="phone" name="phone" value="<?= e($site['contact']['phone']) ?>" inputmode="tel">
+    <label for="email">E-mailadres</label>
+    <input id="email" name="email" type="email" value="<?= e($site['contact']['email']) ?>">
+    <label for="place">Plaats</label>
+    <input id="place" name="place" value="<?= e($site['contact']['place']) ?>">
+    <label for="puppy_text">Tekst "Interesse in een pup?"</label>
+    <textarea id="puppy_text" name="puppy_text" rows="5"><?= e($site['contact']['puppy_text']) ?></textarea>
+  </fieldset>
+  <button class="btn big" type="submit">Opslaan</button>
+</form>
+<h2>Grote foto op de homepagina</h2>
+<form method="post" action="/beheer/teksten/hero" enctype="multipart/form-data" class="panel" data-upload="/beheer/teksten/hero">
+  <?= Csrf::field() ?>
+  <?php if ($site['home']['hero']): ?><img class="preview" src="<?= e(MediaStore::url('site', 'site', $site['home']['hero'], 's')) ?>" alt="Huidige grote foto"><?php endif ?>
+  <label for="hero">Andere foto kiezen</label>
+  <input id="hero" name="photo" type="file" accept="image/*">
+  <button class="btn" type="submit">Foto vervangen</button>
+  <p class="upload-status" aria-live="polite"></p>
+</form>
+<h2>Foto's bij Over ons</h2>
+<form method="post" action="/beheer/teksten/fotos" enctype="multipart/form-data" class="panel" data-upload="/beheer/teksten/fotos">
+  <?= Csrf::field() ?>
+  <label for="about_photos">Foto's kiezen (u kunt er meerdere tegelijk kiezen)</label>
+  <input id="about_photos" name="photo[]" type="file" accept="image/*" multiple>
+  <button class="btn" type="submit">Foto's toevoegen</button>
+  <p class="upload-status" aria-live="polite"></p>
+</form>
+<?php if ($site['about']['photos']): ?>
+<div class="thumbs">
+  <?php foreach ($site['about']['photos'] as $id): ?>
+  <div class="thumb"><img src="<?= e(MediaStore::url('site', 'site', $id, 's')) ?>" alt="">
+    <form method="post" action="/beheer/teksten/foto/<?= e($id) ?>/verwijder"><?= Csrf::field() ?><button class="btn small danger" type="submit">Verwijderen</button></form>
+  </div>
+  <?php endforeach ?>
+</div>
+<?php endif ?>

@@ -1,0 +1,25 @@
+<?php
+use Kennel\Content\Breeds;
+use Kennel\Util\Dates;
+/** @var array $l @var ?array $parents */
+?>
+<ul class="facts">
+  <li><b>Ras:</b> <?= e(Breeds::label($l['breed'])) ?></li>
+  <?php if ($l['born']): ?>
+  <li><b>Geboren:</b> <?= e(Dates::dutch($l['born'])) ?></li>
+  <?php if ($l['status'] !== 'geplaatst'): $w = Dates::ageInWeeks($l['born'], Dates::today()); ?>
+  <li><b>Leeftijd:</b> <?= $w === 0 ? e(Dates::dayLabel($l['born'], Dates::today())) : $w . ' ' . ($w === 1 ? 'week' : 'weken') ?></li>
+  <?php endif ?>
+  <?php elseif ($l['expected']): ?>
+  <li><b>Verwacht:</b> rond <?= e(Dates::dutch($l['expected'])) ?></li>
+  <?php endif ?>
+  <?php if ($parents): foreach ($parents as $label => $p): if ($p['name'] === '') continue; ?>
+  <li><b><?= e($label) ?>:</b> <?= $p['url'] ? '<a href="' . e($p['url']) . '">' . e($p['name']) . '</a>' : e($p['name']) ?></li>
+  <?php endforeach; elseif ($l['mother']['name'] !== '' || $l['father']['name'] !== ''): ?>
+  <li><b>Ouders:</b> <?= e($l['mother']['name']) ?> × <?= e($l['father']['name']) ?></li>
+  <?php endif ?>
+  <?php if ($l['males'] + $l['females'] > 0): ?>
+  <li><b>Pups:</b> <?= $l['males'] ?> <?= $l['males'] === 1 ? 'reutje' : 'reutjes' ?>, <?= $l['females'] ?> <?= $l['females'] === 1 ? 'teefje' : 'teefjes' ?></li>
+  <?php endif ?>
+  <li><b>Status:</b> <?= e(Breeds::STATUSES[$l['status']]) ?></li>
+</ul>

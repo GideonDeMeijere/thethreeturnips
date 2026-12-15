@@ -1,0 +1,58 @@
+<?php
+use Kennel\View\Markup;
+$base = rtrim((string) ($app->config['base_url'] ?? ''), '/');
+$menu = ['home' => ['/', 'Home'], 'honden' => ['/honden', 'Onze honden'], 'nesten' => ['/nesten', 'Nesten'], 'over-ons' => ['/over-ons', 'Over ons'], 'contact' => ['/contact', 'Contact']];
+$c = $site['contact'] ?? [];
+?><!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><?= e($title) ?> – <?= e(KENNEL_NAME) ?></title>
+<meta name="description" content="<?= e($description ?? '') ?>">
+<meta property="og:title" content="<?= e($title) ?> – <?= e(KENNEL_NAME) ?>">
+<meta property="og:description" content="<?= e($description ?? '') ?>">
+<meta property="og:type" content="website">
+<?php if (!empty($ogImage)): ?><meta property="og:image" content="<?= e($base . $ogImage) ?>">
+<?php endif ?>
+<link rel="icon" href="/assets/img/mark.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/poppins-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/site.css">
+<script src="/assets/js/lightbox.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#inhoud">Naar de inhoud</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="logo" href="/"><img src="/assets/img/mark.svg" alt="" width="56" height="56"><span><b>Kennel Of The<br>Three Turnips</b><small>Dalmatiërs &amp; Whippets</small></span></a>
+    <nav aria-label="Hoofdmenu">
+      <?php foreach ($menu as $key => [$href, $label]): ?><a href="<?= $href ?>"<?= $active === $key ? ' class="on" aria-current="page"' : '' ?>><?= e($label) ?></a><?php endforeach ?>
+    </nav>
+  </div>
+</header>
+<main id="inhoud">
+<?= $content ?>
+</main>
+<footer class="site-footer">
+  <div class="wrap cols">
+    <div>
+      <h2>Contact</h2>
+      <p>
+        <?php if (!empty($c['phone'])): ?><a href="<?= e(tel_href($c['phone'])) ?>"><?= e($c['phone']) ?></a><br><?php endif ?>
+        <?php if (!empty($c['email'])): ?><a href="mailto:<?= e($c['email']) ?>"><?= e($c['email']) ?></a><br><?php endif ?>
+        <?= e($c['place'] ?? '') ?>
+      </p>
+    </div>
+    <div>
+      <h2>Snel naar</h2>
+      <p><a href="/honden">Onze honden</a><br><a href="/nesten">Nesten</a><br><a href="/over-ons">Over ons</a></p>
+    </div>
+    <div class="member">
+      <h2>Lid van</h2>
+      <a href="https://www.ncdh.nl/" rel="noopener"><img src="/assets/img/ncdh-logo.png" alt="Nederlandse Club voor Dalmatische Honden (NCDH)" width="90" height="92" loading="lazy"></a>
+    </div>
+  </div>
+  <div class="wrap copy">© <?= date('Y') ?> <?= e(KENNEL_NAME) ?></div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<?php
+declare(strict_types=1);
+
+namespace Kennel\Content;
+
+use Kennel\Store\JsonStore;
+use Kennel\Util\Dates;
+use Kennel\Util\Slug;
+
+final class DogRepo
+{
+    private const DIR = 'content/dogs';
+
+    public function __construct(private JsonStore $store)
+    {
+    }
+
+    public function all(): array
+    {
+        $dogs = array_map(fn($s) => $this->find($s), $this->store->list(self::DIR));
+        $dogs = array_values(array_filter($dogs));
+        $order = array_flip(array_keys(Breeds::BREEDS));
+        usort($dogs, fn($a, $b) => [(int) $a['past'], $order[$a['breed']] ?? 9, mb_strtolower($a['call_name'])]
+            <=> [(int) $b['past'], $order[$b['breed']] ?? 9, mb_strtolower($b['call_name'])]);
+        return $dogs;
+    }
+
+    public function find(string $slug): ?array
+    {
+        if (!preg_match('/^[a-z0-9-]+$/', $slug)) {
+            return null;
+        }
+        $d = $this->store->read(self::DIR . "/$slug.json");
+        return $d ? self::normalize($d) + ['slug' => $slug] : null;
+    }
+
+    /** @return string[] Dutch error messages */
+    public function validate(array $in): array
+    {
+        $e = [];
+        if (trim((string) ($in['call_name'] ?? '')) === '') {
+            $e[] = 'Vul een roepnaam in.';
+        }
+        if (!isset(Breeds::BREEDS[$in['breed'] ?? ''])) {
+            $e[] = 'Kies een ras.';
+        }
+        if (!isset(Breeds::SEXES[$in['sex'] ?? ''])) {
+            $e[] = 'Kies reu of teef.';
+        }
+        $born = trim((string) ($in['born'] ?? ''));
+        if ($born !== '' && !Dates::isValid($born)) {
+            $e[] = 'De geboortedatum klopt niet.';
+        }
+        return $e;
+    }
+
+    public function create(array $in): array
+    {
+        $dog = self::normalize($in);
+        $dog['slug'] = Slug::unique($dog['call_name'], fn($s) => $s === 'nieuw' || $this->find($s) !== null);
+        $this->save($dog);
+        return $dog;
+    }
+
+    public function save(array $dog): void
+    {
+        $dog = self::normalize($dog) + ['slug' => $dog['slug']];
+        $this->store->write(self::DIR . "/{$dog['slug']}.json", $dog);
+    }
+
+    /** Updates an existing record; returns null (and writes nothing) when it does not exist. @param callable(array):array $fn */
+    public function update(string $slug, callable $fn): ?array
+    {
+        if (!preg_match('/^[a-z0-9-]+$/', $slug)) {
+            return null;
+        }
+        return $this->store->update(self::DIR . "/$slug.json", fn($d) => $d === [] ? null : self::normalize($fn(self::normalize($d) + ['slug' => $slug])) + ['slug' => $slug]);
+    }
+
+    public function filePath(string $slug): string
+    {
+        return $this->store->baseDir() . '/' . self::DIR . "/$slug.json";
+    }
+
+    public static function normalize(array $in): array
+    {
+        $health = [];
+        foreach (($in['health'] ?? []) as $row) {
+            $label = trim((string) ($row['label'] ?? ''));
+            $value = trim((string) ($row['value'] ?? ''));
+            if ($label !== '' || $value !== '') {
+                $health[] = ['label' => $label, 'value' => $value];
+            }
+        }
+        $born = trim((string) ($in['born'] ?? ''));
+        return [
+            'call_name' => trim((string) ($in['call_name'] ?? '')),
+            'registered_name' => trim((string) ($in['registered_name'] ?? '')),
+            'breed' => (string) ($in['breed'] ?? ''),
+            'sex' => (string) ($in['sex'] ?? ''),
+            'born' => Dates::isValid($born) ? $born : null,
+            'color' => trim((string) ($in['color'] ?? '')),
+            'health' => $health,
+            'text' => trim((string) ($in['text'] ?? '')),
+            'profile_photo' => $in['profile_photo'] ?? null,
+            'photos' => array_values($in['photos'] ?? []),
+            'past' => !empty($in['past']),
+        ];
+    }
+}
