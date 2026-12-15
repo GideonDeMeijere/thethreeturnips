@@ -19,7 +19,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Code ophalen
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: PHP instellen (met GD voor de voorbeeldfoto's)
         uses: shivammathur/setup-php@v2
