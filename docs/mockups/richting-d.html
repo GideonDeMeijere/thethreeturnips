@@ -1,0 +1,59 @@
+<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Richting D: Strak en licht – Kennel Of The Three Turnips</title><style>
+@font-face{font-family:'Montserrat';src:url(fonts/montserrat-latin-600-normal.woff2) format('woff2');font-weight:600;font-display:swap}@font-face{font-family:'Montserrat';src:url(fonts/montserrat-latin-700-normal.woff2) format('woff2');font-weight:700;font-display:swap}@font-face{font-family:'Poppins';src:url(fonts/poppins-latin-300-normal.woff2) format('woff2');font-weight:300;font-display:swap}@font-face{font-family:'Poppins';src:url(fonts/poppins-latin-400-normal.woff2) format('woff2');font-weight:400;font-display:swap}@font-face{font-family:'Poppins';src:url(fonts/poppins-latin-500-normal.woff2) format('woff2');font-weight:500;font-display:swap}@font-face{font-family:'Poppins';src:url(fonts/poppins-latin-600-normal.woff2) format('woff2');font-weight:600;font-display:swap}
+:root{--bg:#F6F6F6;--white:#fff;--text:#444;--head:#2B2B2B;--red:#C8323A;--blue:#9DBDF5;--blue-d:#5B86D6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:400 17px/1.7 Poppins,sans-serif}
+h1,h2,h3{font-family:Montserrat,sans-serif;color:var(--head);font-weight:700;line-height:1.15;margin:0 0 .4em}
+h1{font-size:clamp(2.2rem,4vw,3rem)}h2{font-size:clamp(1.8rem,3.4vw,2.6rem)}h3{font-size:1.25rem}
+.wrap{max-width:1200px;margin:0 auto;padding:0 28px}
+.bar{width:90px;height:3px;background:var(--red);margin:14px 0 32px}
+header{background:var(--white);box-shadow:0 2px 10px rgba(0,0,0,.05);position:relative;z-index:2}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-top:16px;padding-bottom:16px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--head)}
+.logo .mark{width:58px;height:58px;border-radius:50%;border:2px solid var(--head);display:grid;place-items:center;font:700 13px Montserrat;background:var(--white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='%23222' fill-opacity='.14'%3E%3Cellipse cx='20' cy='25' rx='9' ry='7'/%3E%3Cellipse cx='80' cy='15' rx='6' ry='5'/%3E%3Cellipse cx='60' cy='70' rx='11' ry='8'/%3E%3Cellipse cx='15' cy='95' rx='6' ry='6'/%3E%3Cellipse cx='100' cy='95' rx='8' ry='6'/%3E%3C/g%3E%3C/svg%3E")}
+.logo b{font:700 1.1rem/1.1 Montserrat}.logo small{display:block;color:var(--red);font:500 .78rem Poppins;letter-spacing:.04em}
+nav a{font:600 .98rem Montserrat;color:var(--head);text-decoration:none;margin-left:26px;padding-bottom:6px;white-space:nowrap}
+nav a.on{border-bottom:3px solid var(--red)}
+.ph{background:#E9E9E9 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='%23222' fill-opacity='.14'%3E%3Cellipse cx='20' cy='25' rx='9' ry='7'/%3E%3Cellipse cx='80' cy='15' rx='6' ry='5'/%3E%3Cellipse cx='60' cy='70' rx='11' ry='8'/%3E%3Cellipse cx='15' cy='95' rx='6' ry='6'/%3E%3Cellipse cx='100' cy='95' rx='8' ry='6'/%3E%3C/g%3E%3C/svg%3E");display:flex;align-items:flex-end;min-height:120px;font-size:.75rem;color:#555}
+.ph span{background:rgba(255,255,255,.8);padding:2px 8px;margin:8px;border-radius:3px}
+.hero{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);background:var(--white)}
+.hero .ph{min-height:520px}.hero .txt{padding:48px 56px;align-self:center}
+.hero .sub{color:var(--red);font-size:.95rem;margin:-4px 0 22px}
+.btn{display:inline-block;background:var(--blue-d);color:#fff;text-decoration:none;font:500 1rem Poppins;padding:13px 26px;border-radius:3px;margin-top:12px}
+section{padding:72px 0}
+.nest{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:40px}
+.facts{list-style:none;padding:0;margin:0 0 18px}.facts li{padding:7px 0;border-bottom:1px solid #e4e4e4}.facts b{font-weight:600;color:var(--head)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-content:start}.grid .ph{min-height:0;aspect-ratio:3/2;border-radius:4px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:30px}
+.card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:var(--white);border-radius:4px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.07);text-decoration:none;color:var(--text)}
+.card .ph{min-height:240px}.card>div{padding:34px 36px}.card p{font-size:.95rem;margin:0 0 10px}.more{color:var(--blue-d);font-weight:500;font-size:.95rem}
+.day{background:var(--white);padding:26px 28px;border-radius:4px;margin-bottom:22px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.day h3{display:flex;align-items:baseline;gap:12px}.day h3 small{font:400 .95rem Poppins;color:#888}
+.day .grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+footer{background:var(--blue);color:#1E2A44;padding:60px 0 40px}footer h3{color:#14203A}footer .cols{display:grid;grid-template-columns:repeat(3,1fr);gap:30px}footer p{margin:0}
+.label{position:fixed;right:16px;bottom:16px;background:#222;color:#fff;padding:8px 14px;border-radius:8px;font-size:.85rem;z-index:9}
+@media (max-width:820px){.hero,.nest,.cards,.card,footer .cols{grid-template-columns:1fr}.hero .ph{min-height:280px}.hero .txt{padding:32px 24px}nav a{margin:0 16px 0 0}.day .grid{grid-template-columns:repeat(3,minmax(0,1fr))}.card .ph{min-height:200px}}
+</style></head><body>
+<div class="label">Richting D: Strak en licht</div>
+<header><div class="wrap"><a class="logo" href="#"><span class="mark">logo</span><span><b>Kennel Of The<br>Three Turnips</b><small>Dalmatiërs &amp; Whippets</small></span></a>
+<nav><a class="on" href="#">Home</a><a href="#">Onze honden</a><a href="#">Nesten</a><a href="#">Over ons</a><a href="#">Contact</a></nav></div></header>
+<div class="hero"><div class="ph "><span>grote sfeerfoto: honden aan het strand</span></div><div class="txt"><h1>Welkom</h1><p class="sub">Kennel Of The Three Turnips · Dalmatiërs &amp; Whippets</p>
+<p>Al ruim dertig jaar fokken wij met veel zorg en aandacht dalmatiërs en whippets. Onze pups groeien op in de woonkamer, midden in het gezinsleven, en gaan pas naar hun nieuwe baasje als ze daar écht klaar voor zijn.</p>
+<a class="btn" href="#">Lees meer over ons</a></div></div>
+<section><div class="wrap"><h2>Actueel nest</h2><div class="bar"></div>
+<div class="nest"><div><h3>Dalmatiërnest december 2026</h3><ul class="facts"><li><b>Geboren:</b> 3 december 2026</li><li><b>Ouders:</b> Zoë × Max</li><li><b>Pups:</b> 4 reutjes, 3 teefjes</li><li><b>Leeftijd:</b> 1 week</li></ul>
+<p>Moeder en pups maken het goed! Elke dag zetten we nieuwe foto's online.</p><a class="btn" href="#">Volg het nest dag voor dag</a></div><div class="grid"><div class="ph "><span>foto</span></div><div class="ph "><span>foto</span></div><div class="ph "><span>foto</span></div><div class="ph "><span>foto</span></div><div class="ph "><span>foto</span></div><div class="ph "><span>foto</span></div></div></div>
+</div></section>
+<section style="padding-top:0"><div class="wrap"><h2>Direct naar:</h2><div class="bar"></div><div class="cards">
+<a class="card" href="#"><div class="ph "><span>foto dalmatiër</span></div><div><h3>Onze dalmatiërs</h3><p>Maak kennis met onze honden, met hun stamboom en gezondheidsuitslagen (gehoor, HD, ED).</p><span class="more">Bekijk →</span></div></a>
+<a class="card" href="#"><div class="ph "><span>foto whippet</span></div><div><h3>Onze whippets</h3><p>Snel buiten, heerlijk rustig binnen. Bekijk onze whippets en hun uitslagen.</p><span class="more">Bekijk →</span></div></a>
+<a class="card" href="#"><div class="ph "><span>foto pups</span></div><div><h3>Nesten</h3><p>Het actuele nest en al onze eerdere nesten, ook de bassets van vroeger.</p><span class="more">Bekijk →</span></div></a>
+<a class="card" href="#"><div class="ph "><span>foto pup met baasje</span></div><div><h3>Interesse in een pup?</h3><p>Lees hoe wij pups plaatsen en neem gerust contact met ons op.</p><span class="more">Bekijk →</span></div></a>
+</div></div></section>
+<section style="background:#EFEFEF"><div class="wrap"><p style="color:var(--red);margin:0">Voorbeeld nestpagina</p><h2>Fototijdlijn</h2><div class="bar"></div>
+<div class="day"><h3>Dag 12 <small>· 14 december 2026</small></h3><div class="grid"><div class="ph "><span>foto</span></div><div class="ph "><span>foto</span></div><div class="ph "><span>foto</span></div><div class="ph "><span>foto</span></div><div class="ph "><span>foto</span></div><div class="ph "><span>foto</span></div></div></div>
+<div class="day"><h3>Dag 11 <small>· 13 december 2026</small></h3><div class="grid"><div class="ph "><span>foto</span></div><div class="ph "><span>foto</span></div><div class="ph "><span>foto</span></div><div class="ph "><span>foto</span></div><div class="ph "><span>foto</span></div><div class="ph "><span>foto</span></div></div></div>
+</div></section>
+<footer><div class="wrap"><div class="cols"><div><h3>Contact</h3><p>06-12345678<br>info@thethreeturnips.nl</p></div><div><h3>Snel naar</h3><p>Onze honden<br>Nesten<br>Over ons</p></div><div><h3>Lid van</h3><p>(rasvereniging, bijv. NCDH)</p></div></div>
+<p style="margin-top:40px;opacity:.85;font-size:.9rem">© 2026 Kennel Of The Three Turnips</p></div></footer>
+</body></html>
