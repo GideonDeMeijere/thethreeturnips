@@ -1,0 +1,76 @@
+/* Beheer – groot, rustig en duidelijk */
+@font-face{font-family:Poppins;src:url(../fonts/poppins-latin-400-normal.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Poppins;src:url(../fonts/poppins-latin-600-normal.woff2) format('woff2');font-weight:600;font-display:swap}
+@font-face{font-family:Montserrat;src:url(../fonts/montserrat-latin-700-normal.woff2) format('woff2');font-weight:700;font-display:swap}
+:root{--bg:#F4F5F7;--white:#fff;--text:#222;--muted:#555;--blue:#3B64B0;--blue-d:#2E4F8C;--red:#B3262E;--green:#1F7A3A;--line:#D6D9DE;--r:10px}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:400 19px/1.6 Poppins,'Segoe UI',Arial,sans-serif}
+h1,h2{font-family:Montserrat,'Segoe UI',Arial,sans-serif;font-weight:700;line-height:1.2}
+h1{font-size:2rem;margin:.4em 0 .5em}h2{font-size:1.45rem;margin:1.6em 0 .6em}
+a{color:var(--blue)}
+img{max-width:100%;height:auto;display:block}
+.adm-wrap{max-width:1000px;margin:0 auto;padding:0 22px}
+main.adm-wrap{padding-bottom:80px}
+.adm-header{background:var(--white);border-bottom:1px solid var(--line)}
+.adm-header .adm-wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-top:12px;padding-bottom:12px;flex-wrap:wrap}
+.adm-logo{display:flex;align-items:center;gap:12px;font:700 1.3rem Montserrat,sans-serif;color:var(--text);text-decoration:none}
+.adm-top-links{display:flex;gap:22px;align-items:center}
+.adm-top-links form{margin:0}
+.linkbtn{background:none;border:0;color:var(--blue);font:inherit;text-decoration:underline;cursor:pointer;padding:0}
+form.inline{display:inline}
+.lead{font-size:1.15rem}
+.help,.hint{color:var(--muted);font-size:.95rem}
+.crumbs{margin:22px 0 0}
+.flash{background:#E5F4EA;border:2px solid var(--green);color:#114D24;padding:16px 20px;border-radius:var(--r);margin:22px 0;font-weight:600;font-size:1.1rem}
+.errors{background:#FCEAEA;border:2px solid var(--red);color:#7A1219;padding:14px 20px;border-radius:var(--r);margin:22px 0}
+.errors ul{margin:0;padding-left:1.1em}
+.btn{display:inline-block;background:var(--blue);color:#fff;border:0;border-radius:var(--r);padding:14px 26px;font:600 1.05rem Poppins,sans-serif;text-decoration:none;cursor:pointer;min-height:52px}
+.btn:hover{background:var(--blue-d)}
+.btn.big{font-size:1.2rem;padding:18px 34px;min-height:62px}
+.btn.small{padding:8px 14px;min-height:40px;font-size:.92rem}
+.btn.light{background:var(--white);color:var(--blue);border:2px solid var(--blue)}
+.btn.danger{background:var(--red)}
+.btn.danger:hover{background:#8E1D24}
+.btn.green{background:var(--green)}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible,.tile:focus-visible{outline:4px solid #F2B705;outline-offset:2px}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;margin:26px 0}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:180px;background:var(--white);border:2px solid var(--line);border-radius:16px;font:700 1.45rem Montserrat,sans-serif;color:var(--text);text-decoration:none;text-align:center;padding:20px}
+.tile:hover{border-color:var(--blue);box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.tile.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.tile.primary:hover{background:var(--blue-d)}
+.tile .ico{font-size:2.6rem;line-height:1}
+.small-links{margin-top:30px;color:var(--muted)}
+.panel,.login-box,.form fieldset{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:26px 28px;margin:22px 0}
+.login-box{max-width:480px;margin:60px auto}
+.form fieldset legend{font:700 1.2rem Montserrat,sans-serif;padding:0 8px}
+label{display:block;font-weight:600;margin:18px 0 6px}
+input[type=text],input:not([type]),input[type=email],input[type=password],input[type=date],input[type=number],select,textarea{width:100%;font:inherit;padding:12px 14px;border:2px solid var(--line);border-radius:8px;background:#fff;color:var(--text)}
+input[type=number]{max-width:140px}
+input[type=date]{max-width:260px}
+textarea{resize:vertical}
+input[type=file]{font:inherit;font-size:1rem;padding:10px 0}
+.radio-row{display:flex;gap:26px;flex-wrap:wrap}
+.radio-row label,.check label{display:flex;align-items:center;gap:10px;font-weight:400;margin:8px 0}
+input[type=radio],input[type=checkbox]{width:24px;height:24px}
+.preview{max-width:260px;border-radius:8px;margin:6px 0}
+.list{list-style:none;padding:0;margin:20px 0}
+.list li{display:flex;justify-content:space-between;align-items:center;gap:16px;background:var(--white);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin-bottom:12px;flex-wrap:wrap}
+.list .name{font-weight:600;font-size:1.1rem}
+.list .meta{color:var(--muted);font-size:.92rem}
+.list .actions{display:flex;gap:10px;flex-wrap:wrap}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+.thumb{background:var(--white);border:1px solid var(--line);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:8px}
+.thumb img{border-radius:6px;aspect-ratio:3/2;object-fit:cover;width:100%}
+.thumb.cover{border:3px solid var(--green)}
+.thumb .badge{font-size:.8rem;color:var(--green);font-weight:600}
+.thumb form{margin:0}
+.thumb .btn{width:100%}
+.health-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px}
+.dropzone{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:240px;border:4px dashed #9AA7BD;border-radius:18px;background:var(--white);text-align:center;padding:26px;font-size:1.3rem;font-weight:600}
+.dropzone.over{border-color:var(--blue);background:#EEF3FC}
+.progress{height:28px;background:#E3E6EB;border-radius:14px;overflow:hidden;margin:20px 0 8px}
+.progress span{display:block;height:100%;width:0;background:var(--green);transition:width .2s}
+.status-line{font-size:1.25rem;font-weight:600}
+.day-label{font-size:1.15rem;font-weight:600;color:var(--green);margin-top:6px}
+.fail-list{color:var(--red)}
+@media (max-width:700px){.tiles{grid-template-columns:1fr}.tile{min-height:120px}.health-row{grid-template-columns:1fr}}

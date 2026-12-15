@@ -20,6 +20,7 @@ use Kennel\View\View;
 final class App
 {
     private array $services = [];
+    public string $method = 'GET';
 
     public function __construct(public readonly array $config)
     {
@@ -99,7 +100,7 @@ final class App
     private function controllers(): array
     {
         $list = [new MediaController($this)];
-        foreach (['PublicController', 'AdminController'] as $name) {
+        foreach (['PublicController', 'AdminController', 'AdminDogsController', 'AdminLittersController', 'AdminUploadController'] as $name) {
             $class = "Kennel\\Controller\\$name";
             if (class_exists($class)) {
                 $list[] = new $class($this);
@@ -110,6 +111,7 @@ final class App
 
     public function handle(string $method, string $path): Response
     {
+        $this->method = strtoupper($method);
         return $this->router()->dispatch($method, $path);
     }
 }

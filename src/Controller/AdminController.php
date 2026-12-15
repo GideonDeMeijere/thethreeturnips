@@ -1,0 +1,121 @@
+<?php
+declare(strict_types=1);
+
+namespace Kennel\Controller;
+
+use Kennel\Auth\Csrf;
+use Kennel\Http\Response;
+use Kennel\Http\Router;
+use Kennel\Media\ImageRejected;
+
+/** Login, dashboard, texts. */
+final class AdminController extends AdminBase
+{
+    public function register(Router $r): void
+    {
+        $r->get('/beheer/inloggen', fn() => $this->loginForm());
+        $r->post('/beheer/inloggen', fn() => $this->login());
+        $r->post('/beheer/uitloggen', $this->guard(fn() => $this->logout()));
+        $r->get('/beheer', $this->guard(fn() => $this->dashboard()));
+        $r->get('/beheer/teksten', $this->guard(fn() => $this->texts()));
+        $r->post('/beheer/teksten', $this->guard(fn() => $this->saveTexts()));
+        $r->post('/beheer/teksten/foto/{id}/verwijder', $this->guard(fn(array $p) => $this->removeAboutPhoto($p['id'])));
+    }
+
+    private function loginForm(string $error = '', int $status = 200): Response
+    {
+        $this->boot();
+        if ($this->app->auth()->check()) {
+            return Response::redirect('/beheer');
+        }
+        return $this->render('admin/login', ['error' => $error, 'user' => $this->post('user')], 'Inloggen', $status);
+    }
+
+    private function login(): Response
+    {
+        $this->boot();
+        if (!Csrf::verify($_POST['csrf'] ?? null)) {
+            return $this->loginForm('Deze pagina was verlopen. Probeer het nog eens.', 400);
+        }
+        $result = $this->app->auth()->attempt($this->post('user'), $this->post('pass'), $this->ip());
+        return match ($result) {
+            'ok' => Response::redirect('/beheer'),
+            'blocked' => $this->loginForm('Te veel pogingen. Probeer het over 15 minuten opnieuw.', 429),
+            default => $this->loginForm('Gebruikersnaam of wachtwoord klopt niet.', 401),
+        };
+    }
+
+    private function logout(): Response
+    {
+        $this->app->auth()->logout();
+        return Response::redirect('/beheer/inloggen');
+    }
+
+    private function dashboard(): Response
+    {
+        $this->app->trash()->purge();
+        return $this->render('admin/dashboard', ['current' => $this->app->litters()->current()], 'Beheer');
+    }
+
+    private function texts(array $errors = []): Response
+    {
+        return $this->render('admin/texts', ['site' => $this->app->site()->get(), 'errors' => $errors], 'Teksten');
+    }
+
+    private function saveTexts(): Response
+    {
+        $email = trim($this->post('email'));
+        if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return $this->texts(['Het e-mailadres klopt niet.']);
+        }
+        $site = $this->app->site()->get();
+        $errors = [];
+        $hero = $site['home']['hero'];
+        foreach ($this->files('hero') as $f) {
+            try {
+                $err = self::uploadError($f);
+                if ($err) {
+                    throw new ImageRejected($err);
+                }
+                $new = $this->app->media()->store('site', 'site', $f['tmp']);
+                if ($hero) {
+                    $this->app->media()->remove('site', 'site', $hero, $this->app->trash(), ['title' => 'Grote foto homepage']);
+                }
+                $hero = $new;
+            } catch (ImageRejected $e) {
+                $errors[] = $f['name'] . ': ' . $e->getMessage();
+            }
+        }
+        $about = $site['about']['photos'];
+        foreach ($this->files('about_photos') as $f) {
+            try {
+                $err = self::uploadError($f);
+                if ($err) {
+                    throw new ImageRejected($err);
+                }
+                $about[] = $this->app->media()->store('site', 'site', $f['tmp']);
+            } catch (ImageRejected $e) {
+                $errors[] = $f['name'] . ': ' . $e->getMessage();
+            }
+        }
+        $this->app->site()->save([
+            'home' => ['intro' => $this->post('intro'), 'hero' => $hero],
+            'about' => ['text' => $this->post('about'), 'photos' => $about],
+            'contact' => ['phone' => trim($this->post('phone')), 'email' => $email, 'place' => trim($this->post('place')), 'puppy_text' => $this->post('puppy_text')],
+        ]);
+        if ($errors) {
+            return $this->texts(array_merge(['De teksten zijn opgeslagen, maar niet alle foto\'s:'], $errors));
+        }
+        $this->flash('✔ Teksten opgeslagen');
+        return Response::redirect('/beheer/teksten');
+    }
+
+    private function removeAboutPhoto(string $id): Response
+    {
+        $site = $this->app->site()->get();
+        $this->app->media()->remove('site', 'site', $id, $this->app->trash(), ['title' => 'Foto bij Over ons', 'about' => true]);
+        $this->app->site()->save(['about' => ['photos' => array_values(array_filter($site['about']['photos'], fn($x) => $x !== $id))]]);
+        $this->flash('✔ Foto verwijderd. U kunt hem 30 dagen terugzetten via de prullenbak.');
+        return Response::redirect('/beheer/teksten');
+    }
+}
