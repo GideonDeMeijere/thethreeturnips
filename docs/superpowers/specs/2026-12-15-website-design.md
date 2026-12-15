@@ -1,10 +1,10 @@
-# Ontwerp: nieuwe website Kennel The Three Turnips
+# Ontwerp: nieuwe website Kennel Of The Three Turnips
 
-Datum: 2026-12-15 · Status: concept, wacht op akkoord
+Datum: 2026-12-15 · Status: goedgekeurd
 
 ## Waarom
 
-Kennel The Three Turnips (thethreeturnips.nl) wordt gerund door een ouder stel (70+).
+Kennel Of The Three Turnips (thethreeturnips.nl) wordt gerund door een ouder stel (70+).
 Ze fokken nu dalmatiërs en whippets, en vroeger ook bassets. De huidige site is
 verouderd en ziet er niet goed uit. Het beveiligingscertificaat is verlopen, dus
 bezoekers krijgen een waarschuwing of de site laadt helemaal niet.
@@ -218,6 +218,14 @@ hosting is.
 - Er zijn geautomatiseerde tests voor de kritieke onderdelen: de login en de
   blokkade, CSRF, uploadvalidatie en EXIF-verwijdering, het veilig wegschrijven van
   JSON, en de dagberekening.
+
+## Besluiten van de opdrachtgever
+
+- Naam: **Kennel Of The Three Turnips**.
+- Alleen een Nederlandse site.
+- Per nest één tekst, geen aparte kaartjes per pup.
+- De code komt op GitHub onder het persoonlijke account van de opdrachtgever
+  (het account dat aan Claude gekoppeld is).
 
 ## Randvoorwaarden en open punten
 
