@@ -5,23 +5,17 @@ use Kennel\Media\MediaStore;
 <p class="crumbs"><a href="/beheer">← Terug naar het begin</a></p>
 <h1>Teksten</h1>
 <p class="help">Een witregel begint een nieuwe alinea. **vet** maakt tekst vet. Een link: [tekst](https://www.voorbeeld.nl)</p>
-<form method="post" action="/beheer/teksten" enctype="multipart/form-data" class="form">
+<form method="post" action="/beheer/teksten" class="form">
   <?= Csrf::field() ?>
   <fieldset>
     <legend>Homepagina</legend>
     <label for="intro">Welkomsttekst</label>
     <textarea id="intro" name="intro" rows="7"><?= e($site['home']['intro']) ?></textarea>
-    <label for="hero">Grote foto op de homepagina</label>
-    <?php if ($site['home']['hero']): ?><img class="preview" src="<?= e(MediaStore::url('site', 'site', $site['home']['hero'], 's')) ?>" alt="Huidige grote foto"><?php endif ?>
-    <input id="hero" name="hero" type="file" accept="image/*">
-    <p class="hint">Kies alleen een foto als u de huidige wilt vervangen.</p>
   </fieldset>
   <fieldset>
     <legend>Over ons</legend>
     <label for="about">Tekst</label>
     <textarea id="about" name="about" rows="9"><?= e($site['about']['text']) ?></textarea>
-    <label for="about_photos">Foto's toevoegen</label>
-    <input id="about_photos" name="about_photos[]" type="file" accept="image/*" multiple>
   </fieldset>
   <fieldset>
     <legend>Contact</legend>
@@ -36,8 +30,24 @@ use Kennel\Media\MediaStore;
   </fieldset>
   <button class="btn big" type="submit">Opslaan</button>
 </form>
-<?php if ($site['about']['photos']): ?>
+<h2>Grote foto op de homepagina</h2>
+<form method="post" action="/beheer/teksten/hero" enctype="multipart/form-data" class="panel" data-upload="/beheer/teksten/hero">
+  <?= Csrf::field() ?>
+  <?php if ($site['home']['hero']): ?><img class="preview" src="<?= e(MediaStore::url('site', 'site', $site['home']['hero'], 's')) ?>" alt="Huidige grote foto"><?php endif ?>
+  <label for="hero">Andere foto kiezen</label>
+  <input id="hero" name="photo" type="file" accept="image/*">
+  <button class="btn" type="submit">Foto vervangen</button>
+  <p class="upload-status" aria-live="polite"></p>
+</form>
 <h2>Foto's bij Over ons</h2>
+<form method="post" action="/beheer/teksten/fotos" enctype="multipart/form-data" class="panel" data-upload="/beheer/teksten/fotos">
+  <?= Csrf::field() ?>
+  <label for="about_photos">Foto's kiezen (u kunt er meerdere tegelijk kiezen)</label>
+  <input id="about_photos" name="photo[]" type="file" accept="image/*" multiple>
+  <button class="btn" type="submit">Foto's toevoegen</button>
+  <p class="upload-status" aria-live="polite"></p>
+</form>
+<?php if ($site['about']['photos']): ?>
 <div class="thumbs">
   <?php foreach ($site['about']['photos'] as $id): ?>
   <div class="thumb"><img src="<?= e(MediaStore::url('site', 'site', $id, 's')) ?>" alt="">

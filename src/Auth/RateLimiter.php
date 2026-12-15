@@ -16,6 +16,26 @@ final class RateLimiter
         return count($this->recent($this->load(), $ip, $now)) >= $this->max;
     }
 
+    /**
+     * Atomically: refuse when blocked, otherwise count this attempt (before the password is checked,
+     * so parallel requests cannot slip past the limit). Call reset() after a successful login.
+     */
+    public function hit(string $ip, ?int $now = null): bool
+    {
+        $now ??= time();
+        $allowed = false;
+        $this->mutate(function (array $data) use ($ip, $now, &$allowed) {
+            $recent = $this->recent($data, $ip, $now);
+            if (count($recent) >= $this->max) {
+                return $data;
+            }
+            $allowed = true;
+            $data[$ip] = [...$recent, $now];
+            return $data;
+        });
+        return $allowed;
+    }
+
     public function fail(string $ip, ?int $now = null): void
     {
         $now ??= time();
@@ -46,7 +66,17 @@ final class RateLimiter
 
     private function load(): array
     {
-        $d = is_file($this->stateFile) ? json_decode((string) file_get_contents($this->stateFile), true) : [];
+        if (!is_file($this->stateFile)) {
+            return [];
+        }
+        $fh = fopen($this->stateFile, 'r');
+        if ($fh === false) {
+            return [];
+        }
+        flock($fh, LOCK_SH);
+        $d = json_decode((string) stream_get_contents($fh), true);
+        flock($fh, LOCK_UN);
+        fclose($fh);
         return is_array($d) ? $d : [];
     }
 

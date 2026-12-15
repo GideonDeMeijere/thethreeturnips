@@ -109,8 +109,22 @@ final class App
         return $list;
     }
 
+    /** Writes a deny-all .htaccess into the data dir (protection if it ever ends up inside the web root). */
+    public function protectDataDir(): void
+    {
+        $dir = $this->dataDir();
+        if (is_file("$dir/.htaccess")) {
+            return;
+        }
+        if (!is_dir($dir)) {
+            @mkdir($dir, 0775, true);
+        }
+        @file_put_contents("$dir/.htaccess", "Require all denied\n<IfModule !mod_authz_core.c>\n  Deny from all\n</IfModule>\n");
+    }
+
     public function handle(string $method, string $path): Response
     {
+        $this->protectDataDir();
         $this->method = strtoupper($method);
         return $this->router()->dispatch($method, $path);
     }

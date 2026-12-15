@@ -47,7 +47,7 @@ final class Trash
         }
         $out = [];
         foreach (scandir($this->dir, SCANDIR_SORT_DESCENDING) as $e) {
-            $meta = $this->meta($e);
+            $meta = $this->get($e);
             if ($meta !== null) {
                 $out[] = $meta + ['entry' => $e];
             }
@@ -58,14 +58,20 @@ final class Trash
     /** Moves files back; returns the entry's meta so callers can re-link content. */
     public function restore(string $entry): array
     {
-        $meta = $this->meta($entry) ?? throw new InvalidArgumentException('Onbekend item in prullenbak');
+        $meta = $this->get($entry) ?? throw new InvalidArgumentException('Onbekend item in prullenbak');
         $base = "{$this->dir}/$entry";
+        // Never overwrite or lose anything: refuse when any target already exists.
+        foreach ($meta['files'] as $rel) {
+            if (str_contains((string) $rel, '..') || file_exists("{$this->dataDir}/$rel")) {
+                throw new \RuntimeException('Er staat al iets met dezelfde naam op de website.');
+            }
+        }
         foreach ($meta['files'] as $rel) {
             $target = "{$this->dataDir}/$rel";
             if (!is_dir(dirname($target))) {
                 mkdir(dirname($target), 0775, true);
             }
-            if (!file_exists($target)) {
+            if (file_exists("$base/files/$rel")) {
                 rename("$base/files/$rel", $target);
             }
         }
@@ -86,7 +92,7 @@ final class Trash
         return $n;
     }
 
-    private function meta(string $entry): ?array
+    public function get(string $entry): ?array
     {
         if (!preg_match('/^[0-9]{14}-[a-z0-9-]+$/', $entry)) {
             return null;

@@ -39,8 +39,8 @@ final class JsonStore
         }
     }
 
-    /** @param callable(array):array $fn */
-    public function update(string $rel, callable $fn, array $default = []): array
+    /** @param callable(array):?array $fn  return null to abort without writing */
+    public function update(string $rel, callable $fn, array $default = []): ?array
     {
         $path = $this->path($rel);
         $dir = dirname($path);
@@ -54,6 +54,9 @@ final class JsonStore
         try {
             flock($lock, LOCK_EX);
             $data = $fn($this->read($rel, $default));
+            if ($data === null) {
+                return null;
+            }
             $this->write($rel, $data);
             return $data;
         } finally {

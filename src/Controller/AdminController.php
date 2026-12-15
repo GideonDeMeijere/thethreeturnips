@@ -6,7 +6,7 @@ namespace Kennel\Controller;
 use Kennel\Auth\Csrf;
 use Kennel\Http\Response;
 use Kennel\Http\Router;
-use Kennel\Media\ImageRejected;
+use Kennel\Media\MediaStore;
 
 /** Login, dashboard, texts. */
 final class AdminController extends AdminBase
@@ -19,6 +19,8 @@ final class AdminController extends AdminBase
         $r->get('/beheer', $this->guard(fn() => $this->dashboard()));
         $r->get('/beheer/teksten', $this->guard(fn() => $this->texts()));
         $r->post('/beheer/teksten', $this->guard(fn() => $this->saveTexts()));
+        $r->post('/beheer/teksten/hero', $this->guard(fn() => $this->uploadSite('hero')));
+        $r->post('/beheer/teksten/fotos', $this->guard(fn() => $this->uploadSite('about')));
         $r->get('/beheer/backup', $this->guard(fn() => $this->backup()));
         $r->post('/beheer/teksten/foto/{id}/verwijder', $this->guard(fn(array $p) => $this->removeAboutPhoto($p['id'])));
     }
@@ -69,45 +71,36 @@ final class AdminController extends AdminBase
         if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
             return $this->texts(['Het e-mailadres klopt niet.']);
         }
-        $site = $this->app->site()->get();
-        $errors = [];
-        $hero = $site['home']['hero'];
-        foreach ($this->files('hero') as $f) {
-            try {
-                $err = self::uploadError($f);
-                if ($err) {
-                    throw new ImageRejected($err);
-                }
-                $new = $this->app->media()->store('site', 'site', $f['tmp']);
-                if ($hero) {
-                    $this->app->media()->remove('site', 'site', $hero, $this->app->trash(), ['title' => 'Grote foto homepage', 'hero' => true]);
-                }
-                $hero = $new;
-            } catch (ImageRejected $e) {
-                $errors[] = $f['name'] . ': ' . $e->getMessage();
-            }
-        }
-        $about = $site['about']['photos'];
-        foreach ($this->files('about_photos') as $f) {
-            try {
-                $err = self::uploadError($f);
-                if ($err) {
-                    throw new ImageRejected($err);
-                }
-                $about[] = $this->app->media()->store('site', 'site', $f['tmp']);
-            } catch (ImageRejected $e) {
-                $errors[] = $f['name'] . ': ' . $e->getMessage();
-            }
-        }
         $this->app->site()->save([
-            'home' => ['intro' => $this->post('intro'), 'hero' => $hero],
-            'about' => ['text' => $this->post('about'), 'photos' => $about],
+            'home' => ['intro' => $this->post('intro')],
+            'about' => ['text' => $this->post('about')],
             'contact' => ['phone' => trim($this->post('phone')), 'email' => $email, 'place' => trim($this->post('place')), 'puppy_text' => $this->post('puppy_text')],
         ]);
-        if ($errors) {
-            return $this->texts(array_merge(['De teksten zijn opgeslagen, maar niet alle foto\'s:'], $errors));
-        }
         $this->flash('✔ Teksten opgeslagen');
+        return Response::redirect('/beheer/teksten');
+    }
+
+    /** Hero (replaces the old one) or an extra 'Over ons' photo; JSON when ajax=1. */
+    private function uploadSite(string $which): Response
+    {
+        [$ids, $errors] = $this->storeUploads('photo', 'site', 'site');
+        if ($ids) {
+            $site = $this->app->site()->get();
+            if ($which === 'hero') {
+                $new = $ids[count($ids) - 1];
+                foreach (array_merge($site['home']['hero'] ? [$site['home']['hero']] : [], array_slice($ids, 0, -1)) as $old) {
+                    $this->app->media()->remove('site', 'site', $old, $this->app->trash(), ['title' => 'Grote foto homepage', 'hero' => true]);
+                }
+                $this->app->site()->save(['home' => ['hero' => $new]]);
+            } else {
+                $this->app->site()->save(['about' => ['photos' => array_merge($site['about']['photos'], $ids)]]);
+            }
+        }
+        if ($this->isAjax()) {
+            return $ids ? Response::json(['ok' => true, 'id' => $ids[0], 'thumb' => MediaStore::url('site', 'site', $ids[0], 's')])
+                : Response::json(['error' => $errors ? preg_replace('/^.*?: /', '', $errors[0]) : 'Er is geen foto gekozen.'], 400);
+        }
+        $this->flash($errors ? 'Niet gelukt: ' . implode(' · ', $errors) : '✔ Foto opgeslagen');
         return Response::redirect('/beheer/teksten');
     }
 

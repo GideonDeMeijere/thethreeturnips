@@ -50,11 +50,12 @@ while (count($health) < 5) { $health[] = ['label' => '', 'value' => '']; }
 
 <?php if ($dog): ?>
 <h2 id="fotos">Foto's van <?= e($dog['call_name']) ?></h2>
-<form method="post" action="/beheer/honden/<?= e($dog['slug']) ?>/foto" enctype="multipart/form-data" class="panel" data-uploader>
+<form method="post" action="/beheer/honden/<?= e($dog['slug']) ?>/foto" enctype="multipart/form-data" class="panel" data-upload="/beheer/honden/<?= e($dog['slug']) ?>/foto">
   <?= Csrf::field() ?>
   <label for="photo">Foto's kiezen (u kunt er meerdere tegelijk kiezen)</label>
   <input id="photo" name="photo[]" type="file" accept="image/*" multiple>
   <button class="btn" type="submit">Foto's toevoegen</button>
+  <p class="upload-status" aria-live="polite"></p>
 </form>
 <div class="thumbs">
   <?php foreach ($dog['photos'] as $id): $isProfile = $dog['profile_photo'] === $id; ?>

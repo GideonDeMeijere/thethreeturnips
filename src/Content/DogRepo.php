@@ -68,10 +68,13 @@ final class DogRepo
         $this->store->write(self::DIR . "/{$dog['slug']}.json", $dog);
     }
 
-    /** @param callable(array):array $fn */
-    public function update(string $slug, callable $fn): array
+    /** Updates an existing record; returns null (and writes nothing) when it does not exist. @param callable(array):array $fn */
+    public function update(string $slug, callable $fn): ?array
     {
-        return $this->store->update(self::DIR . "/$slug.json", fn($d) => self::normalize($fn(self::normalize($d) + ['slug' => $slug])) + ['slug' => $slug]);
+        if (!preg_match('/^[a-z0-9-]+$/', $slug)) {
+            return null;
+        }
+        return $this->store->update(self::DIR . "/$slug.json", fn($d) => $d === [] ? null : self::normalize($fn(self::normalize($d) + ['slug' => $slug])) + ['slug' => $slug]);
     }
 
     public function filePath(string $slug): string

@@ -6,6 +6,8 @@ namespace Kennel\Auth;
 final class Auth
 {
     public const LIFETIME = 30 * 86400;
+    /** Lax: opening /beheer from an e-mail link keeps you logged in; CSRF tokens protect the forms. */
+    public const COOKIE_SAMESITE = 'Lax';
 
     public function __construct(private array $config, private RateLimiter $limiter, private string $logFile)
     {
@@ -31,7 +33,7 @@ final class Auth
             'path' => '/',
             'secure' => $https || !empty($this->config['force_https']),
             'httponly' => true,
-            'samesite' => 'Strict',
+            'samesite' => self::COOKIE_SAMESITE,
         ]);
         session_start();
     }
@@ -39,7 +41,7 @@ final class Auth
     /** @return 'ok'|'invalid'|'blocked' */
     public function attempt(string $user, string $pass, string $ip): string
     {
-        if ($this->limiter->isBlocked($ip)) {
+        if (!$this->limiter->hit($ip)) {
             $this->log($ip, $user, 'blocked');
             return 'blocked';
         }
@@ -49,7 +51,6 @@ final class Auth
         // Always run password_verify to keep timing similar.
         $passOk = password_verify($pass, $hash !== '' ? $hash : '$2y$10$invalidinvalidinvalidinvalidinvalidinvalidinvalidinv');
         if ($hash === '' || !$userOk || !$passOk) {
-            $this->limiter->fail($ip);
             $this->log($ip, $user, 'invalid');
             return 'invalid';
         }

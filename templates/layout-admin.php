@@ -7,6 +7,7 @@
 <title><?= e($title) ?> – Beheer – <?= e(KENNEL_NAME) ?></title>
 <link rel="icon" href="/assets/img/mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/css/admin.css">
+<script type="module" src="/assets/js/simple-upload.js"></script>
 <?php foreach ($scripts ?? [] as $s): ?><script type="module" src="<?= e($s) ?>"></script>
 <?php endforeach ?>
 </head>

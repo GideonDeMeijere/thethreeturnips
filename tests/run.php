@@ -1,6 +1,9 @@
 <?php
 declare(strict_types=1);
 // Zero-dependency test runner: php tests/run.php [filter]
+if (PHP_SAPI !== 'cli') {
+    exit(1);
+}
 define('KENNEL_TESTING', true);
 require __DIR__ . '/../src/bootstrap.php';
 require __DIR__ . '/helpers.php';

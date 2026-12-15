@@ -34,6 +34,11 @@ abstract class AdminBase
             if (!$this->app->auth()->check()) {
                 return $json ? Response::json(['error' => 'uitgelogd'], 401) : Response::redirect('/beheer/inloggen');
             }
+            if ($this->isPost() && $_POST === [] && $_FILES === [] && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
+                $msg = 'De gekozen foto\'s waren samen te groot om in één keer te versturen. Kies er minder tegelijk.';
+                return $json ? Response::json(['error' => $msg], 413)
+                    : $this->render('admin/message', ['heading' => 'Te groot', 'message' => $msg, 'back' => '/beheer'], 'Te groot', 413);
+            }
             if ($this->isPost() && !Csrf::verify($_POST['csrf'] ?? null)) {
                 return $json ? Response::json(['error' => 'Deze pagina was verlopen. Herlaad de pagina en probeer het nog eens.'], 400) : $this->expired();
             }

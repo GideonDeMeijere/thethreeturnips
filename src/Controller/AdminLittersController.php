@@ -122,6 +122,9 @@ final class AdminLittersController extends AdminBase
             $l['hidden'] = !$l['hidden'];
             return $l;
         });
+        if ($l === null) {
+            return Response::redirect('/beheer/nesten');
+        }
         $this->flash($l['hidden'] ? '✔ Het nest is nu verborgen voor bezoekers' : '✔ Het nest is weer zichtbaar op de website');
         return Response::redirect('/beheer/nesten/' . $slug);
     }
@@ -151,9 +154,25 @@ final class AdminLittersController extends AdminBase
 
     private function restore(string $entry): Response
     {
+        $peek = $this->app->trash()->get($entry);
+        if ($peek === null) {
+            return Response::redirect('/beheer/prullenbak');
+        }
+        if (($peek['kind'] ?? '') === 'photo') {
+            $owner = match ($peek['owner_kind'] ?? '') {
+                'litters' => $this->app->litters()->find((string) $peek['slug']),
+                'dogs' => $this->app->dogs()->find((string) $peek['slug']),
+                default => ['site'],
+            };
+            if ($owner === null) {
+                $this->flash(($peek['owner_kind'] === 'dogs' ? 'De hond' : 'Het nest') . ' van deze foto staat zelf ook in de prullenbak. Zet dat eerst terug, daarna deze foto.');
+                return Response::redirect('/beheer/prullenbak');
+            }
+        }
         try {
             $m = $this->app->trash()->restore($entry);
-        } catch (\InvalidArgumentException) {
+        } catch (\RuntimeException) {
+            $this->flash('Terugzetten lukt niet. Er staat al iets met dezelfde naam. Geef het nieuwe nest of de nieuwe hond eerst een andere naam, of verwijder die.');
             return Response::redirect('/beheer/prullenbak');
         }
         $note = '';

@@ -10,11 +10,16 @@ namespace Kennel\Media;
 final class ImageProcessor
 {
     public const MAX_BYTES = 15 * 1024 * 1024;
-    public const MAX_PIXELS = 40_000_000;
+    public const MAX_PIXELS = 25_000_000;
     public const LARGE = 1600;
     public const SMALL = 400;
     public const QUALITY = 82;
     private const MIMES = ['image/jpeg', 'image/png', 'image/webp'];
+
+    /** @param ?int $memoryLimit bytes; null = read PHP's memory_limit */
+    public function __construct(private ?int $memoryLimit = null)
+    {
+    }
 
     /** @return array{large:string, small:string, width:int, height:int} */
     public function process(string $srcPath): array
@@ -36,6 +41,12 @@ final class ImageProcessor
         if ($info[0] * $info[1] > self::MAX_PIXELS) {
             throw new ImageRejected('Deze foto is te groot.');
         }
+        $rotate = $mime === 'image/jpeg' && $this->orientation($srcPath) !== 1;
+        // A decoded bitmap needs ~5 bytes per pixel (+ a second copy when rotating) plus the large/small copies.
+        $need = (int) ($info[0] * $info[1] * 5 * ($rotate ? 2 : 1) + self::LARGE * self::LARGE * 5 + filesize($srcPath) + 4 * 1024 * 1024);
+        if ($need > $this->available()) {
+            throw new ImageRejected('Deze foto is te groot.');
+        }
         $im = @imagecreatefromstring((string) file_get_contents($srcPath));
         if ($im === false) {
             throw new ImageRejected('Deze foto kan niet gelezen worden.');
@@ -49,13 +60,39 @@ final class ImageProcessor
         return $out;
     }
 
-    private function applyOrientation(\GdImage $im, string $path): \GdImage
+    private function orientation(string $path): int
     {
         if (!function_exists('exif_read_data')) {
-            return $im;
+            return 1;
         }
         $exif = @exif_read_data($path);
-        $o = is_array($exif) ? (int) ($exif['Orientation'] ?? 1) : 1;
+        return is_array($exif) ? (int) ($exif['Orientation'] ?? 1) : 1;
+    }
+
+    private function available(): int
+    {
+        $limit = $this->memoryLimit ?? self::bytes((string) ini_get('memory_limit'));
+        return $limit <= 0 ? PHP_INT_MAX : $limit - memory_get_usage();
+    }
+
+    private static function bytes(string $v): int
+    {
+        $v = trim($v);
+        if ($v === '' || $v === '-1') {
+            return -1;
+        }
+        $n = (int) $v;
+        return match (strtolower(substr($v, -1))) {
+            'g' => $n * 1024 ** 3,
+            'm' => $n * 1024 ** 2,
+            'k' => $n * 1024,
+            default => $n,
+        };
+    }
+
+    private function applyOrientation(\GdImage $im, string $path): \GdImage
+    {
+        $o = $this->orientation($path);
         $angle = match ($o) {
             3 => 180,
             6 => -90,
