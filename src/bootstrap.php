@@ -42,3 +42,9 @@ function e(?string $s): string
 {
     return htmlspecialchars((string) $s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
+
+function tel_href(string $phone): string
+{
+    $p = preg_replace('/[^0-9+]/', '', $phone) ?? '';
+    return 'tel:' . $p;
+}
