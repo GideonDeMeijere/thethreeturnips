@@ -162,8 +162,11 @@ h3.year{font-size:1.3rem;color:var(--red);margin:1.2em 0 .7em}
 /* Contact: de tekst links, de gegevens rechts ernaast; op smalle schermen de gegevens bovenaan */
 .contact-layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px 56px;align-items:start}
 .contact-layout .contact-box{grid-column:2;grid-row:1;margin:0;font-size:1rem}
-.contact-layout .contact-box p{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;overflow-wrap:anywhere}
-.contact-layout .contact-box .lbl{min-width:0}
+/* Label boven de waarde: zo past ook een lang e-mailadres op één regel */
+.contact-layout .contact-box p{margin:0 0 16px}
+.contact-layout .contact-box p:last-child{margin-bottom:0}
+.contact-layout .contact-box .lbl{display:block;min-width:0;font-size:.85rem;color:var(--muted);font-weight:600;margin-bottom:2px}
+.contact-layout .contact-box a{overflow-wrap:break-word}
 .contact-main{grid-column:1;grid-row:1;max-width:720px}
 .contact-main h2{margin-top:0}
 @media (max-width:900px){.contact-layout{grid-template-columns:1fr}.contact-layout .contact-box,.contact-main{grid-column:1;grid-row:auto}}
