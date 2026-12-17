@@ -94,6 +94,25 @@ final class DogRepo
         return $this->store->baseDir() . '/' . self::DIR . "/$slug.json";
     }
 
+    /** Al onze teven dragen de kennelnaam achter hun stamboomnaam. */
+    public const KENNEL_SUFFIX = 'Of The Three Turnips';
+
+    /** Het eerste deel van een stamboomnaam, zonder de kennelnaam (ook als die anders gespeld is). */
+    public static function ownPart(string $name): string
+    {
+        return trim((string) preg_replace('/\s*of\s+the\s+three\s*turnips\s*$/iu', '', trim($name)));
+    }
+
+    /** Stamboomnaam zoals hij wordt bewaard: bij een teef altijd met de kennelnaam erachter. */
+    public static function registeredName(string $name, string $sex): string
+    {
+        $own = self::ownPart($name);
+        if ($sex !== 'teef') {
+            return trim($name);
+        }
+        return $own === '' ? '' : $own . ' ' . self::KENNEL_SUFFIX;
+    }
+
     public static function normalize(array $in): array
     {
         $health = [];

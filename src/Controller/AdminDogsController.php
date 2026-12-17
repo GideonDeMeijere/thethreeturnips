@@ -38,7 +38,8 @@ final class AdminDogsController extends AdminBase
 
     private function form(?array $dog, array $values, array $errors = [], int $status = 200): Response
     {
-        return $this->render('admin/dog-form', ['dog' => $dog, 'v' => $values, 'errors' => $errors], $dog ? $dog['call_name'] : 'Nieuwe hond', $status);
+        return $this->render('admin/dog-form', ['dog' => $dog, 'v' => $values, 'errors' => $errors, 'scripts' => ['/assets/js/dog-form.js']],
+            $dog ? $dog['call_name'] : 'Nieuwe hond', $status);
     }
 
     private function input(): array
@@ -50,7 +51,8 @@ final class AdminDogsController extends AdminBase
             $health[] = ['label' => (string) $label, 'value' => (string) ($vals[$i] ?? '')];
         }
         return [
-            'call_name' => $this->post('call_name'), 'registered_name' => $this->post('registered_name'),
+            'call_name' => $this->post('call_name'),
+            'registered_name' => DogRepo::registeredName($this->post('registered_name'), $this->post('sex')),
             'breed' => $this->post('breed'), 'sex' => $this->post('sex'), 'born' => $this->post('born'),
             'color' => $this->post('color'), 'health' => $health, 'text' => $this->post('text'), 'past' => $this->post('past') === '1',
         ];
@@ -165,6 +167,6 @@ final class AdminDogsController extends AdminBase
     public static function blank(string $breed): array
     {
         $breed = isset(Breeds::BREEDS[$breed]) ? $breed : 'dalmatier';
-        return DogRepo::normalize(['breed' => $breed, 'sex' => '', 'health' => array_map(fn($l) => ['label' => $l, 'value' => ' '], self::HEALTH_DEFAULTS[$breed])]);
+        return DogRepo::normalize(['breed' => $breed, 'sex' => 'teef', 'health' => array_map(fn($l) => ['label' => $l, 'value' => ' '], self::HEALTH_DEFAULTS[$breed])]);
     }
 }

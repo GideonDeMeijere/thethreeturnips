@@ -88,3 +88,41 @@ function test_admin_dog_photo_ajax_json()
     assert_same(true, $j['ok']);
     assert_true(str_starts_with($j['thumb'], '/media/dogs/zoe/'));
 }
+
+function test_admin_bitch_gets_kennel_name_added()
+{
+    $app = admin_app();
+    admin_login();
+    // Bij een teef vult men alleen het eerste deel in; "Of The Three Turnips" komt er vanzelf achter.
+    admin_post($app, '/beheer/honden/nieuw', dog_post(['registered_name' => '  Zoë ']));
+    assert_same('Zoë Of The Three Turnips', $app->dogs()->find('zoe')['registered_name']);
+    // Het formulier toont het eerste deel in het vak en de kennelnaam er vast achter.
+    $page = $app->handle('GET', '/beheer/honden/zoe')->body;
+    assert_true(str_contains($page, 'id="registered_name" name="registered_name" value="Zoë"'));
+    assert_true(str_contains($page, 'Of The Three Turnips</span>'));
+    // Opnieuw opslaan of de volledige naam intypen geeft geen dubbele kennelnaam.
+    admin_post($app, '/beheer/honden/zoe', dog_post(['registered_name' => 'Zoë of the Threeturnips']));
+    assert_same('Zoë Of The Three Turnips', $app->dogs()->find('zoe')['registered_name']);
+    admin_post($app, '/beheer/honden/zoe', dog_post(['registered_name' => 'Zoë']));
+    assert_same('Zoë Of The Three Turnips', $app->dogs()->find('zoe')['registered_name']);
+}
+
+function test_admin_new_dog_form_shows_kennel_name_for_bitch()
+{
+    $app = admin_app();
+    admin_login();
+    $page = $app->handle('GET', '/beheer/honden/nieuw')->body;
+    assert_true(str_contains($page, 'Of The Three Turnips</span>'));
+    assert_true(str_contains($page, '/assets/js/dog-form.js'));
+}
+
+function test_admin_male_registered_name_is_free()
+{
+    $app = admin_app();
+    admin_login();
+    admin_post($app, '/beheer/honden/nieuw', dog_post(['call_name' => 'Max', 'sex' => 'reu', 'registered_name' => 'Max van de Buren']));
+    assert_same('Max van de Buren', $app->dogs()->find('max')['registered_name']);
+    // Een teef zonder stamboomnaam blijft leeg.
+    admin_post($app, '/beheer/honden/nieuw', dog_post(['call_name' => 'Saar', 'registered_name' => '']));
+    assert_same('', $app->dogs()->find('saar')['registered_name']);
+}

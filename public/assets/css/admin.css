@@ -85,3 +85,7 @@ input[type=radio],input[type=checkbox]{width:24px;height:24px}
 .crop-box .ne{right:-3px;top:-3px;cursor:nesw-resize}.crop-box .sw{left:-3px;bottom:-3px;cursor:nesw-resize}
 .crop-form .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
 .thumb .btn.small{width:100%}
+.name-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.name-row input{flex:1 1 16rem;min-width:0}
+.name-row .suffix{font-weight:600;white-space:nowrap}
+.name-row .suffix[hidden],.hint[hidden]{display:none}
