@@ -7,10 +7,10 @@ let dirty = false;
 let saving = null;
 
 if (form) {
-  const mark = () => { dirty = true; };
+  const mark = () => { dirty = true; form.classList.add('dirty'); };
   form.addEventListener('input', mark);
   form.addEventListener('change', mark);
-  form.addEventListener('submit', () => { dirty = false; });
+  form.addEventListener('submit', () => { dirty = false; form.classList.remove('dirty'); });
   window.addEventListener('beforeunload', (e) => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
 }
 

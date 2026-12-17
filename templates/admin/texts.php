@@ -28,7 +28,7 @@ use Kennel\Media\MediaStore;
     <label for="puppy_text">Tekst "Interesse in een pup?"</label>
     <textarea id="puppy_text" name="puppy_text" rows="5"><?= e($site['contact']['puppy_text']) ?></textarea>
   </fieldset>
-  <button class="btn big" type="submit">Opslaan</button>
+  <button class="btn big save" type="submit">Opslaan</button>
 </form>
 <h2>Grote foto op de homepagina</h2>
 <form method="post" action="/beheer/teksten/hero" enctype="multipart/form-data" class="panel" data-upload="/beheer/teksten/hero">

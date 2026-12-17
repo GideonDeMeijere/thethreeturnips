@@ -58,7 +58,7 @@ input[type=radio],input[type=checkbox]{width:24px;height:24px}
 .list .name{font-weight:600;font-size:1.1rem}
 .list .meta{color:var(--muted);font-size:.92rem}
 .list .actions{display:flex;gap:10px;flex-wrap:wrap}
-.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
 .thumb{background:var(--white);border:1px solid var(--line);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:8px}
 .thumb img{border-radius:6px;aspect-ratio:3/2;object-fit:cover;width:100%}
 .thumb.cover{border:3px solid var(--green)}
@@ -89,3 +89,11 @@ input[type=radio],input[type=checkbox]{width:24px;height:24px}
 .name-row input{flex:1 1 16rem;min-width:0}
 .name-row .suffix{font-weight:600;white-space:nowrap}
 .name-row .suffix[hidden],.hint[hidden]{display:none}
+
+/* Opslaan blijft onderin beeld zodra er iets is gewijzigd (zie keep-changes.js). */
+form.dirty > .save{position:sticky;bottom:14px;z-index:30;box-shadow:0 4px 18px rgba(0,0,0,.25)}
+form.dirty > .save::after{content:" – er zijn wijzigingen"}
+.btn.danger-light{background:var(--white);color:var(--red);border:2px solid var(--red)}
+.btn.danger-light:hover{background:#FBECEC}
+#mother_other[hidden]{display:none}
+.thumb .btn{text-align:center;justify-content:center}

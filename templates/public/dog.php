@@ -22,7 +22,6 @@ $gallery = array_values(array_filter($dog['photos'], fn($id) => $id !== $img));
         <div class="bar"></div>
         <table class="data">
           <tr><th>Ras</th><td><?= e(Breeds::label($dog['breed'])) ?></td></tr>
-          <tr><th>Geslacht</th><td><?= e(Breeds::SEXES[$dog['sex']] ?? '') ?></td></tr>
           <?php if ($dog['born']): ?><tr><th>Geboren</th><td><?= e(Dates::dutch($dog['born'])) ?></td></tr><?php endif ?>
           <?php if ($dog['color'] !== ''): ?><tr><th>Kleur</th><td><?= e($dog['color']) ?></td></tr><?php endif ?>
         </table>
@@ -32,16 +31,16 @@ $gallery = array_values(array_filter($dog['photos'], fn($id) => $id !== $img));
           <?php foreach ($health as $h): ?><tr><th><?= e($h['label']) ?></th><td><?= e($h['value']) ?></td></tr><?php endforeach ?>
         </table>
         <?php endif ?>
+        <?php if ($dog['text'] !== ''): ?><div class="prose profile-txt"><?= Markup::toHtml($dog['text']) ?></div><?php endif ?>
       </div>
     </div>
-    <?php if ($dog['text'] !== ''): ?><div class="prose wide"><?= Markup::toHtml($dog['text']) ?></div><?php endif ?>
     <?php if ($gallery): ?>
-    <h2>Foto's</h2>
+    <h2 class="section">Foto's</h2>
     <?= $view->partial('public/_grid', ['kind' => 'dogs', 'slug' => $dog['slug'], 'ids' => $gallery, 'group' => 'dog', 'alt' => $dog['call_name']]) ?>
     <?php endif ?>
     <?php if ($litters): ?>
-    <h2>Nesten</h2>
-    <ul class="list"><?php foreach ($litters as $l): ?><li><a href="/nesten/<?= e($l['slug']) ?>"><?= e(PublicController::litterTitle($l)) ?></a></li><?php endforeach ?></ul>
+    <h2 class="section">Nesten van <?= e($dog['call_name']) ?></h2>
+    <div class="dog-grid litters"><?php foreach ($litters as $l): ?><?= $view->partial('public/_litter-card', ['l' => $l, 'app' => $app]) ?><?php endforeach ?></div>
     <?php endif ?>
   </div>
 </section>

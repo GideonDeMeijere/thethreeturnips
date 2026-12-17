@@ -14,8 +14,8 @@ use Kennel\Util\Dates;
       <div class="meta"><?= e(Breeds::label($l['breed'])) ?> · <?= $l['born'] ? 'geboren' : 'verwacht' ?> <?= e($d ? Dates::dutch($d) : '') ?> · <?= e(Breeds::STATUSES[$l['status']]) ?> · <?= $n ?> foto<?= $n === 1 ? '' : "'s" ?></div></div>
     <div class="actions">
       <a class="btn green" href="/beheer/fotos?nest=<?= e($l['slug']) ?>">Foto's toevoegen</a>
-      <a class="btn light" href="/beheer/nesten/<?= e($l['slug']) ?>/fotos">Foto's bekijken</a>
-      <a class="btn" href="/beheer/nesten/<?= e($l['slug']) ?>">Gegevens</a>
+      <a class="btn light" href="/beheer/nesten/<?= e($l['slug']) ?>/fotos">Foto's bekijken of verwijderen</a>
+      <a class="btn" href="/beheer/nesten/<?= e($l['slug']) ?>">Gegevens aanpassen</a>
     </div>
   </li>
   <?php endforeach ?>

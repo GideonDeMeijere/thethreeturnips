@@ -2,15 +2,7 @@
 use Kennel\Auth\Csrf;
 use Kennel\Content\Breeds;
 $action = $litter ? '/beheer/nesten/' . $litter['slug'] : '/beheer/nesten/nieuw';
-$parentField = function (string $key, string $label, array $dogs) use ($v) {
-  $cur = $v[$key] ?? ['dog' => null, 'name' => ''];
-  $html = '<label for="' . $key . '_dog">' . $label . '</label><select id="' . $key . '_dog" name="' . $key . '_dog"><option value="">Andere teef (typ hieronder de naam)</option>';
-  foreach ($dogs as $d) {
-    $html .= '<option value="' . e($d['slug']) . '"' . ($cur['dog'] === $d['slug'] ? ' selected' : '') . '>' . e($d['call_name']) . ' (' . e(Breeds::label($d['breed'])) . ')</option>';
-  }
-  $html .= '</select><input name="' . $key . '_name" value="' . e($cur['dog'] ? '' : $cur['name']) . '" aria-label="Naam van ' . strtolower($label) . ' (andere teef)" placeholder="Naam, als het niet een van uw eigen teven is">';
-  return $html;
-};
+$mother = ($v['mother'] ?? []) + ['dog' => null, 'name' => ''];
 $father = ($v['father'] ?? []) + ['name' => '', 'registered_name' => '', 'health' => []];
 $fHealth = $father['health'] ?: array_map(fn($l) => ['label' => $l, 'value' => ''], ['HD', 'ED', 'Gehoor (BAER)', 'Ogen', 'DNA']);
 while (count($fHealth) < 5) { $fHealth[] = ['label' => '', 'value' => '']; }
@@ -50,7 +42,15 @@ while (count($fHealth) < 5) { $fHealth[] = ['label' => '', 'value' => '']; }
   </fieldset>
   <fieldset>
     <legend>De moeder</legend>
-    <?= $parentField('mother', 'Moeder', $mothers) ?>
+    <label for="mother_dog">Moeder</label>
+    <select id="mother_dog" name="mother_dog">
+      <?php foreach ($mothers as $d): ?><option value="<?= e($d['slug']) ?>"<?= $mother['dog'] === $d['slug'] ? ' selected' : '' ?>><?= e($d['call_name']) ?> (<?= e(Breeds::label($d['breed'])) ?>)</option><?php endforeach ?>
+      <option value=""<?= $mother['dog'] === null ? ' selected' : '' ?>>Een andere teef (niet van ons)</option>
+    </select>
+    <div id="mother_other"<?= $mother['dog'] !== null ? ' hidden' : '' ?>>
+      <label for="mother_name">Naam van de moeder</label>
+      <input id="mother_name" name="mother_name" value="<?= e($mother['dog'] ? '' : $mother['name']) ?>">
+    </div>
   </fieldset>
   <fieldset>
     <legend>De vader</legend>
@@ -72,7 +72,7 @@ while (count($fHealth) < 5) { $fHealth[] = ['label' => '', 'value' => '']; }
     <textarea name="text" rows="7" aria-label="Tekst over het nest"><?= e($v['text'] ?? '') ?></textarea>
     <p class="hint">Een witregel begint een nieuwe alinea. **vet** maakt tekst vet.</p>
   </fieldset>
-  <button class="btn big" type="submit">Opslaan</button>
+  <button class="btn big save" type="submit">Opslaan</button>
 </form>
 <?php if ($litter): ?>
 <h2>Meer</h2>

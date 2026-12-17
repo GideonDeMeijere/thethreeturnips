@@ -35,7 +35,7 @@ final class AdminLittersController extends AdminBase
     {
         $dogs = $this->app->dogs()->all();
         return $this->render('admin/litter-form', ['litter' => $litter, 'v' => $v, 'errors' => $errors,
-            'mothers' => array_values(array_filter($dogs, fn($d) => $d['sex'] === 'teef'))],
+            'mothers' => array_values(array_filter($dogs, fn($d) => $d['sex'] === 'teef')), 'scripts' => ['/assets/js/litter-form.js']],
             $litter ? PublicController::litterTitle($litter) : 'Nieuw nest', $status);
     }
 
@@ -96,7 +96,9 @@ final class AdminLittersController extends AdminBase
     private function photos(string $slug): Response
     {
         $l = $this->app->litters()->find($slug);
-        return $l ? $this->render('admin/litter-photos', ['litter' => $l, 'days' => $this->app->litters()->orderedDays($l)], "Foto's: " . PublicController::litterTitle($l)) : $this->app->notFound();
+        return $l ? $this->render('admin/litter-photos', ['litter' => $l, 'days' => $this->app->litters()->orderedDays($l),
+            // Zonder gekozen omslag toont de site de nieuwste foto (zie de nestenpagina).
+            'cover' => $l['cover'] ?? ($this->app->litters()->latestPhotos($l, 1)[0] ?? null)], "Foto's: " . PublicController::litterTitle($l)) : $this->app->notFound();
     }
 
     private function cover(string $slug, string $id): Response

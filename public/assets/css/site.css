@@ -12,7 +12,7 @@
 @font-face{font-family:Poppins;src:url(../fonts/poppins-latin-600-normal.woff2) format('woff2');font-weight:600;font-display:swap}
 
 :root{
-  --bg:#F6F6F6;--white:#FFFFFF;--text:#444444;--head:#2B2B2B;--muted:#767676;
+  --bg:#F6F6F6;--white:#FFFFFF;--text:#444444;--head:#2B2B2B;--muted:#666666;
   --red:#C8323A;--blue:#4E7BCF;--blue-dark:#3B64B0;--footer:#9DBDF5;--footer-text:#1E2A44;
   --line:#E4E4E4;--radius:4px;--shadow:0 2px 12px rgba(0,0,0,.07);
   --font-head:Montserrat,'Segoe UI',Arial,sans-serif;--font-body:Poppins,'Segoe UI',Arial,sans-serif;
@@ -104,6 +104,9 @@ nav a.on{border-bottom-color:var(--red)}
 .dog-card .card-txt{padding:20px 22px}
 .tag{display:inline-block;font-size:.82rem;color:var(--muted)}
 h2.group{margin-top:1.4em}
+h2.section{margin-top:1.8em}
+.profile-txt{margin-top:1.6rem}
+@media (min-width:901px){.profile-img{position:sticky;top:24px}}
 h3.year{font-size:1.3rem;color:var(--red);margin:1.2em 0 .7em}
 
 /* Dog profile */
@@ -155,3 +158,9 @@ h3.year{font-size:1.3rem;color:var(--red);margin:1.2em 0 .7em}
   .photo-grid{grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px}
   .lb button{width:46px;height:46px;font-size:1.6rem}
 }
+@media (max-width:480px){
+  /* Het hoofdmenu past dan op één regel. */
+  nav{gap:4px 8px;justify-content:space-between;width:100%}
+  nav a{font-size:.86rem}
+}
+@media (max-width:380px){nav{gap:4px 4px}nav a{font-size:.8rem}}

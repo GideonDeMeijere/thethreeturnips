@@ -48,7 +48,7 @@ $regName = DogRepo::ownPart($v['registered_name'] ?? '');
     <legend>Tekst (optioneel)</legend>
     <textarea name="text" rows="6" aria-label="Tekst over de hond"><?= e($v['text'] ?? '') ?></textarea>
   </fieldset>
-  <button class="btn big" type="submit">Opslaan</button>
+  <button class="btn big save" type="submit">Opslaan</button>
 </form>
 
 <?php if ($dog): ?>
@@ -72,12 +72,14 @@ $regName = DogRepo::ownPart($v['registered_name'] ?? '');
   <?= Csrf::field() ?>
   <label for="litter">Nest koppelen</label>
   <select id="litter" name="litter">
-    <?php foreach ($others as $l): ?><option value="<?= e($l['slug']) ?>"><?= e(\Kennel\Controller\PublicController::litterTitle($l)) ?></option><?php endforeach ?>
+    <?php foreach ($others as $l): ?><option value="<?= e($l['slug']) ?>"><?= e(\Kennel\Controller\PublicController::litterTitle($l)) ?><?= $l['mother']['name'] !== '' ? ' – moeder nu: ' . e($l['mother']['name']) : '' ?></option><?php endforeach ?>
   </select>
+  <p class="hint">Na koppelen is <?= e($dog['call_name']) ?> de moeder van dat nest.</p>
   <button class="btn" type="submit">Koppelen</button>
 </form>
 <?php endif ?>
 <h2 id="fotos">Foto's van <?= e($dog['call_name']) ?></h2>
+<p class="help">De <strong>profielfoto</strong> (groene rand) staat op de kaart van <?= e($dog['call_name']) ?> en bovenaan haar pagina. Kiest u er zelf geen, dan neemt de site de eerste foto.</p>
 <form method="post" action="/beheer/honden/<?= e($dog['slug']) ?>/foto" enctype="multipart/form-data" class="panel" data-upload="/beheer/honden/<?= e($dog['slug']) ?>/foto">
   <?= Csrf::field() ?>
   <label for="photo">Foto's kiezen (u kunt er meerdere tegelijk kiezen)</label>
@@ -86,14 +88,14 @@ $regName = DogRepo::ownPart($v['registered_name'] ?? '');
   <p class="upload-status" aria-live="polite"></p>
 </form>
 <div class="thumbs">
-  <?php foreach ($dog['photos'] as $id): $isProfile = $dog['profile_photo'] === $id; ?>
+  <?php foreach ($dog['photos'] as $id): $isProfile = ($dog['profile_photo'] ?? ($dog['photos'][0] ?? null)) === $id; ?>
   <div class="thumb<?= $isProfile ? ' cover' : '' ?>">
     <img src="<?= e(MediaStore::url('dogs', $dog['slug'], $id, 's')) ?>" alt="" loading="lazy">
-    <?php if ($isProfile): ?><span class="badge">✔ Profielfoto</span><?php else: ?>
+    <?php if ($isProfile): ?><span class="badge">✔ Profielfoto<?= $dog['profile_photo'] === null ? ' (eerste foto)' : '' ?></span><?php else: ?>
     <form method="post" action="/beheer/honden/<?= e($dog['slug']) ?>/foto/<?= e($id) ?>/profiel"><?= Csrf::field() ?><button class="btn small light" type="submit">Maak profielfoto</button></form>
     <?php endif ?>
     <a class="btn small light" href="/beheer/bijsnijden/dogs/<?= e($dog['slug']) ?>/<?= e($id) ?>">Bijsnijden</a>
-    <form method="post" action="/beheer/honden/<?= e($dog['slug']) ?>/foto/<?= e($id) ?>/verwijder"><?= Csrf::field() ?><button class="btn small danger" type="submit">Verwijderen</button></form>
+    <form method="post" action="/beheer/honden/<?= e($dog['slug']) ?>/foto/<?= e($id) ?>/verwijder"><?= Csrf::field() ?><button class="btn small danger-light" type="submit">Verwijderen</button></form>
   </div>
   <?php endforeach ?>
 </div>

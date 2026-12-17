@@ -48,10 +48,10 @@ $dogPhoto = function (?string $breed) use ($dogs) {
 
 <section class="block<?= $current ? ' tight' : '' ?>">
   <div class="wrap">
-    <h2>Direct naar:</h2><div class="bar"></div>
+    <h2>Direct naar</h2><div class="bar"></div>
     <div class="cards">
       <?php foreach ($cards as $i => [$href, $t, $txt, $breed]):
-        $img = match ($i) { 0 => $dogPhoto('dalmatier') ?? $dogPhoto(null), 1 => ($current && $latest) ? MediaStore::url('litters', $current['slug'], $latest[0], 'l') : null, 2 => $dogPhoto('whippet'), default => null }; ?>
+        $img = match ($i) { 0 => $dogPhoto('dalmatier') ?? $dogPhoto(null), 1 => ($current && $latest) ? MediaStore::url('litters', $current['slug'], $latest[0], 'l') : null, 2 => $dogPhoto('whippet'), default => ($current && count($latest) > 1) ? MediaStore::url('litters', $current['slug'], $latest[1], 'l') : $dogPhoto(null) }; ?>
       <a class="card" href="<?= $href ?>">
         <div class="card-img"><img src="<?= e($img ?? '/assets/img/placeholder.svg') ?>" alt="" loading="lazy"></div>
         <div class="card-txt"><h3><?= e($t) ?></h3><p><?= e($txt) ?></p><span class="more">Bekijk →</span></div>
