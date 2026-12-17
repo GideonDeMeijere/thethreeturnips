@@ -189,3 +189,20 @@ function test_dogs_kennel_name_new_spelling()
     $app->dogs()->create(['call_name' => 'Xena', 'registered_name' => 'Xfactor Xantippe Of The Three Turnips', 'breed' => 'dalmatier', 'sex' => 'teef']);
     assert_same("Xfactor Xantippe Of the Three Turnip's", $app->dogs()->find('xena')['registered_name']);
 }
+
+function test_admin_dogs_list_grouped_by_breed()
+{
+    $app = admin_app();
+    admin_login();
+    $app->dogs()->create(['call_name' => 'Flits', 'breed' => 'whippet', 'sex' => 'teef']);
+    $app->dogs()->create(['call_name' => 'Zoë', 'breed' => 'dalmatier', 'sex' => 'teef']);
+    $app->dogs()->create(['call_name' => 'Dora', 'breed' => 'basset', 'sex' => 'teef', 'past' => true]);
+    $b = $app->handle('GET', '/beheer/honden')->body;
+    $d = strpos($b, '<h2>Dalmatiërs <span class="count">(1)</span></h2>');
+    $w = strpos($b, '<h2>Whippets <span class="count">(1)</span></h2>');
+    $p = strpos($b, '<h2>Uit het verleden <span class="count">(1)</span></h2>');
+    assert_true($d !== false && $w !== false && $p !== false && $d < $w && $w < $p, 'groepen in volgorde');
+    assert_true($d < strpos($b, 'Zoë') && strpos($b, 'Zoë') < $w && $w < strpos($b, 'Flits') && strpos($b, 'Flits') < $p && $p < strpos($b, 'Dora'));
+    assert_true(str_contains($b, 'href="/beheer/honden/nieuw?ras=whippet"'));
+    assert_true(str_contains($b, 'href="/beheer/honden/nieuw?ras=dalmatier"'));
+}

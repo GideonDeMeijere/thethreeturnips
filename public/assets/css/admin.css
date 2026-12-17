@@ -121,3 +121,8 @@ label.check{display:flex;align-items:center;gap:12px;font-weight:600;margin:8px 
 label.check input{width:26px;height:26px;margin:0;flex:none}
 .note{background:#FFF6DD;border-left:4px solid #E0A800;padding:10px 14px;border-radius:6px}
 .badge-current{display:inline-block;margin-left:8px;padding:2px 10px;border-radius:999px;background:#E6F4EA;color:var(--green);font-size:.85rem;font-weight:600}
+/* Honden in beheer: per ras */
+.dog-group{margin-top:34px}
+.group-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;border-bottom:3px solid var(--line);padding-bottom:10px;margin-bottom:14px}
+.group-head h2{margin:0}
+.group-head .count{font-weight:400;color:var(--muted);font-size:1rem}
