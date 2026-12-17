@@ -15,7 +15,7 @@ spl_autoload_register(static function (string $class): void {
     }
 });
 
-const KENNEL_NAME = 'Kennel Of The Three Turnips';
+const KENNEL_NAME = 'Kennel Of the Three Turnip\'s';
 const KENNEL_ROOT = __DIR__ . '/..';
 
 /** Load configuration (config/config.php; example config only when running tests). */

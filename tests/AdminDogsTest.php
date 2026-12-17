@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 function dog_post(array $over = []): array
 {
-    return $over + ['call_name' => 'Zoë', 'registered_name' => 'Zoë Of The Three Turnips', 'breed' => 'dalmatier', 'sex' => 'teef', 'born' => '2021-03-14', 'color' => 'Zwart-wit',
+    return $over + ['call_name' => 'Zoë', 'registered_name' => 'Zoë Of the Three Turnip\'s', 'breed' => 'dalmatier', 'sex' => 'teef', 'born' => '2021-03-14', 'color' => 'Zwart-wit',
         'health_label' => ['Gehoor (BAER)', 'HD', '', '', ''], 'health_value' => ['Tweezijdig horend', 'A', '', '', ''], 'text' => 'Lief'];
 }
 
@@ -93,18 +93,18 @@ function test_admin_bitch_gets_kennel_name_added()
 {
     $app = admin_app();
     admin_login();
-    // Bij een teef vult men alleen het eerste deel in; "Of The Three Turnips" komt er vanzelf achter.
+    // Bij een teef vult men alleen het eerste deel in; "Of the Three Turnip's" komt er vanzelf achter.
     admin_post($app, '/beheer/honden/nieuw', dog_post(['registered_name' => '  Zoë ']));
-    assert_same('Zoë Of The Three Turnips', $app->dogs()->find('zoe')['registered_name']);
+    assert_same('Zoë Of the Three Turnip\'s', $app->dogs()->find('zoe')['registered_name']);
     // Het formulier toont het eerste deel in het vak en de kennelnaam er vast achter.
     $page = $app->handle('GET', '/beheer/honden/zoe')->body;
     assert_true(str_contains($page, 'id="registered_name" name="registered_name" value="Zoë"'));
-    assert_true(str_contains($page, 'Of The Three Turnips</span>'));
+    assert_true(str_contains($page, 'Of the Three Turnip&#039;s</span>'));
     // Opnieuw opslaan of de volledige naam intypen geeft geen dubbele kennelnaam.
     admin_post($app, '/beheer/honden/zoe', dog_post(['registered_name' => 'Zoë of the Threeturnips']));
-    assert_same('Zoë Of The Three Turnips', $app->dogs()->find('zoe')['registered_name']);
+    assert_same('Zoë Of the Three Turnip\'s', $app->dogs()->find('zoe')['registered_name']);
     admin_post($app, '/beheer/honden/zoe', dog_post(['registered_name' => 'Zoë']));
-    assert_same('Zoë Of The Three Turnips', $app->dogs()->find('zoe')['registered_name']);
+    assert_same('Zoë Of the Three Turnip\'s', $app->dogs()->find('zoe')['registered_name']);
 }
 
 function test_admin_new_dog_form_shows_kennel_name_for_bitch()
@@ -112,7 +112,7 @@ function test_admin_new_dog_form_shows_kennel_name_for_bitch()
     $app = admin_app();
     admin_login();
     $page = $app->handle('GET', '/beheer/honden/nieuw')->body;
-    assert_true(str_contains($page, 'Of The Three Turnips</span>'));
+    assert_true(str_contains($page, 'Of the Three Turnip&#039;s</span>'));
     assert_true(str_contains($page, '/assets/js/dog-form.js'));
 }
 
@@ -129,7 +129,7 @@ function test_admin_dogs_are_always_bitches_without_basset()
     admin_post($app, '/beheer/honden/nieuw', dog_post(['call_name' => 'Max', 'sex' => 'reu', 'registered_name' => 'Max']));
     $d = $app->dogs()->find('max');
     assert_same('teef', $d['sex']);
-    assert_same('Max Of The Three Turnips', $d['registered_name']);
+    assert_same('Max Of the Three Turnip\'s', $d['registered_name']);
     // Een teef zonder stamboomnaam blijft leeg.
     admin_post($app, '/beheer/honden/nieuw', dog_post(['call_name' => 'Saar', 'registered_name' => '']));
     assert_same('', $app->dogs()->find('saar')['registered_name']);
@@ -173,7 +173,19 @@ function test_admin_forms_keep_changes_before_other_actions()
 function test_kennel_name_in_middle_is_not_doubled()
 {
     // Oude naam met de kennelnaam niet aan het eind (zoals de voorbeeldgegevens).
-    assert_same('Zoë (voorbeeld)', \Kennel\Content\DogRepo::ownPart('Zoë Of The Three Turnips (voorbeeld)'));
-    assert_same('Zoë (voorbeeld) Of The Three Turnips', \Kennel\Content\DogRepo::registeredName('Zoë Of The Three Turnips (voorbeeld)', 'teef'));
+    assert_same('Zoë (voorbeeld)', \Kennel\Content\DogRepo::ownPart('Zoë Of the Three Turnip\'s (voorbeeld)'));
+    assert_same('Zoë (voorbeeld) Of the Three Turnip\'s', \Kennel\Content\DogRepo::registeredName('Zoë Of the Three Turnip\'s (voorbeeld)', 'teef'));
 }
 
+
+function test_dogs_kennel_name_new_spelling()
+{
+    // Oude en nieuwe schrijfwijze (ook met een krul-apostrof) worden herkend.
+    foreach (['Zoë Of The Three Turnips', "Zoë Of the Three Turnip's", 'Zoë of the three turnip’s', 'Zoë'] as $in) {
+        assert_same("Zoë Of the Three Turnip's", \Kennel\Content\DogRepo::registeredName($in, 'teef'), $in);
+    }
+    // Een bewaarde teef met de oude spelling krijgt vanzelf de nieuwe.
+    $app = admin_app();
+    $app->dogs()->create(['call_name' => 'Xena', 'registered_name' => 'Xfactor Xantippe Of The Three Turnips', 'breed' => 'dalmatier', 'sex' => 'teef']);
+    assert_same("Xfactor Xantippe Of the Three Turnip's", $app->dogs()->find('xena')['registered_name']);
+}

@@ -24,7 +24,7 @@ $c = $site['contact'] ?? [];
 <a class="skip" href="#inhoud">Naar de inhoud</a>
 <header class="site-header">
   <div class="wrap">
-    <a class="logo" href="/"><img src="/assets/img/logo-160.png" alt="" width="64" height="64"><span><b>Kennel Of The<br>Three Turnips</b><small>Dalmatiërs &amp; Whippets</small></span></a>
+    <a class="logo" href="/"><img src="/assets/img/logo-160.png" alt="" width="64" height="64"><span><b>Kennel Of the<br>Three Turnip's</b><small>Dalmatiërs &amp; Whippets</small></span></a>
     <nav aria-label="Hoofdmenu">
       <?php foreach ($menu as $key => [$href, $label]): $link = '<a href="' . $href . '"' . ($active === $key ? ' class="on" aria-current="page"' : '') . '>' . e($label) . '</a>'; ?>
       <?php if ($key === 'honden'): ?><div class="has-sub"><?= $link ?><div class="sub"><?php foreach (\Kennel\Content\Breeds::PAGES as $page => $breed): ?><a href="/honden/<?= $page ?>"><?= e(\Kennel\Content\Breeds::PLURAL[$breed]) ?></a><?php endforeach ?></div></div>

@@ -1,6 +1,6 @@
-# Kennel Of The Three Turnips – website
+# Kennel Of the Three Turnip's – website
 
-Website voor Kennel Of The Three Turnips (dalmatiërs en whippets, vroeger ook bassets), met een
+Website voor Kennel Of the Three Turnip's (dalmatiërs en whippets, vroeger ook bassets), met een
 eenvoudig beheergedeelte op `/beheer`. Daar kan het stel zelf nesten aanmaken en elke dag foto's toevoegen.
 
 - **Geen database en geen plug-ins.** Gewone PHP (8.1 of hoger) met de GD-extensie.
