@@ -11,13 +11,15 @@ $cards = [
   ['/contact', 'Interesse in een pup?', 'Neem gerust contact met ons op.', null],
 ];
 ?>
-<section class="hero">
-  <div class="hero-img logo-hero"><img src="/assets/img/logo.webp" alt="Logo van Kennel The Three Turnip's: een whippet en een dalmatiër" width="1000" height="1000" fetchpriority="high"></div>
-  <div class="hero-txt">
-    <h1>Welkom</h1>
-    <p class="sub"><?= e(KENNEL_NAME) ?> · Dalmatiërs &amp; Whippets</p>
-    <div class="prose"><?= Markup::toHtml($site['home']['intro']) ?></div>
-    <a class="btn" href="/over-ons">Lees meer over ons</a>
+<section class="welcome">
+  <div class="wrap welcome-in">
+    <div class="welcome-txt">
+      <h1>Welkom</h1><div class="bar"></div>
+      <p class="sub"><?= e(KENNEL_NAME) ?> · Dalmatiërs &amp; Whippets</p>
+      <div class="prose"><?= Markup::toHtml($site['home']['intro']) ?></div>
+      <a class="btn" href="/over-ons">Lees meer over ons</a>
+    </div>
+    <img class="welcome-logo" src="/assets/img/logo.webp" alt="Logo van Kennel The Three Turnip's: een whippet en een dalmatiër" width="1000" height="1000" fetchpriority="high">
   </div>
 </section>
 

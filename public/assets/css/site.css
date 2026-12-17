@@ -66,9 +66,17 @@ nav a.on{border-bottom-color:var(--red)}
 /* Hero */
 .hero{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);background:var(--white)}
 .hero-img img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover}
-/* Welkom: het logo (transparant) in een rustig vlak in plaats van een foto. */
-.hero-img.logo-hero{display:grid;place-items:center;background:#FAF6EC;padding:clamp(20px,4vw,48px)}
-.hero-img.logo-hero img{width:min(100%,460px);aspect-ratio:1;object-fit:contain}
+/* Welkom: de tekst voorop, het logo als embleem ernaast. */
+.welcome{background:var(--white)}
+.welcome-in{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:clamp(32px,6vw,90px);padding-top:56px;padding-bottom:56px}
+.welcome-txt{max-width:620px}
+.welcome-txt h1{margin-bottom:0}
+.welcome-txt .bar{margin:12px 0 18px}
+.welcome-logo{width:clamp(220px,24vw,320px);height:auto}
+@media (max-width:760px){
+  .welcome-in{grid-template-columns:1fr;gap:18px;padding-top:28px;padding-bottom:36px}
+  .welcome-logo{display:none} /* het logo staat op mobiel al linksboven */
+}
 .logo img{width:64px;height:64px}
 .hero-txt{padding:48px 56px;align-self:center}
 .sub{color:var(--red);font-size:.95rem;margin:-2px 0 20px}
