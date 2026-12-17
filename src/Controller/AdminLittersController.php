@@ -28,7 +28,11 @@ final class AdminLittersController extends AdminBase
     private function index(): Response
     {
         $litters = $this->app->litters()->all(true);
-        return $this->render('admin/litters', ['litters' => $litters], 'Nesten');
+        $names = [];
+        foreach ($this->app->dogs()->all() as $d) {
+            $names[$d['slug']] = $d['call_name'];
+        }
+        return $this->render('admin/litters', ['litters' => $litters, 'dogNames' => $names], 'Nesten');
     }
 
     private function form(?array $litter, array $v, array $errors = [], int $status = 200): Response
@@ -44,7 +48,8 @@ final class AdminLittersController extends AdminBase
         $parent = function (string $k): array {
             $slug = $this->post($k . '_dog');
             $dog = $slug !== '' ? $this->app->dogs()->find($slug) : null;
-            return $dog ? ['dog' => $dog['slug'], 'name' => $dog['call_name']] : ['dog' => null, 'name' => trim($this->post($k . '_name'))];
+            // Alleen een live koppeling met een eigen teef; anders onbekend.
+            return $dog ? ['dog' => $dog['slug'], 'name' => $dog['call_name']] : ['dog' => null, 'name' => ''];
         };
         $health = [];
         $labels = (array) ($_POST['father_health_label'] ?? []);

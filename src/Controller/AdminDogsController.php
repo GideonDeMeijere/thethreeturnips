@@ -41,6 +41,10 @@ final class AdminDogsController extends AdminBase
     private function form(?array $dog, array $values, array $errors = [], int $status = 200): Response
     {
         $linked = $others = [];
+        $names = [];
+        foreach ($this->app->dogs()->all() as $d) {
+            $names[$d['slug']] = $d['call_name'];
+        }
         if ($dog) {
             foreach ($this->app->litters()->all(true) as $l) {
                 if ($l['mother']['dog'] === $dog['slug'] || $l['father']['dog'] === $dog['slug']) {
@@ -50,7 +54,7 @@ final class AdminDogsController extends AdminBase
                 }
             }
         }
-        return $this->render('admin/dog-form', ['dog' => $dog, 'v' => $values, 'errors' => $errors, 'linked' => $linked, 'others' => $others,
+        return $this->render('admin/dog-form', ['dog' => $dog, 'v' => $values, 'errors' => $errors, 'linked' => $linked, 'others' => $others, 'dogNames' => $names,
             'scripts' => ['/assets/js/dog-form.js']],
             $dog ? $dog['call_name'] : 'Nieuwe hond', $status);
     }
@@ -95,8 +99,8 @@ final class AdminDogsController extends AdminBase
         $this->app->litters()->update($litter['slug'], function ($l) use ($slug, $dog) {
             foreach (['mother', 'father'] as $k) {
                 if ($l[$k]['dog'] === $slug) {
-                    // De huidige naam van de hond blijft bij het nest staan (niet een oude naam).
-                    $l[$k] = ['dog' => null, 'name' => $dog['call_name']] + $l[$k];
+                    // Live koppeling: los is los; de website toont dan "Onbekend".
+                    $l[$k] = ['dog' => null, 'name' => ''] + $l[$k];
                 }
             }
             return $l;

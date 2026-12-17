@@ -37,7 +37,7 @@ $dogPhoto = function (?string $breed) use ($dogs) {
     <div class="nest-card">
       <div>
         <h3><?= e(PublicController::litterTitle($current)) ?></h3>
-        <?= $view->partial('public/_facts', ['l' => $current, 'parents' => null]) ?>
+        <?= $view->partial('public/_facts', ['l' => $current, 'parents' => $parents]) ?>
         <a class="btn" href="/nesten/<?= e($current['slug']) ?>">Volg het nest dag voor dag</a>
       </div>
       <?php if ($latest): ?><?= $view->partial('public/_grid', ['kind' => 'litters', 'slug' => $current['slug'], 'ids' => $latest, 'group' => 'home', 'alt' => PublicController::litterTitle($current)]) ?><?php else: ?><p class="muted">Foto's volgen binnenkort.</p><?php endif ?>

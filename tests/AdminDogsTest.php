@@ -152,9 +152,9 @@ function test_admin_dog_link_and_unlink_litter()
     $page = $app->handle('GET', '/beheer/honden/zoe')->body;
     assert_true(str_contains($page, 'action="/beheer/honden/zoe/nest/' . $l['slug'] . '/los"'));
     assert_true(str_contains($app->handle('GET', '/honden/zoe')->body, 'Sterrennest'));
-    // Loskoppelen: de naam blijft bij het nest staan, de koppeling is weg.
+    // Loskoppelen: de koppeling is weg; de website toont dan "Onbekend".
     admin_post($app, '/beheer/honden/zoe/nest/' . $l['slug'] . '/los', []);
-    assert_same(['dog' => null, 'name' => 'Zoë'], $app->litters()->find($l['slug'])['mother']);
+    assert_same(['dog' => null, 'name' => ''], $app->litters()->find($l['slug'])['mother']);
     // Een onbekend nest koppelen doet niets.
     assert_same(404, admin_post($app, '/beheer/honden/zoe/nest', ['litter' => 'bestaat-niet'])->status);
 }
@@ -177,12 +177,3 @@ function test_kennel_name_in_middle_is_not_doubled()
     assert_same('Zoë (voorbeeld) Of The Three Turnips', \Kennel\Content\DogRepo::registeredName('Zoë Of The Three Turnips (voorbeeld)', 'teef'));
 }
 
-function test_admin_unlink_litter_keeps_current_dog_name()
-{
-    $app = admin_app();
-    admin_login();
-    admin_post($app, '/beheer/honden/nieuw', dog_post());
-    $l = $app->litters()->create(['breed' => 'dalmatier', 'born' => '2026-12-01', 'mother' => ['dog' => 'zoe', 'name' => 'Oude naam']]);
-    admin_post($app, '/beheer/honden/zoe/nest/' . $l['slug'] . '/los', []);
-    assert_same(['dog' => null, 'name' => 'Zoë'], $app->litters()->find($l['slug'])['mother']);
-}

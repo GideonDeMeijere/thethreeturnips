@@ -20,27 +20,17 @@ function test_design_litter_photos_show_effective_cover()
     assert_true(str_contains($page, 'Kiest u er zelf geen'));
 }
 
-function test_design_litter_form_mother_name_only_for_other_bitch()
-{
-    $app = admin_app();
-    admin_login();
-    $app->dogs()->create(['call_name' => 'Zoë', 'breed' => 'dalmatier', 'sex' => 'teef']);
-    $l = $app->litters()->create(['breed' => 'dalmatier', 'born' => '2026-12-01', 'mother' => ['dog' => 'zoe', 'name' => 'Zoë']]);
-    $page = $app->handle('GET', "/beheer/nesten/{$l['slug']}")->body;
-    assert_true(str_contains($page, 'id="mother_other" hidden'), 'naamvak verborgen bij eigen teef');
-    assert_true(str_contains($page, '/assets/js/litter-form.js'));
-    $new = $app->handle('GET', '/beheer/nesten/nieuw')->body;
-    assert_true(str_contains($new, 'id="mother_other">') || str_contains($new, 'id="mother_other" >'), 'naamvak zichtbaar bij andere teef');
-}
-
 function test_design_link_litter_option_shows_current_mother()
 {
     $app = admin_app();
     admin_login();
     $app->dogs()->create(['call_name' => 'Zoë', 'breed' => 'dalmatier', 'sex' => 'teef']);
-    $app->litters()->create(['name' => 'Oud', 'breed' => 'dalmatier', 'born' => '2020-01-01', 'mother' => ['dog' => null, 'name' => 'Dora']]);
+    $app->dogs()->create(['call_name' => 'Saar', 'breed' => 'whippet', 'sex' => 'teef']);
+    $app->litters()->create(['name' => 'Oud', 'breed' => 'dalmatier', 'born' => '2020-01-01', 'mother' => ['dog' => 'saar', 'name' => 'Oude naam']]);
+    $app->litters()->create(['name' => 'Los', 'breed' => 'dalmatier', 'born' => '2021-01-01', 'mother' => ['dog' => null, 'name' => 'Dora']]);
     $page = $app->handle('GET', '/beheer/honden/zoe')->body;
-    assert_true(str_contains($page, 'Oud – moeder nu: Dora'));
+    assert_true(str_contains($page, 'Oud – moeder nu: Saar'), 'live naam');
+    assert_true(str_contains($page, 'Los – moeder nu: onbekend'));
 }
 
 function test_design_same_words_in_admin()
@@ -97,4 +87,51 @@ function test_design_mother_description_easy_to_find()
     // Bij de hond heet het vak "Omschrijving".
     $dog = $app->handle('GET', '/beheer/honden/zoe')->body;
     assert_true(str_contains($dog, '<legend id="omschrijving">Omschrijving van Zoë</legend>'));
+}
+
+function test_live_link_mother_shows_current_name_or_unknown()
+{
+    $app = admin_app();
+    admin_login();
+    $app->dogs()->create(['call_name' => 'Zoë', 'breed' => 'dalmatier', 'sex' => 'teef']);
+    $l = $app->litters()->create(['breed' => 'dalmatier', 'born' => '2026-12-01', 'status' => 'geboren', 'mother' => ['dog' => 'zoe', 'name' => 'Zoë'], 'father' => ['dog' => null, 'name' => '']]);
+    // Live: na hernoemen staat overal meteen de nieuwe naam.
+    $app->dogs()->update('zoe', fn($d) => ['call_name' => 'Xantippe'] + $d);
+    $page = $app->handle('GET', "/nesten/{$l['slug']}")->body;
+    assert_true(str_contains($page, '>Xantippe</a>') && !str_contains($page, 'Zoë'));
+    assert_true(str_contains($app->handle('GET', '/')->body, '>Xantippe</a>'), 'ook op de homepagina, als link');
+    // Vader niet ingevuld: Onbekend.
+    assert_true(str_contains($page, '<b>Vader:</b> Onbekend'));
+    // Loskoppelen: de oude naam verdwijnt, er staat Onbekend.
+    admin_post($app, "/beheer/honden/zoe/nest/{$l['slug']}/los", []);
+    $page = $app->handle('GET', "/nesten/{$l['slug']}")->body;
+    assert_true(str_contains($page, '<b>Moeder:</b> Onbekend'));
+    assert_true(!str_contains($page, 'Xantippe'));
+    // Een verwijderde hond telt ook als niet gekoppeld.
+    $l2 = $app->litters()->create(['breed' => 'dalmatier', 'born' => '2026-11-01', 'mother' => ['dog' => 'bestaat-niet', 'name' => 'Weg']]);
+    assert_true(str_contains($app->handle('GET', "/nesten/{$l2['slug']}")->body, '<b>Moeder:</b> Onbekend'));
+}
+
+function test_live_link_litter_form_only_own_bitches()
+{
+    $app = admin_app();
+    admin_login();
+    $app->dogs()->create(['call_name' => 'Zoë', 'breed' => 'dalmatier', 'sex' => 'teef']);
+    $page = $app->handle('GET', '/beheer/nesten/nieuw')->body;
+    assert_true(!str_contains($page, 'name="mother_name"'), 'geen los naamvak meer');
+    assert_true(str_contains($page, '>Onbekend (nog niet gekoppeld)</option>'));
+    admin_post($app, '/beheer/nesten/nieuw', litter_post(['mother_dog' => '', 'mother_name' => 'Iemand']));
+    $l = $app->litters()->find('dalmatier-nest-2026-12');
+    assert_same(['dog' => null, 'name' => ''], $l['mother']);
+    // In de nestenlijst van het beheer staat de moeder erbij.
+    assert_true(str_contains($app->handle('GET', '/beheer/nesten')->body, 'moeder: onbekend'));
+}
+
+function test_live_link_dog_without_litter()
+{
+    $app = admin_app();
+    admin_login();
+    $app->dogs()->create(['call_name' => 'Saar', 'breed' => 'whippet', 'sex' => 'teef']);
+    assert_true(str_contains($app->handle('GET', '/honden/saar')->body, 'Nog geen nest gehad'));
+    assert_true(str_contains($app->handle('GET', '/beheer/honden/saar')->body, 'Nog geen nest gehad'));
 }

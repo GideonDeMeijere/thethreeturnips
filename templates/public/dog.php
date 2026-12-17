@@ -38,8 +38,8 @@ $gallery = array_values(array_filter($dog['photos'], fn($id) => $id !== $img));
     <h2 class="section">Foto's</h2>
     <?= $view->partial('public/_grid', ['kind' => 'dogs', 'slug' => $dog['slug'], 'ids' => $gallery, 'group' => 'dog', 'alt' => $dog['call_name']]) ?>
     <?php endif ?>
-    <?php if ($litters): ?>
     <h2 class="section">Nesten van <?= e($dog['call_name']) ?></h2>
+    <?php if (!$litters): ?><p>Nog geen nest gehad.</p><?php else: ?>
     <div class="dog-grid litters"><?php foreach ($litters as $l): ?><?= $view->partial('public/_litter-card', ['l' => $l, 'app' => $app]) ?><?php endforeach ?></div>
     <?php endif ?>
   </div>

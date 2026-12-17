@@ -51,6 +51,7 @@ final class PublicController
         return $this->page('home', 'Home', 'home', [
             'current' => $current,
             'latest' => $current ? $this->app->litters()->latestPhotos($current, 6) : [],
+            'parents' => $current ? $this->parents($current) : null,
             'dogs' => $this->app->dogs()->all(),
         ], self::summary($site['home']['intro']));
     }
@@ -117,17 +118,27 @@ final class PublicController
         $all = ($_GET['dagen'] ?? '') === 'alle';
         $shown = $all ? $days : array_slice($days, 0, 5);
         $cover = $l['cover'] ?? ($this->app->litters()->latestPhotos($l, 1)[0] ?? null);
-        $parents = [];
-        foreach (['mother' => 'Moeder', 'father' => 'Vader'] as $k => $label) {
-            $p = $l[$k];
-            $dog = $p['dog'] ? $this->app->dogs()->find($p['dog']) : null;
-            $parents[$label] = ['name' => $dog ? $dog['call_name'] : $p['name'], 'url' => $dog ? '/honden/' . $dog['slug'] : null,
-                'registered' => $p['registered_name'] ?? '', 'health' => $p['health'] ?? []];
-        }
+        $parents = $this->parents($l);
         return $this->page('litter', self::litterTitle($l), 'nesten', [
             'litter' => $l, 'days' => $shown, 'moreDays' => count($days) - count($shown), 'parents' => $parents,
             'photoCount' => $this->app->litters()->photoCount($l),
         ], self::summary($l['text']) ?: self::litterTitle($l), $cover ? MediaStore::url('litters', $slug, $cover, 'l') : null);
+    }
+
+    /**
+     * Moeder en vader zoals de website ze toont. De moeder is een live koppeling met een eigen teef:
+     * altijd haar huidige naam, en "Onbekend" als er geen (bestaande) teef aan het nest gekoppeld is.
+     * De vader wordt ingevuld; leeg is ook "Onbekend".
+     */
+    private function parents(array $l): array
+    {
+        $dog = $l['mother']['dog'] ? $this->app->dogs()->find($l['mother']['dog']) : null;
+        $f = $l['father'];
+        return [
+            'Moeder' => ['name' => $dog ? $dog['call_name'] : 'Onbekend', 'url' => $dog ? '/honden/' . $dog['slug'] : null, 'registered' => '', 'health' => []],
+            'Vader' => ['name' => $f['name'] !== '' ? $f['name'] : 'Onbekend', 'url' => null,
+                'registered' => $f['name'] !== '' ? ($f['registered_name'] ?? '') : '', 'health' => $f['name'] !== '' ? ($f['health'] ?? []) : []],
+        ];
     }
 
     private function about(): Response

@@ -43,16 +43,13 @@ while (count($fHealth) < 5) { $fHealth[] = ['label' => '', 'value' => '']; }
   <fieldset>
     <legend>De moeder</legend>
     <label for="mother_dog">Moeder</label>
+    <p class="hint">Kies een van uw teven. De website toont altijd haar huidige naam en linkt naar haar pagina; zonder koppeling staat er "Onbekend".</p>
     <select id="mother_dog" name="mother_dog">
       <?php foreach ($mothers as $d): ?><option value="<?= e($d['slug']) ?>" data-name="<?= e($d['call_name']) ?>"<?= $mother['dog'] === $d['slug'] ? ' selected' : '' ?>><?= e($d['call_name']) ?> (<?= e(Breeds::label($d['breed'])) ?>)</option><?php endforeach ?>
-      <option value=""<?= $mother['dog'] === null ? ' selected' : '' ?>>Een andere teef (niet van ons)</option>
+      <option value=""<?= $mother['dog'] === null ? ' selected' : '' ?>>Onbekend (nog niet gekoppeld)</option>
     </select>
     <?php $own = null; foreach ($mothers as $d) { if ($d['slug'] === $mother['dog']) { $own = $d; } } ?>
     <p id="mother_link"<?= $own ? '' : ' hidden' ?>><a href="/beheer/honden/<?= e($own['slug'] ?? '') ?>#omschrijving">Omschrijving en gegevens van <span><?= e($own['call_name'] ?? '') ?></span> aanpassen →</a></p>
-    <div id="mother_other"<?= $mother['dog'] !== null ? ' hidden' : '' ?>>
-      <label for="mother_name">Naam van de moeder</label>
-      <input id="mother_name" name="mother_name" value="<?= e($mother['dog'] ? '' : $mother['name']) ?>">
-    </div>
   </fieldset>
   <fieldset>
     <legend>De vader</legend>

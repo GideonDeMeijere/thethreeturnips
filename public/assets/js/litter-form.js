@@ -1,17 +1,11 @@
-// Moeder: het naamvak is alleen nodig bij een teef die niet van ons is; bij een eigen teef
-// staat er een link naar haar omschrijving en gegevens.
+// Moeder: bij een gekoppelde teef een link naar haar omschrijving en gegevens.
 const select = document.getElementById('mother_dog');
-const other = document.getElementById('mother_other');
 const link = document.getElementById('mother_link');
-if (select && other) {
+if (select && link) {
   const update = () => {
-    const opt = select.selectedOptions[0];
-    other.hidden = select.value !== '';
-    if (link) {
-      link.hidden = select.value === '';
-      link.querySelector('a').href = '/beheer/honden/' + encodeURIComponent(select.value) + '#omschrijving';
-      link.querySelector('span').textContent = opt?.dataset.name || '';
-    }
+    link.hidden = select.value === '';
+    link.querySelector('a').href = '/beheer/honden/' + encodeURIComponent(select.value) + '#omschrijving';
+    link.querySelector('span').textContent = select.selectedOptions[0]?.dataset.name || '';
   };
   select.addEventListener('change', update);
   update();

@@ -67,13 +67,13 @@ $regName = DogRepo::ownPart($v['registered_name'] ?? '');
   </li>
   <?php endforeach ?>
 </ul>
-<?php else: ?><p>Er is nog geen nest gekoppeld.</p><?php endif ?>
+<?php else: ?><p>Nog geen nest gehad.</p><?php endif ?>
 <?php if ($others): ?>
 <form method="post" action="/beheer/honden/<?= e($dog['slug']) ?>/nest" class="panel">
   <?= Csrf::field() ?>
   <label for="litter">Nest koppelen</label>
   <select id="litter" name="litter">
-    <?php foreach ($others as $l): ?><option value="<?= e($l['slug']) ?>"><?= e(\Kennel\Controller\PublicController::litterTitle($l)) ?><?= $l['mother']['name'] !== '' ? ' – moeder nu: ' . e($l['mother']['name']) : '' ?></option><?php endforeach ?>
+    <?php foreach ($others as $l): ?><option value="<?= e($l['slug']) ?>"><?= e(\Kennel\Controller\PublicController::litterTitle($l)) ?><?= ' – moeder nu: ' . e($dogNames[$l['mother']['dog'] ?? ''] ?? 'onbekend') ?></option><?php endforeach ?>
   </select>
   <p class="hint">Na koppelen is <?= e($dog['call_name']) ?> de moeder van dat nest.</p>
   <button class="btn" type="submit">Koppelen</button>
