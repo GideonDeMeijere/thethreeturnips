@@ -76,10 +76,6 @@ input[type=radio],input[type=checkbox]{width:24px;height:24px}
 @media (max-width:700px){.tiles{grid-template-columns:1fr}.tile{min-height:120px}.health-row{grid-template-columns:1fr}}
 
 /* Foto bijsnijden */
-.ratios{display:flex;flex-wrap:wrap;gap:8px 22px;border:0;padding:0;margin:0 0 16px}
-.ratios legend{font-weight:600;margin-bottom:6px;padding:0}
-.ratios label{display:flex;align-items:center;gap:8px;font-weight:400;cursor:pointer;min-height:44px}
-.ratios input{width:22px;height:22px}
 .crop{position:relative;display:inline-block;max-width:100%;line-height:0;user-select:none;touch-action:none;background:#000;border-radius:8px;overflow:hidden}
 .crop img{display:block;max-width:100%;max-height:60vh;width:auto;height:auto}
 .crop-box{position:absolute;box-shadow:0 0 0 9999px rgba(0,0,0,.55);outline:3px solid #fff;cursor:move}

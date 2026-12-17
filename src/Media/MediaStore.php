@@ -39,7 +39,7 @@ final class MediaStore
      * het weggesneden deel is daarna weg.
      * @throws \InvalidArgumentException bij een kader dat niet op de foto past of een onbekende foto
      */
-    public function crop(string $kind, string $slug, string $id, float $x, float $y, float $w, float $h): string
+    public function crop(string $kind, string $slug, string $id, float $x, float $y, float $w, float $h, ?float $ratio = null): string
     {
         $eps = 0.0005;
         foreach ([$x, $y, $w, $h] as $v) {
@@ -57,6 +57,10 @@ final class MediaStore
         }
         $W = imagesx($im);
         $H = imagesy($im);
+        // De vorm van het vak op de website (breedte/hoogte); 2% speling voor afronding.
+        if ($ratio !== null && abs(($w * $W) / ($h * $H) - $ratio) / $ratio > 0.02) {
+            throw new \InvalidArgumentException(self::BAD_SHAPE);
+        }
         $px = (int) round($x * $W);
         $py = (int) round($y * $H);
         $pw = max(1, min($W - $px, (int) round($w * $W)));
@@ -78,6 +82,7 @@ final class MediaStore
     }
 
     public const BAD_CROP = 'Dit kader past niet op de foto.';
+    public const BAD_SHAPE = 'Dit kader heeft niet de vorm van het vak op de website.';
 
     public function path(string $kind, string $slug, string $id, string $size): ?string
     {

@@ -11,7 +11,8 @@ use Kennel\Media\MediaStore;
 /** Foto's bijsnijden na het uploaden: /beheer/bijsnijden/<litters|dogs|site>/<naam>/<id>. */
 final class AdminCropController extends AdminBase
 {
-    public const RATIOS = ['3:2' => 'Nestfoto (3:2)', '4:3' => 'Hondenkaart (4:3)', '16:9' => 'Breed, homepagina (16:9)', '1:1' => 'Vierkant', 'vrij' => 'Vrij'];
+    /** Vorm van elk vak op de website (zie site.css): fotorijen 3:2, kaarten 4:3, grote foto homepagina 3:2. */
+    public const RATIOS = ['3:2' => 1.5, '4:3' => 4 / 3];
 
     public function register(Router $r): void
     {
@@ -20,8 +21,9 @@ final class AdminCropController extends AdminBase
     }
 
     /**
-     * Waar hoort deze foto bij? Alleen foto's die echt bij een nest, hond of de site horen kunnen worden bijgesneden.
-     * @return ?array{back:string, ratio:string, what:string}
+     * Waar hoort deze foto bij, en in welk vak op de website staat hij? Alleen foto's die echt bij een nest,
+     * hond of de site horen kunnen worden bijgesneden. De vorm van het kader volgt uit dat vak.
+     * @return ?array{back:string, ratio:string, what:string, where:string}
      */
     private function locate(string $kind, string $slug, string $id): ?array
     {
@@ -29,18 +31,28 @@ final class AdminCropController extends AdminBase
             return null;
         }
         if ($kind === 'litters' && ($l = $this->app->litters()->find($slug)) && ($date = $this->app->litters()->dateOfPhoto($l, $id))) {
-            return ['back' => "/beheer/nesten/$slug/fotos#dag-$date", 'ratio' => '3:2', 'what' => PublicController::litterTitle($l)];
+            // Zonder gekozen omslagfoto toont de site de nieuwste foto als omslag (templates/public/litters.php).
+            $cover = $l['cover'] ?? ($this->app->litters()->latestPhotos($l, 1)[0] ?? null);
+            return ['back' => "/beheer/nesten/$slug/fotos#dag-$date", 'what' => PublicController::litterTitle($l)]
+                + ($cover === $id
+                    ? ['ratio' => '4:3', 'where' => 'Dit is de omslagfoto: zo staat hij op de kaart van het nest in het overzicht van de nesten.']
+                    : ['ratio' => '3:2', 'where' => 'Zo staat de foto in de fotorij op de pagina van het nest.']);
         }
         if ($kind === 'dogs' && ($d = $this->app->dogs()->find($slug)) && in_array($id, $d['photos'], true)) {
-            return ['back' => "/beheer/honden/$slug#fotos", 'ratio' => '4:3', 'what' => $d['call_name']];
+            // Zonder gekozen profielfoto toont de site de eerste foto (templates/public/dog.php).
+            $profile = $d['profile_photo'] ?? ($d['photos'][0] ?? null);
+            return ['back' => "/beheer/honden/$slug#fotos", 'what' => $d['call_name']]
+                + ($profile === $id
+                    ? ['ratio' => '4:3', 'where' => 'Dit is de profielfoto: zo staat hij op de kaart van de hond en bovenaan zijn pagina.']
+                    : ['ratio' => '3:2', 'where' => 'Zo staat de foto in de fotorij op de pagina van de hond.']);
         }
         if ($kind === 'site' && $slug === 'site') {
             $site = $this->app->site()->get();
             if ($site['home']['hero'] === $id) {
-                return ['back' => '/beheer/teksten', 'ratio' => '16:9', 'what' => 'Grote foto op de homepagina'];
+                return ['back' => '/beheer/teksten', 'ratio' => '3:2', 'what' => 'Grote foto op de homepagina', 'where' => 'Zo staat de foto bovenaan de homepagina.'];
             }
             if (in_array($id, $site['about']['photos'], true)) {
-                return ['back' => '/beheer/teksten', 'ratio' => 'vrij', 'what' => 'Over ons'];
+                return ['back' => '/beheer/teksten', 'ratio' => '3:2', 'what' => 'Over ons', 'where' => 'Zo staat de foto in de fotorij op de pagina Over ons.'];
             }
         }
         return null;
@@ -58,6 +70,7 @@ final class AdminCropController extends AdminBase
             'back' => $at['back'],
             'what' => $at['what'],
             'ratio' => $at['ratio'],
+            'where' => $at['where'],
             'error' => $error,
             'scripts' => ['/assets/js/crop.js'],
         ], 'Foto bijsnijden', $status);
@@ -71,7 +84,7 @@ final class AdminCropController extends AdminBase
         }
         $num = fn(string $k) => is_numeric($this->post($k)) ? (float) $this->post($k) : NAN;
         try {
-            $new = $this->app->media()->crop($kind, $slug, $id, $num('x'), $num('y'), $num('w'), $num('h'));
+            $new = $this->app->media()->crop($kind, $slug, $id, $num('x'), $num('y'), $num('w'), $num('h'), self::RATIOS[$at['ratio']]);
         } catch (\InvalidArgumentException | ImageRejected $e) {
             return $this->form($kind, $slug, $id, $e->getMessage(), 422);
         }

@@ -60,11 +60,15 @@ function test_admin_crop_page()
     $l = $app->litters()->create(['breed' => 'dalmatier', 'born' => '2026-12-01', 'status' => 'geboren']);
     $id = $app->media()->store('litters', $l['slug'], make_two_tone_png());
     $app->litters()->addPhoto($l['slug'], '2026-12-03', $id);
+    $other = $app->media()->store('litters', $l['slug'], make_two_tone_png());
+    $app->litters()->addPhoto($l['slug'], '2026-12-04', $other);
+    $app->litters()->update($l['slug'], fn($x) => ['cover' => $other] + $x);
     $r = $app->handle('GET', "/beheer/bijsnijden/litters/{$l['slug']}/$id");
     assert_same(200, $r->status);
     assert_true(str_contains($r->body, "/media/litters/{$l['slug']}/$id-l.jpg"), 'large photo shown');
     assert_true(str_contains($r->body, 'name="csrf"'), 'csrf');
-    assert_true(str_contains($r->body, 'value="3:2" checked'), 'litter photos default to 3:2');
+    assert_true(str_contains($r->body, 'data-ratio="3:2"'), 'litter photo: shape of the photo rows');
+    assert_true(!str_contains($r->body, 'name="ratio"'), 'no shape choice: the site decides');
     assert_true(str_contains($r->body, '/assets/js/crop.js'), 'script');
     // links to it
     assert_true(str_contains($app->handle('GET', "/beheer/nesten/{$l['slug']}/fotos")->body, "/beheer/bijsnijden/litters/{$l['slug']}/$id"));
@@ -80,7 +84,8 @@ function test_admin_crop_litter_photo_replaces_references()
     $app->litters()->addPhoto($l['slug'], '2026-12-03', $a);
     $app->litters()->addPhoto($l['slug'], '2026-12-03', $b);
     admin_post($app, "/beheer/nesten/{$l['slug']}/foto/$a/omslag", []);
-    $r = admin_post($app, "/beheer/bijsnijden/litters/{$l['slug']}/$a", ['x' => '0.5', 'y' => '0', 'w' => '0.5', 'h' => '1']);
+    assert_true(str_contains($app->handle('GET', "/beheer/bijsnijden/litters/{$l['slug']}/$a")->body, 'data-ratio="4:3"'), 'cover: shape of the litter cards');
+    $r = admin_post($app, "/beheer/bijsnijden/litters/{$l['slug']}/$a", ['x' => '0.5', 'y' => '0', 'w' => '0.5', 'h' => '0.5625']);
     assert_same(303, $r->status);
     assert_same("/beheer/nesten/{$l['slug']}/fotos#dag-2026-12-03", header_value($r, 'Location'));
     $after = $app->litters()->find($l['slug']);
@@ -98,7 +103,8 @@ function test_admin_crop_dog_and_site_photos()
     $dog = $app->dogs()->create(['call_name' => 'Zoë', 'breed' => 'dalmatier', 'sex' => 'teef']);
     $d = $app->media()->store('dogs', $dog['slug'], make_two_tone_png());
     $app->dogs()->update($dog['slug'], fn($x) => ['photos' => [$d], 'profile_photo' => $d] + $x);
-    $r = admin_post($app, "/beheer/bijsnijden/dogs/{$dog['slug']}/$d", ['x' => '0', 'y' => '0', 'w' => '0.5', 'h' => '1']);
+    assert_true(str_contains($app->handle('GET', "/beheer/bijsnijden/dogs/{$dog['slug']}/$d")->body, 'data-ratio="4:3"'), 'profile photo: shape of the dog cards');
+    $r = admin_post($app, "/beheer/bijsnijden/dogs/{$dog['slug']}/$d", ['x' => '0', 'y' => '0', 'w' => '0.5', 'h' => '0.5625']);
     assert_same("/beheer/honden/{$dog['slug']}#fotos", header_value($r, 'Location'));
     $after = $app->dogs()->find($dog['slug']);
     assert_true($after['photos'][0] !== $d && $after['profile_photo'] === $after['photos'][0], 'dog refs follow');
@@ -106,8 +112,8 @@ function test_admin_crop_dog_and_site_photos()
     $h = $app->media()->store('site', 'site', make_two_tone_png());
     $o = $app->media()->store('site', 'site', make_two_tone_png());
     $app->site()->save(['home' => ['hero' => $h], 'about' => ['photos' => [$o]]]);
-    assert_true(str_contains($app->handle('GET', "/beheer/bijsnijden/site/site/$h")->body, 'value="16:9" checked'), 'hero defaults to wide');
-    admin_post($app, "/beheer/bijsnijden/site/site/$h", ['x' => '0', 'y' => '0', 'w' => '1', 'h' => '0.5']);
+    assert_true(str_contains($app->handle('GET', "/beheer/bijsnijden/site/site/$h")->body, 'data-ratio="3:2"'), 'hero: shape of the homepage photo');
+    admin_post($app, "/beheer/bijsnijden/site/site/$h", ['x' => '0', 'y' => '0', 'w' => '0.5', 'h' => '0.5']);
     $r = admin_post($app, "/beheer/bijsnijden/site/site/$o", ['x' => '0', 'y' => '0', 'w' => '0.5', 'h' => '0.5']);
     assert_same('/beheer/teksten', header_value($r, 'Location'));
     $site = $app->site()->get();
@@ -129,6 +135,10 @@ function test_admin_crop_unknown_or_bad_input()
     assert_same(422, $r->status);
     assert_true(str_contains($r->body, 'Dit kader past niet op de foto.'));
     assert_true($app->media()->path('litters', $l['slug'], $id, 'l') !== null, 'unchanged');
+    $r = admin_post($app, "/beheer/bijsnijden/litters/{$l['slug']}/$id", ['x' => '0', 'y' => '0', 'w' => '0.5', 'h' => '1']);
+    assert_same(422, $r->status, 'wrong shape');
+    assert_true(str_contains($r->body, 'Dit kader heeft niet de vorm van het vak op de website.'));
+    assert_true($app->media()->path('litters', $l['slug'], $id, 'l') !== null, 'unchanged after wrong shape');
     $r = admin_post($app, "/beheer/bijsnijden/litters/{$l['slug']}/$id", ['x' => '0', 'y' => '0', 'w' => '1', 'h' => '1'], false);
     assert_same(400, $r->status, 'csrf');
 }
@@ -138,4 +148,26 @@ function test_admin_crop_requires_login()
     $app = admin_app();
     $r = $app->handle('GET', '/beheer/bijsnijden/litters/x/0123456789abcdef');
     assert_same(303, $r->status);
+}
+
+function test_admin_crop_first_photo_counts_as_profile_and_cover()
+{
+    $app = admin_app();
+    admin_login();
+    // Zonder gekozen profielfoto toont de site de eerste foto op de kaart (4:3).
+    $dog = $app->dogs()->create(['call_name' => 'Max', 'breed' => 'whippet', 'sex' => 'reu']);
+    $a = $app->media()->store('dogs', $dog['slug'], make_two_tone_png());
+    $b = $app->media()->store('dogs', $dog['slug'], make_two_tone_png());
+    $app->dogs()->update($dog['slug'], fn($x) => ['photos' => [$a, $b]] + $x);
+    assert_true(str_contains($app->handle('GET', "/beheer/bijsnijden/dogs/{$dog['slug']}/$a")->body, 'data-ratio="4:3"'));
+    assert_true(str_contains($app->handle('GET', "/beheer/bijsnijden/dogs/{$dog['slug']}/$b")->body, 'data-ratio="3:2"'));
+}
+
+function test_public_photo_frames_have_fixed_shapes()
+{
+    $css = (string) file_get_contents(__DIR__ . '/../public/assets/css/site.css');
+    assert_true((bool) preg_match('/\.hero-img img\{[^}]*aspect-ratio:3\/2/', $css), 'hero 3:2');
+    assert_true((bool) preg_match('/\.card-img img\{[^}]*aspect-ratio:4\/3/', $css), 'cards 4:3');
+    assert_true((bool) preg_match('/\.profile-img img\{[^}]*aspect-ratio:4\/3/', $css), 'profile 4:3');
+    assert_true((bool) preg_match('/\.photo-grid img\{[^}]*aspect-ratio:3\/2/', $css), 'rows 3:2');
 }

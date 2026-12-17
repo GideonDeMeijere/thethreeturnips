@@ -1,22 +1,16 @@
 <?php
 use Kennel\Auth\Csrf;
-use Kennel\Controller\AdminCropController;
 ?>
 <p class="crumbs"><a href="<?= e($back) ?>">← Terug zonder bijsnijden</a></p>
 <h1>Foto bijsnijden</h1>
 <p class="lead"><?= e($what) ?></p>
 <?php if ($error): ?><div class="errors" role="alert"><?= e($error) ?></div><?php endif ?>
+<p class="help"><?= e($where) ?> Het kader heeft daarom vanzelf de juiste vorm.</p>
 <p class="help">Sleep het kader naar wat u in beeld wilt hebben. Trek aan een hoek om het kader groter of kleiner te maken.
 Alles buiten het kader wordt weggesneden. <strong>Dat kan daarna niet meer terug.</strong></p>
 <noscript><p class="errors">Zet JavaScript aan in uw browser om foto's te kunnen bijsnijden.</p></noscript>
-<form method="post" action="<?= e($action) ?>" class="crop-form" id="crop-form">
+<form method="post" action="<?= e($action) ?>" class="crop-form" id="crop-form" data-ratio="<?= e($ratio) ?>">
   <?= Csrf::field() ?>
-  <fieldset class="ratios">
-    <legend>Vorm van het kader</legend>
-    <?php foreach (AdminCropController::RATIOS as $value => $label): ?>
-    <label><input type="radio" name="ratio" value="<?= e($value) ?>"<?= $value === $ratio ? ' checked' : '' ?>> <?= e($label) ?></label>
-    <?php endforeach ?>
-  </fieldset>
   <div class="crop" id="crop">
     <img id="crop-img" src="<?= e($src) ?>" alt="De foto die u bijsnijdt" draggable="false">
     <div class="crop-box" id="crop-box" tabindex="0" role="group"

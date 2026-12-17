@@ -7,25 +7,19 @@ const field = (k) => document.getElementById('crop-' + k);
 const MIN = 0.05;
 
 let c = { x: 0, y: 0, w: 1, h: 1 }; // deel van de foto
-let ratio = null; // breedte/hoogte in pixels, of null voor vrij
+// Vorm van het vak op de website (breedte/hoogte in pixels); de site bepaalt hem, zie data-ratio.
+const [ra, rb] = (form.dataset.ratio || '3:2').split(':').map(Number);
+const ratio = ra / rb;
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const aspect = () => img.naturalWidth / img.naturalHeight; // pixels per 'deel' breed t.o.v. hoog
-
-function readRatio() {
-  const v = form.querySelector('input[name=ratio]:checked')?.value || 'vrij';
-  if (v === 'vrij') return null;
-  const [a, b] = v.split(':').map(Number);
-  return a / b;
-}
 
 // Hoogte (als deel) die bij een breedte (als deel) hoort, voor de gekozen vorm.
 const hFor = (w) => (w * aspect()) / ratio;
 const wFor = (h) => (h * ratio) / aspect();
 
-// Grootste kader in de gekozen vorm, in het midden.
+// Grootste kader in de juiste vorm, in het midden.
 function fitCentered() {
-  if (ratio === null) { c = { x: 0.05, y: 0.05, w: 0.9, h: 0.9 }; return; }
   let w = 1, h = hFor(1);
   if (h > 1) { h = 1; w = wFor(1); }
   c = { x: (1 - w) / 2, y: (1 - h) / 2, w, h };
@@ -57,11 +51,9 @@ function resize(corner, px, py) {
   const maxH = corner.includes('n') ? ay : 1 - ay;
   w = clamp(w, MIN, maxW);
   h = clamp(h, MIN, maxH);
-  if (ratio !== null) {
-    // Houd de vorm: neem de kleinste van beide, zodat het kader binnen de foto blijft.
-    if (hFor(w) <= maxH) h = hFor(w); else { h = maxH; w = wFor(h); }
-    if (w < MIN || h < MIN) return;
-  }
+  // Houd de vorm: neem de kleinste van beide, zodat het kader binnen de foto blijft.
+  if (hFor(w) <= maxH) h = hFor(w); else { h = maxH; w = wFor(h); }
+  if (w < MIN || h < MIN) return;
   c = { w, h, x: corner.includes('w') ? ax - w : ax, y: corner.includes('n') ? ay - h : ay };
 }
 
@@ -101,9 +93,5 @@ box.addEventListener('keydown', (ev) => {
   draw();
 });
 
-for (const r of form.querySelectorAll('input[name=ratio]')) {
-  r.addEventListener('change', () => { ratio = readRatio(); fitCentered(); draw(); });
-}
-
-function start() { ratio = readRatio(); fitCentered(); draw(); }
+function start() { fitCentered(); draw(); }
 if (img.complete && img.naturalWidth) start(); else img.addEventListener('load', start);
