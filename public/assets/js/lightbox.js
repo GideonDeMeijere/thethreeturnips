@@ -15,6 +15,7 @@
       '<button type="button" class="lb-close" aria-label="Sluiten">×</button><div class="lb-count"></div>';
     document.body.appendChild(box);
     img = box.querySelector('img');
+    img.addEventListener('load', function () { img.classList.add('in'); });
     count = box.querySelector('.lb-count');
     box.querySelector('.lb-prev').addEventListener('click', function () { show(index - 1); });
     box.querySelector('.lb-next').addEventListener('click', function () { show(index + 1); });
@@ -43,7 +44,10 @@
   function show(i) {
     index = (i + items.length) % items.length;
     var a = items[index];
+    // Overvloeien: verberg de oude foto, toon de nieuwe zodra hij geladen is (zie .lb img.in in site.css).
+    img.classList.remove('in');
     img.src = a.href;
+    if (img.complete) { requestAnimationFrame(function () { img.classList.add('in'); }); }
     var thumb = a.querySelector('img');
     img.alt = thumb ? thumb.alt : '';
     count.textContent = (index + 1) + ' van ' + items.length;

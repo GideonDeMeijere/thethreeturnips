@@ -173,3 +173,18 @@ function test_design_profile_photo_not_sticky()
     $css = (string) file_get_contents(__DIR__ . '/../public/assets/css/site.css');
     assert_true(!str_contains($css, 'sticky'), 'geen sticky op de publieke site');
 }
+
+// Beweging: alleen met "geen voorkeur voor minder beweging", en zacht overvloeien tussen pagina's.
+function test_design_motion_respects_reduced_motion()
+{
+    $css = (string) file_get_contents(__DIR__ . '/../public/assets/css/site.css');
+    $start = strpos($css, '@media (prefers-reduced-motion:no-preference){');
+    assert_true($start !== false, 'bewegingsblok');
+    $motion = substr($css, $start);
+    assert_true(str_contains($motion, '@view-transition{navigation:auto}'), 'overvloeien tussen pagina\'s');
+    assert_true(str_contains($motion, 'main h1 + .bar{'), 'rode streep tekent zich');
+    $before = substr($css, 0, $start);
+    assert_true(!str_contains($before, '@keyframes'), 'geen animaties buiten het bewegingsblok');
+    $js = (string) file_get_contents(__DIR__ . '/../public/assets/js/lightbox.js');
+    assert_true(str_contains($js, "classList.add('in')"), 'lightbox vloeit over');
+}

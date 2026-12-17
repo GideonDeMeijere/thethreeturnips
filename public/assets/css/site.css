@@ -205,3 +205,41 @@ h3.year{font-size:1.3rem;color:var(--red);margin:1.2em 0 .7em}
   .slider-tabs{display:none}
   .slider-count{display:block}
 }
+
+/* Beweging: rustig en alleen waar het iets laat zien. Met "minder beweging" staat alles stil. */
+@media (prefers-reduced-motion:no-preference){
+  html{scroll-behavior:smooth}
+  /* Zacht overvloeien tussen pagina's; de kop blijft staan */
+  @view-transition{navigation:auto}
+  .site-header{view-transition-name:kop}
+  ::view-transition-old(root){animation:vt-uit .18s ease-in both}
+  ::view-transition-new(root){animation:vt-in .32s cubic-bezier(.2,.7,.2,1) both}
+  @keyframes vt-uit{to{opacity:0}}
+  @keyframes vt-in{from{opacity:0;transform:translateY(6px)}}
+
+  /* Het herkenningsmoment: de rode streep onder de paginatitel tekent zich */
+  main h1 + .bar{transform-origin:left center;animation:streep .7s .12s cubic-bezier(.2,.7,.2,1) both}
+  @keyframes streep{from{transform:scaleX(0)}}
+
+  /* Menu: de streep groeit open vanuit het midden */
+  nav a{border-bottom:0;padding-bottom:9px;background:linear-gradient(var(--line),var(--line)) no-repeat 50% 100%/0 3px;transition:background-size .25s ease,color .2s}
+  nav a:hover{background-size:100% 3px}
+  nav a.on{background-image:linear-gradient(var(--red),var(--red));background-size:100% 3px}
+
+  /* Kaarten: de foto zoomt langzaam in binnen zijn kader */
+  .card-img,.dog-card .card-img{overflow:hidden}
+  .card-img img{transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+  .card:hover .card-img img,.dog-card:hover .card-img img{transform:scale(1.045)}
+  .card h3,.dog-card h3{transition:color .2s}
+
+  /* Knoppen reageren op aanraken */
+  .btn{transition:background-color .2s,transform .12s}
+  .btn:active{transform:translateY(1px) scale(.98)}
+
+  /* Vergrote foto: zacht in beeld, en overvloeien bij wisselen */
+  .lb:not([hidden]){animation:lb-in .22s ease-out both}
+  @keyframes lb-in{from{opacity:0}}
+  .lb img{opacity:0;transform:scale(.97);transition:opacity .25s ease,transform .35s cubic-bezier(.2,.7,.2,1)}
+  .lb img.in{opacity:1;transform:none}
+}
+@media (prefers-reduced-motion:reduce){.lb img{opacity:1}}
