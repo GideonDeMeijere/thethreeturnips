@@ -159,6 +159,14 @@ h3.year{font-size:1.3rem;color:var(--red);margin:1.2em 0 .7em}
 /* Contact */
 .contact-box{background:var(--white);box-shadow:var(--shadow);border-radius:var(--radius);padding:26px 30px;margin-bottom:2rem;font-size:1.1rem}
 .contact-box p{margin:.4em 0}
+/* Contact: de tekst links, de gegevens rechts ernaast; op smalle schermen de gegevens bovenaan */
+.contact-layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px 56px;align-items:start}
+.contact-layout .contact-box{grid-column:2;grid-row:1;margin:0;font-size:1rem}
+.contact-layout .contact-box p{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;overflow-wrap:anywhere}
+.contact-layout .contact-box .lbl{min-width:0}
+.contact-main{grid-column:1;grid-row:1;max-width:720px}
+.contact-main h2{margin-top:0}
+@media (max-width:900px){.contact-layout{grid-template-columns:1fr}.contact-layout .contact-box,.contact-main{grid-column:1;grid-row:auto}}
 .lbl{display:inline-block;min-width:110px;font-weight:600;color:var(--head)}
 
 /* Footer */
