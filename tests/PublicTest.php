@@ -111,3 +111,29 @@ function test_public_contact_and_about()
     assert_true(str_contains($c, 'tel:0611') && str_contains($c, 'mailto:a@b.nl') && str_contains($c, 'Bel ons'));
     assert_same(200, $app->handle('GET', '/over-ons')->status);
 }
+
+function test_public_dogs_breed_choice()
+{
+    $app = public_app();
+    public_seed($app);
+    // Onder "Onze honden" een keuze tussen Dalmatiërs en Whippets; zonder keuze alle honden.
+    $all = $app->handle('GET', '/honden')->body;
+    assert_true(str_contains($all, 'href="/honden/dalmatiers"') && str_contains($all, 'href="/honden/whippets"'));
+    assert_true(str_contains($all, 'Zoë') && str_contains($all, 'Flits'));
+    $d = $app->handle('GET', '/honden/dalmatiers');
+    assert_same(200, $d->status);
+    assert_true(str_contains($d->body, '<h1>Onze honden</h1>'));
+    assert_true(str_contains($d->body, 'href="/honden/dalmatiers" class="on" aria-current="page"'));
+    assert_true(str_contains($d->body, 'Zoë') && !str_contains($d->body, 'Flits') && !str_contains($d->body, 'Bello'));
+    $w = $app->handle('GET', '/honden/whippets')->body;
+    assert_true(str_contains($w, 'Flits') && !str_contains($w, 'Zoë'));
+    // Ook in het hoofdmenu, onder "Onze honden".
+    assert_true(str_contains($app->handle('GET', '/')->body, 'class="sub"'));
+}
+
+function test_dog_slug_never_clashes_with_breed_pages()
+{
+    $app = public_app();
+    $d = $app->dogs()->create(['call_name' => 'Whippets', 'breed' => 'whippet', 'sex' => 'teef']);
+    assert_true($d['slug'] !== 'whippets');
+}

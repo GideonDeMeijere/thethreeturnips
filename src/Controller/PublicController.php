@@ -19,7 +19,10 @@ final class PublicController
     public function register(Router $r): void
     {
         $r->get('/', fn() => $this->home());
-        $r->get('/honden', fn() => $this->dogs());
+        $r->get('/honden', fn() => $this->dogs(null));
+        foreach (Breeds::PAGES as $page => $breed) {
+            $r->get("/honden/$page", fn() => $this->dogs($page));
+        }
         $r->get('/honden/{slug}', fn(array $p) => $this->dog($p['slug']));
         $r->get('/nesten', fn() => $this->litters());
         $r->get('/nesten/{slug}', fn(array $p) => $this->litter($p['slug']));
@@ -52,10 +55,15 @@ final class PublicController
         ], self::summary($site['home']['intro']));
     }
 
-    private function dogs(): Response
+    /** Onze honden: alle honden, of (met $page) alleen de dalmatiërs of de whippets. */
+    private function dogs(?string $page): Response
     {
+        $breed = $page ? Breeds::PAGES[$page] : null;
         $groups = ['Dalmatiërs' => [], 'Whippets' => [], 'Uit het verleden' => []];
         foreach ($this->app->dogs()->all() as $d) {
+            if ($breed !== null && $d['breed'] !== $breed) {
+                continue;
+            }
             if ($d['past'] || $d['breed'] === 'basset') {
                 $groups['Uit het verleden'][] = $d;
             } elseif ($d['breed'] === 'dalmatier') {
@@ -64,7 +72,12 @@ final class PublicController
                 $groups['Whippets'][] = $d;
             }
         }
-        return $this->page('dogs', 'Onze honden', 'honden', ['groups' => array_filter($groups)], 'Maak kennis met onze dalmatiërs en whippets.');
+        if ($breed !== null) {
+            $plural = Breeds::PLURAL[$breed];
+            return $this->page('dogs', $plural, 'honden', ['groups' => array_filter($groups), 'chosen' => $page],
+                'Maak kennis met onze ' . strtolower($plural) . '.');
+        }
+        return $this->page('dogs', 'Onze honden', 'honden', ['groups' => array_filter($groups), 'chosen' => null], 'Maak kennis met onze dalmatiërs en whippets.');
     }
 
     private function dog(string $slug): Response

@@ -9,6 +9,9 @@ final class Breeds
     public const PLURAL = ['dalmatier' => 'Dalmatiërs', 'whippet' => 'Whippets', 'basset' => 'Bassets'];
     public const STATUSES = ['verwacht' => 'Verwacht', 'geboren' => 'Geboren', 'geplaatst' => 'Alle pups geplaatst'];
     public const SEXES = ['reu' => 'Reu', 'teef' => 'Teef'];
+    /** Eigen pagina per ras onder "Onze honden": adres => ras. */
+    public const PAGES = ['dalmatiers' => 'dalmatier', 'whippets' => 'whippet'];
+
     /** Rassen die nu gefokt worden: alleen deze staan in de formulieren. Bassets blijven zichtbaar bij oude nesten en honden. */
     public const CHOICES = ['dalmatier' => 'Dalmatiër', 'whippet' => 'Whippet'];
 

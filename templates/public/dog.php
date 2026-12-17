@@ -10,7 +10,7 @@ $gallery = array_values(array_filter($dog['photos'], fn($id) => $id !== $img));
 ?>
 <section class="block">
   <div class="wrap">
-    <p class="crumbs"><a href="/honden">Onze honden</a> › <?= e($dog['call_name']) ?></p>
+    <p class="crumbs"><a href="/honden">Onze honden</a><?php if (($bp = array_search($dog['breed'], \Kennel\Content\Breeds::PAGES, true)) !== false && !$dog['past']): ?> › <a href="/honden/<?= $bp ?>"><?= e(\Kennel\Content\Breeds::PLURAL[$dog['breed']]) ?></a><?php endif ?> › <?= e($dog['call_name']) ?></p>
     <div class="profile">
       <div class="profile-img">
         <?php if ($img): ?><a href="<?= e(MediaStore::url('dogs', $dog['slug'], $img, 'l')) ?>" data-lightbox="dog"><img src="<?= e(MediaStore::url('dogs', $dog['slug'], $img, 'l')) ?>" alt="<?= e($dog['call_name']) ?>"></a>

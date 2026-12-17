@@ -48,6 +48,16 @@ nav{display:flex;flex-wrap:wrap;gap:6px 26px}
 nav a{font:600 .98rem var(--font-head);color:var(--head);text-decoration:none;padding:6px 0;border-bottom:3px solid transparent;white-space:nowrap}
 nav a:hover{border-bottom-color:var(--line)}
 nav a.on{border-bottom-color:var(--red)}
+/* Submenu onder "Onze honden": verschijnt bij aanwijzen of met de Tab-toets. */
+.has-sub{position:relative}
+.has-sub .sub{display:none;position:absolute;left:-14px;top:100%;z-index:20;background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);padding:8px 0;min-width:170px}
+.has-sub:hover .sub,.has-sub:focus-within .sub{display:block}
+.has-sub .sub a{display:block;padding:9px 16px;border:0}
+.has-sub .sub a:hover{background:var(--bg)}
+.breed-tabs{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 28px}
+.breed-tabs a{font:600 1.05rem var(--font-head);color:var(--head);text-decoration:none;padding:10px 20px;border:2px solid var(--line);border-radius:999px;background:var(--white);border-bottom:2px solid var(--line)}
+.breed-tabs a:hover{border-color:var(--blue)}
+.breed-tabs a.on{background:var(--blue);border-color:var(--blue);color:#fff}
 
 /* Buttons */
 .btn{display:inline-block;background:var(--blue);color:#fff;text-decoration:none;font:500 1rem var(--font-body);padding:13px 26px;border-radius:var(--radius);margin-top:8px;border:0;cursor:pointer}
@@ -141,6 +151,7 @@ h3.year{font-size:1.3rem;color:var(--red);margin:1.2em 0 .7em}
   .block{padding:44px 0}
   .wrap{padding:0 20px}
   nav{gap:4px 18px}
+  .has-sub .sub{display:none!important}
   .photo-grid{grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px}
   .lb button{width:46px;height:46px;font-size:1.6rem}
 }

@@ -57,7 +57,7 @@ final class DogRepo
     public function create(array $in): array
     {
         $dog = self::normalize($in);
-        $dog['slug'] = Slug::unique($dog['call_name'], fn($s) => $s === 'nieuw' || $this->find($s) !== null);
+        $dog['slug'] = Slug::unique($dog['call_name'], fn($s) => $s === 'nieuw' || isset(Breeds::PAGES[$s]) || $this->find($s) !== null);
         $this->save($dog);
         return $dog;
     }

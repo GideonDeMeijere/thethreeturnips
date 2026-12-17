@@ -5,9 +5,13 @@ use Kennel\Media\MediaStore;
 <section class="block">
   <div class="wrap">
     <h1>Onze honden</h1><div class="bar"></div>
+    <nav class="breed-tabs" aria-label="Kies een ras">
+      <a href="/honden"<?= $chosen === null ? ' class="on" aria-current="page"' : '' ?>>Alle honden</a>
+      <?php foreach (Breeds::PAGES as $page => $breed): ?><a href="/honden/<?= $page ?>"<?= $chosen === $page ? ' class="on" aria-current="page"' : '' ?>><?= e(Breeds::PLURAL[$breed]) ?></a><?php endforeach ?>
+    </nav>
     <?php if (!$groups): ?><p>Binnenkort stellen we hier onze honden voor.</p><?php endif ?>
     <?php foreach ($groups as $label => $dogs): ?>
-    <h2 class="group"><?= e($label) ?></h2>
+    <?php if ($chosen === null || $label === 'Uit het verleden'): ?><h2 class="group"><?= e($label) ?></h2><?php endif ?>
     <div class="dog-grid">
       <?php foreach ($dogs as $d): $img = $d['profile_photo'] ?? ($d['photos'][0] ?? null); ?>
       <a class="dog-card" href="/honden/<?= e($d['slug']) ?>">
