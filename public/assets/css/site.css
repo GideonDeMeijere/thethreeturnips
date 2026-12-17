@@ -256,3 +256,9 @@ h3.year{font-size:1.3rem;color:var(--red);margin:1.2em 0 .7em}
   .lb img.in{opacity:1;transform:none}
 }
 @media (prefers-reduced-motion:reduce){.lb img{opacity:1}}
+
+/* Tussenkoppen en opsommingen in teksten uit het beheer (## Kop, * punt) */
+.prose h3{font-size:1.2rem;margin:2rem 0 .5rem}
+.prose ul{list-style:none;margin:0 0 1.2em;padding:0}
+.prose li{position:relative;padding-left:24px;margin:0 0 .7em}
+.prose li::before{content:"";position:absolute;left:0;top:.72em;width:12px;height:2px;background:var(--red)}

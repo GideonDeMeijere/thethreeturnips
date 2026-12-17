@@ -4,7 +4,7 @@ use Kennel\Media\MediaStore;
 ?>
 <p class="crumbs"><a href="/beheer">← Terug naar het begin</a></p>
 <h1>Teksten</h1>
-<p class="help">Een witregel begint een nieuwe alinea. **vet** maakt tekst vet. Een link: [tekst](https://www.voorbeeld.nl)</p>
+<p class="help">Een witregel begint een nieuwe alinea. **vet** maakt tekst vet. Een link: [tekst](https://www.voorbeeld.nl)<br>Een regel die begint met ## wordt een tussenkop. Regels die beginnen met * worden een opsomming.</p>
 <form method="post" action="/beheer/teksten" class="form" data-autosave="ja">
   <?= Csrf::field() ?>
   <fieldset>

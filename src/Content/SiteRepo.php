@@ -20,6 +20,7 @@ final class SiteRepo
 
     /** Begin van de oude voorbeeldtekst; die wordt vervangen door het echte verhaal van de kennel. */
     private const OLD_PLACEHOLDER = '(voorbeeld) Wij zijn een klein, huiselijk kennel.';
+    private const OLD_PUPPY_PLACEHOLDER = '(voorbeeld) Bel of mail ons gerust.';
 
     public function get(): array
     {
@@ -29,10 +30,20 @@ final class SiteRepo
         if (!is_string($text) || str_starts_with($text, self::OLD_PLACEHOLDER)) {
             $site['about']['text'] = self::aboutText();
         }
+        $pup = $raw['contact']['puppy_text'] ?? null;
+        if (!is_string($pup) || str_starts_with($pup, self::OLD_PUPPY_PLACEHOLDER)) {
+            $site['contact']['puppy_text'] = self::puppyText();
+        }
         return $site;
     }
 
     /** Het verhaal van de kennel (src/Content/over-ons.txt): beginwaarde van de pagina Over ons. */
+    /** Tekst "Interesse in een pup?" op de contactpagina (src/Content/pup.txt). */
+    public static function puppyText(): string
+    {
+        return trim((string) @file_get_contents(__DIR__ . '/pup.txt'));
+    }
+
     public static function aboutText(): string
     {
         return trim((string) @file_get_contents(__DIR__ . '/over-ons.txt'));

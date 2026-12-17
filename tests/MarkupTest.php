@@ -26,3 +26,14 @@ function test_view_render_with_layout()
     $v = new View($d);
     assert_same('<main><b>&lt;i&gt;</b></main>', $v->render('page', ['name' => '<i>'], 'layout'));
 }
+
+// Tussenkop met "## " en een opsomming met "* " (of "- ").
+function test_markup_heading_and_list()
+{
+    assert_same("<h3>Over het ras</h3>\n<p>tekst</p>", Markup::toHtml("## Over het ras\ntekst"));
+    assert_same("<ul><li><strong>Een:</strong> a</li><li>twee</li></ul>", Markup::toHtml("* **Een:** a\n- twee"));
+    assert_same("<p>inleiding</p>\n<ul><li>a</li></ul>", Markup::toHtml("inleiding\n* a"));
+    // ook hier wordt alles eerst ge-escaped
+    assert_same("<h3>&lt;b&gt;</h3>", Markup::toHtml("## <b>"));
+    assert_same("<ul><li>&lt;script&gt;</li></ul>", Markup::toHtml("* <script>"));
+}

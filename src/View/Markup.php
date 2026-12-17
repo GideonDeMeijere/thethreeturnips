@@ -5,7 +5,8 @@ namespace Kennel\View;
 
 /**
  * Very small text formatting for texts typed in the admin:
- * blank line = new paragraph, newline = <br>, **bold**, [text](url).
+ * blank line = new paragraph, newline = <br>, **bold**, [text](url),
+ * a line "## Kop" = subheading (h3), lines "* punt" or "- punt" = bullet list.
  * Everything is escaped first; only these patterns produce HTML.
  */
 final class Markup
@@ -19,17 +20,37 @@ final class Markup
         $paras = preg_split('/\n\s*\n/', $text) ?: [];
         $out = [];
         foreach ($paras as $p) {
-            $p = trim($p);
-            if ($p === '') {
-                continue;
+            // Within a paragraph: headings and list items start a block of their own.
+            $blocks = [];
+            foreach (explode("\n", trim($p)) as $line) {
+                $type = preg_match('/^##\s+\S/', $line) ? 'h' : (preg_match('/^[*-]\s+\S/', $line) ? 'li' : 'p');
+                $last = count($blocks) - 1;
+                if ($type !== 'h' && $last >= 0 && $blocks[$last][0] === $type) {
+                    $blocks[$last][1][] = $line;
+                } else {
+                    $blocks[] = [$type, [$line]];
+                }
             }
-            $html = htmlspecialchars($p, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-            $html = preg_replace_callback('/\[([^\]\n]+)\]\(([^)\s]+)\)/', [self::class, 'link'], $html) ?? $html;
-            $html = preg_replace('/\*\*(?=\S)(.+?)(?<=\S)\*\*/', '<strong>$1</strong>', $html) ?? $html;
-            $html = str_replace("\n", '<br>', $html);
-            $out[] = "<p>$html</p>";
+            foreach ($blocks as [$type, $lines]) {
+                if ($type === 'h') {
+                    $out[] = '<h3>' . self::inline(trim(substr($lines[0], 2))) . '</h3>';
+                } elseif ($type === 'li') {
+                    $items = array_map(fn($l) => '<li>' . self::inline(trim(substr(ltrim($l), 1))) . '</li>', $lines);
+                    $out[] = '<ul>' . implode('', $items) . '</ul>';
+                } elseif (trim(implode("\n", $lines)) !== '') {
+                    $out[] = '<p>' . str_replace("\n", '<br>', self::inline(trim(implode("\n", $lines)))) . '</p>';
+                }
+            }
         }
         return implode("\n", $out);
+    }
+
+    /** Escape, then links and **bold**. */
+    private static function inline(string $text): string
+    {
+        $html = htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        $html = preg_replace_callback('/\[([^\]\n]+)\]\(([^)\s]+)\)/', [self::class, 'link'], $html) ?? $html;
+        return preg_replace('/\*\*(?=\S)(.+?)(?<=\S)\*\*/', '<strong>$1</strong>', $html) ?? $html;
     }
 
     /** @param array<int,string> $m (already escaped) */
