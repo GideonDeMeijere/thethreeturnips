@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" role="img" aria-label="Mand met pups">
+<rect width="600" height="450" fill="#EDEDED"/>
+<g fill="#E0E0E0"><ellipse cx="70" cy="70" rx="34" ry="24"/><ellipse cx="160" cy="390" rx="26" ry="20"/><ellipse cx="530" cy="90" rx="28" ry="22"/><ellipse cx="500" cy="360" rx="40" ry="28"/><ellipse cx="40" cy="260" rx="16" ry="14"/><ellipse cx="570" cy="230" rx="14" ry="12"/><ellipse cx="420" cy="30" rx="18" ry="12"/><ellipse cx="230" cy="40" rx="12" ry="10"/><ellipse cx="380" cy="425" rx="18" ry="14"/></g>
+<circle cx="300" cy="225" r="140" fill="#FFFFFF" stroke="#2B2B2B" stroke-width="6"/>
+<path d="M193 290 A124 124 0 0 0 407 290" fill="none" stroke="#C8323A" stroke-width="7" stroke-linecap="round"/>
+<g fill="none" stroke="#2B2B2B" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M226 210 C226 170 278 170 278 210"/>
+<path d="M322 210 C322 170 374 170 374 210"/>
+<path d="M232 182 C216 180 212 200 220 208 M272 182 C288 180 292 200 284 208 M328 182 C312 180 308 200 316 208 M368 182 C384 180 388 200 380 208"/>
+<path d="M204 212 H396 L380 280 H220 Z" fill="#FFFFFF"/>
+<path d="M212 238 H388 M216 260 H384"/>
+</g><g fill="#2B2B2B"><circle cx="243" cy="196" r="4.5"/><circle cx="261" cy="196" r="4.5"/><circle cx="339" cy="196" r="4.5"/><circle cx="357" cy="196" r="4.5"/><ellipse cx="352" cy="180" rx="6" ry="5"/><ellipse cx="236" cy="183" rx="4" ry="3.5"/></g>
+</svg>

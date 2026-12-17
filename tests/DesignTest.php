@@ -135,3 +135,20 @@ function test_live_link_dog_without_litter()
     assert_true(str_contains($app->handle('GET', '/honden/saar')->body, 'Nog geen nest gehad'));
     assert_true(str_contains($app->handle('GET', '/beheer/honden/saar')->body, 'Nog geen nest gehad'));
 }
+
+function test_design_cards_use_brand_icons_without_photo()
+{
+    $app = public_app();
+    $b = $app->handle('GET', '/')->body;
+    foreach (['honden', 'nesten', 'over-ons', 'pup'] as $n) {
+        assert_true(str_contains($b, "/assets/img/cards/$n.svg"), "icoon $n");
+    }
+    // Over ons toont altijd het icoon, ook als er hondenfoto's zijn.
+    $d = $app->dogs()->create(['call_name' => 'Saar', 'breed' => 'whippet', 'sex' => 'teef']);
+    $id = $app->media()->store('dogs', $d['slug'], make_png(300, 200));
+    $app->dogs()->update($d['slug'], fn($x) => ['photos' => [$id]] + $x);
+    $b = $app->handle('GET', '/')->body;
+    assert_true(str_contains($b, '/assets/img/cards/over-ons.svg'));
+    $b = $app->handle('GET', '/honden')->body;
+    assert_true(!str_contains($b, 'placeholder.svg'));
+}

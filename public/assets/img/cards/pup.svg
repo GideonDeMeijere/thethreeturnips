@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" role="img" aria-label="Tekstballon met pootafdruk">
+<rect width="600" height="450" fill="#EDEDED"/>
+<g fill="#E0E0E0"><ellipse cx="70" cy="70" rx="34" ry="24"/><ellipse cx="160" cy="390" rx="26" ry="20"/><ellipse cx="530" cy="90" rx="28" ry="22"/><ellipse cx="500" cy="360" rx="40" ry="28"/><ellipse cx="40" cy="260" rx="16" ry="14"/><ellipse cx="570" cy="230" rx="14" ry="12"/><ellipse cx="420" cy="30" rx="18" ry="12"/><ellipse cx="230" cy="40" rx="12" ry="10"/><ellipse cx="380" cy="425" rx="18" ry="14"/></g>
+<circle cx="300" cy="225" r="140" fill="#FFFFFF" stroke="#2B2B2B" stroke-width="6"/>
+<path d="M193 290 A124 124 0 0 0 407 290" fill="none" stroke="#C8323A" stroke-width="7" stroke-linecap="round"/>
+<g fill="none" stroke="#2B2B2B" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M222 150 H378 Q396 150 396 168 V242 Q396 260 378 260 H284 L250 288 L256 260 H222 Q204 260 204 242 V168 Q204 150 222 150 Z"/>
+</g><g fill="#C8323A"><path d="M300 212 C318 212 334 226 330 240 C327 250 314 246 300 246 C286 246 273 250 270 240 C266 226 282 212 300 212 Z"/><ellipse cx="266" cy="200" rx="9" ry="11"/><ellipse cx="288" cy="182" rx="9" ry="12"/><ellipse cx="312" cy="182" rx="9" ry="12"/><ellipse cx="334" cy="200" rx="9" ry="11"/></g>
+</svg>

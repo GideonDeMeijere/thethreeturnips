@@ -15,7 +15,7 @@ use Kennel\Media\MediaStore;
     <div class="dog-grid">
       <?php foreach ($dogs as $d): $img = $d['profile_photo'] ?? ($d['photos'][0] ?? null); ?>
       <a class="dog-card" href="/honden/<?= e($d['slug']) ?>">
-        <div class="card-img"><img src="<?= e($img ? MediaStore::url('dogs', $d['slug'], $img, 'l') : '/assets/img/placeholder.svg') ?>" alt="<?= e($d['call_name']) ?>" loading="lazy"></div>
+        <div class="card-img"><img src="<?= e($img ? MediaStore::url('dogs', $d['slug'], $img, 'l') : '/assets/img/cards/honden.svg') ?>" alt="<?= e($d['call_name']) ?>" loading="lazy"></div>
         <div class="card-txt"><h3><?= e($d['call_name']) ?></h3><p><?= e($d['registered_name'] !== '' ? $d['registered_name'] : Breeds::label($d['breed'])) ?></p><span class="tag"><?= e(Breeds::label($d['breed'])) ?></span></div>
       </a>
       <?php endforeach ?>
