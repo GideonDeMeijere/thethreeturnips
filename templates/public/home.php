@@ -23,23 +23,25 @@ $cards = [
   </div>
 </section>
 
-<?php if ($current): ?>
+<?php if ($currents): ?>
 <section class="block">
   <div class="wrap">
-    <h2>Actueel nest</h2><div class="bar"></div>
+    <h2><?= count($currents) === 1 ? 'Actueel nest' : 'Actuele nesten' ?></h2><div class="bar"></div>
+    <?php foreach ($currents as ['litter' => $current, 'latest' => $latest, 'parents' => $parents]): ?>
     <div class="nest-card">
       <div>
         <h3><?= e(PublicController::litterTitle($current)) ?></h3>
         <?= $view->partial('public/_facts', ['l' => $current, 'parents' => $parents]) ?>
         <a class="btn" href="/nesten/<?= e($current['slug']) ?>">Volg het nest dag voor dag</a>
       </div>
-      <?php if ($latest): ?><?= $view->partial('public/_grid', ['kind' => 'litters', 'slug' => $current['slug'], 'ids' => $latest, 'group' => 'home', 'alt' => PublicController::litterTitle($current)]) ?><?php else: ?><p class="muted">Foto's volgen binnenkort.</p><?php endif ?>
+      <?php if ($latest): ?><?= $view->partial('public/_grid', ['kind' => 'litters', 'slug' => $current['slug'], 'ids' => $latest, 'group' => 'home-' . $current['slug'], 'alt' => PublicController::litterTitle($current)]) ?><?php else: ?><p class="muted">Foto's volgen binnenkort.</p><?php endif ?>
     </div>
+    <?php endforeach ?>
   </div>
 </section>
 <?php endif ?>
 
-<section class="block<?= $current ? ' tight' : '' ?>">
+<section class="block<?= $currents ? ' tight' : '' ?>">
   <div class="wrap">
     <h2>Direct naar</h2><div class="bar"></div>
     <div class="cards">

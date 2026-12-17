@@ -1,6 +1,6 @@
 <?php use Kennel\Auth\Csrf; use Kennel\Controller\PublicController; ?>
 <h1>Wat wilt u doen?</h1>
-<?php if ($current): ?><p class="lead">Actueel nest: <strong><?= e(PublicController::litterTitle($current)) ?></strong></p><?php endif ?>
+<p class="lead"><?php if ($currents): ?><?= count($currents) === 1 ? 'Actueel nest' : 'Actuele nesten' ?>: <?= implode(' en ', array_map(fn($l) => '<strong>' . e(PublicController::litterTitle($l)) . '</strong>', $currents)) ?><?php else: ?>Er staat nu geen actueel nest op de voorpagina.<?php endif ?></p>
 <div class="tiles">
   <a class="tile primary" href="/beheer/fotos"><span class="ico" aria-hidden="true">📷</span>Foto's toevoegen</a>
   <a class="tile" href="/beheer/nesten"><span class="ico" aria-hidden="true">🐾</span>Nesten</a>

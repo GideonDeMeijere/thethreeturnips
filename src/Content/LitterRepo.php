@@ -25,14 +25,29 @@ final class LitterRepo
         return $all;
     }
 
+    /** Een nest is "actueel" tot 9 weken (63 dagen) na de geboorte. */
+    public const CURRENT_DAYS = 63;
+
+    /** Actueel: aangevinkt, en niet langer dan 9 weken geleden geboren. Een verwacht nest blijft actueel. */
+    public static function isCurrent(array $l, string $today): bool
+    {
+        if (empty($l['current'])) {
+            return false;
+        }
+        $day = $l['born'] ? Dates::dayNumber($l['born'], $today) : null;
+        return $day === null || $day <= self::CURRENT_DAYS;
+    }
+
+    /** @return array[] alle actuele nesten, nieuwste eerst */
+    public function currents(): array
+    {
+        $today = Dates::today();
+        return array_values(array_filter($this->all(), fn($l) => self::isCurrent($l, $today)));
+    }
+
     public function current(): ?array
     {
-        foreach ($this->all() as $l) {
-            if ($l['status'] !== 'geplaatst') {
-                return $l;
-            }
-        }
-        return null;
+        return $this->currents()[0] ?? null;
     }
 
     /** @return array<int, array> year => litters (newest year first) */
@@ -89,7 +104,8 @@ final class LitterRepo
 
     public function create(array $in): array
     {
-        $l = self::normalize($in);
+        // Een nieuw nest is standaard het actuele nest.
+        $l = self::normalize($in + ['current' => true]);
         $base = $l['name'] !== '' ? $l['name'] : $l['breed'] . '-nest-' . substr((string) ($l['born'] ?? $l['expected']), 0, 7);
         $l['slug'] = Slug::unique($base, fn($s) => $s === 'nieuw' || $this->find($s) !== null);
         $this->save($l);
@@ -271,6 +287,7 @@ final class LitterRepo
             'text' => trim((string) ($in['text'] ?? '')),
             'cover' => $in['cover'] ?? null,
             'hidden' => !empty($in['hidden']),
+            'current' => !empty($in['current']),
             'days' => $days,
         ];
     }

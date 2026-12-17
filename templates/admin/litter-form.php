@@ -41,6 +41,14 @@ while (count($fHealth) < 5) { $fHealth[] = ['label' => '', 'value' => '']; }
     </div>
   </fieldset>
   <fieldset>
+    <legend>Op de voorpagina</legend>
+    <label class="check"><input type="checkbox" name="current" value="1"<?= ($v['current'] ?? true) ? ' checked' : '' ?>> Actueel nest (staat op de voorpagina)</label>
+    <p class="hint">Er mogen meerdere nesten tegelijk actueel zijn. 9 weken na de geboorte verdwijnt een nest vanzelf van de voorpagina.</p>
+    <?php if (($v['current'] ?? true) && !empty($v['born']) && !\Kennel\Content\LitterRepo::isCurrent(['current' => true, 'born' => $v['born']], \Kennel\Util\Dates::today())): ?>
+    <p class="note">Dit nest is ouder dan 9 weken en staat daarom niet meer op de voorpagina.</p>
+    <?php endif ?>
+  </fieldset>
+  <fieldset>
     <legend>De moeder</legend>
     <label for="mother_dog">Moeder</label>
     <p class="hint">Kies een van uw teven. De website toont altijd haar huidige naam en linkt naar haar pagina; zonder koppeling staat er "Onbekend".</p>

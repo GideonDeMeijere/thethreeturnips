@@ -10,7 +10,7 @@ use Kennel\Util\Dates;
 <ul class="list">
   <?php foreach ($litters as $l): $d = $l['born'] ?? $l['expected']; $n = array_sum(array_map('count', $l['days'])); ?>
   <li>
-    <div><div class="name"><?= e(PublicController::litterTitle($l)) ?><?= $l['hidden'] ? ' <span class="meta">(verborgen)</span>' : '' ?></div>
+    <div><div class="name"><?= e(PublicController::litterTitle($l)) ?><?= $l['hidden'] ? ' <span class="meta">(verborgen)</span>' : '' ?><?= !$l['hidden'] && \Kennel\Content\LitterRepo::isCurrent($l, Dates::today()) ? ' <span class="badge-current">actueel op de voorpagina</span>' : '' ?></div>
       <div class="meta"><?= e(Breeds::label($l['breed'])) ?> · <?= $l['born'] ? 'geboren' : 'verwacht' ?> <?= e($d ? Dates::dutch($d) : '') ?> · <?= e(Breeds::STATUSES[$l['status']]) ?> · moeder: <?= e($dogNames[$l['mother']['dog'] ?? ''] ?? 'onbekend') ?> · <?= $n ?> foto<?= $n === 1 ? '' : "'s" ?></div></div>
     <div class="actions">
       <a class="btn green" href="/beheer/fotos?nest=<?= e($l['slug']) ?>">Foto's toevoegen</a>

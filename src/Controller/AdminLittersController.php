@@ -63,7 +63,7 @@ final class AdminLittersController extends AdminBase
         $father = ['dog' => null, 'name' => trim($this->post('father_name')), 'registered_name' => trim($this->post('father_registered')), 'health' => $health];
         return ['name' => $this->post('name'), 'breed' => $this->post('breed'), 'mother' => $parent('mother'), 'father' => $father,
             'born' => $this->post('born'), 'expected' => $this->post('expected'), 'males' => $this->post('males', '0'), 'females' => $this->post('females', '0'),
-            'status' => $this->post('status'), 'text' => $this->post('text')];
+            'status' => $this->post('status'), 'text' => $this->post('text'), 'current' => $this->post('current') === '1'];
     }
 
     private function create(): Response

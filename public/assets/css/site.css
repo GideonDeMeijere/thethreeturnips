@@ -187,3 +187,4 @@ h3.year{font-size:1.3rem;color:var(--red);margin:1.2em 0 .7em}
   nav a{font-size:.86rem}
 }
 @media (max-width:380px){nav{gap:4px 4px}nav a{font-size:.8rem}}
+.nest-card + .nest-card{margin-top:40px;padding-top:40px;border-top:1px solid var(--line)}

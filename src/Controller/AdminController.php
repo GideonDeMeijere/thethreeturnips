@@ -57,7 +57,7 @@ final class AdminController extends AdminBase
     private function dashboard(): Response
     {
         $this->app->trash()->purge();
-        return $this->render('admin/dashboard', ['current' => $this->app->litters()->current()], 'Beheer');
+        return $this->render('admin/dashboard', ['currents' => $this->app->litters()->currents()], 'Beheer');
     }
 
     private function texts(array $errors = []): Response

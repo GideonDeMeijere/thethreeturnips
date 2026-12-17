@@ -116,3 +116,8 @@ form.dirty > .save::after{content:" – er zijn wijzigingen"}
 .move-date form{display:grid;gap:6px;margin-top:8px;font-size:.9rem}
 .move-date input{width:100%}
 h2 small{font-weight:400;font-size:.95rem;color:var(--muted);margin-left:6px}
+/* Actueel nest */
+label.check{display:flex;align-items:center;gap:12px;font-weight:600;margin:8px 0}
+label.check input{width:26px;height:26px;margin:0;flex:none}
+.note{background:#FFF6DD;border-left:4px solid #E0A800;padding:10px 14px;border-radius:6px}
+.badge-current{display:inline-block;margin-left:8px;padding:2px 10px;border-radius:999px;background:#E6F4EA;color:var(--green);font-size:.85rem;font-weight:600}

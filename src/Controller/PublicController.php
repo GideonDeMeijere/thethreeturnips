@@ -47,11 +47,10 @@ final class PublicController
     private function home(): Response
     {
         $site = $this->app->site()->get();
-        $current = $this->app->litters()->current();
+        $currents = array_map(fn($l) => ['litter' => $l, 'latest' => $this->app->litters()->latestPhotos($l, 6), 'parents' => $this->parents($l)],
+            $this->app->litters()->currents());
         return $this->page('home', 'Home', 'home', [
-            'current' => $current,
-            'latest' => $current ? $this->app->litters()->latestPhotos($current, 6) : [],
-            'parents' => $current ? $this->parents($current) : null,
+            'currents' => $currents,
             'dogs' => $this->app->dogs()->all(),
         ], self::summary($site['home']['intro']));
     }
