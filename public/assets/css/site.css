@@ -187,4 +187,22 @@ h3.year{font-size:1.3rem;color:var(--red);margin:1.2em 0 .7em}
   nav a{font-size:.86rem}
 }
 @media (max-width:380px){nav{gap:4px 4px}nav a{font-size:.8rem}}
-.nest-card + .nest-card{margin-top:40px;padding-top:40px;border-top:1px solid var(--line)}
+/* Meerdere actuele nesten: naast elkaar in een slider (vegen, pijlen of de naam aanklikken). */
+.slider-nav{display:flex;align-items:center;gap:12px;margin:-6px 0 24px}
+.slider-tabs{display:flex;flex-wrap:wrap;gap:8px}
+.slider-tab{font:600 .95rem var(--font-head);padding:9px 16px;border:2px solid var(--line);border-radius:999px;background:var(--white);color:var(--head);cursor:pointer}
+.slider-tab[aria-current="true"]{border-color:var(--red);color:var(--red)}
+.slider-arrow{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--white);color:var(--head);font:700 1.6rem/1 var(--font-head);cursor:pointer;display:grid;place-items:center;padding:0 0 4px}
+.slider-arrow:hover,.slider-tab:hover{border-color:var(--blue)}
+.slider-arrow:disabled{opacity:.35;cursor:default;border-color:var(--line)}
+.slider-tab:focus-visible,.slider-arrow:focus-visible,.nest-track:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.nest-track{display:flex;align-items:flex-start;gap:0;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;overscroll-behavior-x:contain}
+.nest-track::-webkit-scrollbar{display:none}
+.nest-track > .slide{flex:0 0 100%;min-width:0;max-width:100%;scroll-snap-align:start}
+@media (prefers-reduced-motion:reduce){.nest-track{scroll-behavior:auto}}
+.slider-count{display:none;font:600 1rem var(--font-head);color:var(--head)}
+@media (max-width:760px){
+  .slider-nav{justify-content:space-between}
+  .slider-tabs{display:none}
+  .slider-count{display:block}
+}

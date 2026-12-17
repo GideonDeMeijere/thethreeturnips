@@ -59,3 +59,19 @@ function test_current_admin_checkbox_saves()
     $o = $app->litters()->create(['breed' => 'dalmatier', 'born' => '2026-01-05']);
     assert_true(str_contains($app->handle('GET', '/beheer/nesten/' . $o['slug'])->body, 'ouder dan 9 weken'));
 }
+
+function test_current_multiple_litters_in_slider()
+{
+    $app = public_app();
+    $app->site()->save(['home' => ['intro' => 'Hoi']]);
+    $a = $app->litters()->create(['name' => 'Sterrennest', 'breed' => 'dalmatier', 'born' => '2026-12-05']);
+    $body = $app->handle('GET', '/')->body;
+    assert_true(!str_contains($body, 'nest-slider'), 'één nest: geen slider');
+    $app->litters()->create(['name' => 'Maannest', 'breed' => 'whippet', 'expected' => '2027-01-20', 'status' => 'verwacht']);
+    $body = $app->handle('GET', '/')->body;
+    assert_true(str_contains($body, '<div class="nest-slider" data-slider>'));
+    assert_same(2, substr_count($body, 'class="nest-card slide"'));
+    assert_true(str_contains($body, 'aria-label="Vorig nest"') && str_contains($body, 'aria-label="Volgend nest"'));
+    assert_true((bool) preg_match('~<button[^>]*data-go="0"[^>]*>Maannest</button>~', $body), 'knop met naam per nest');
+    assert_true(str_contains($body, '<script type="module" src="/assets/js/nest-slider.js"></script>'));
+}

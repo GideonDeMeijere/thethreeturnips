@@ -23,12 +23,24 @@ $cards = [
   </div>
 </section>
 
-<?php if ($currents): ?>
+<?php if ($currents): $many = count($currents) > 1; ?>
 <section class="block">
   <div class="wrap">
-    <h2><?= count($currents) === 1 ? 'Actueel nest' : 'Actuele nesten' ?></h2><div class="bar"></div>
-    <?php foreach ($currents as ['litter' => $current, 'latest' => $latest, 'parents' => $parents]): ?>
-    <div class="nest-card">
+    <h2><?= $many ? 'Actuele nesten' : 'Actueel nest' ?></h2><div class="bar"></div>
+    <?php if ($many): ?>
+    <div class="nest-slider" data-slider>
+      <div class="slider-nav">
+        <button class="slider-arrow" type="button" data-prev aria-label="Vorig nest">‹</button>
+        <div class="slider-tabs">
+          <?php foreach ($currents as $i => ['litter' => $l]): ?><button class="slider-tab" type="button" data-go="<?= $i ?>" aria-controls="nest-<?= e($l['slug']) ?>"<?= $i === 0 ? ' aria-current="true"' : '' ?>><?= e(PublicController::litterTitle($l)) ?></button><?php endforeach ?>
+        </div>
+        <span class="slider-count" aria-live="polite">Nest 1 van <?= count($currents) ?></span>
+        <button class="slider-arrow" type="button" data-next aria-label="Volgend nest">›</button>
+      </div>
+      <div class="nest-track" tabindex="0" aria-label="Actuele nesten">
+    <?php endif ?>
+    <?php foreach ($currents as $i => ['litter' => $current, 'latest' => $latest, 'parents' => $parents]): ?>
+    <div class="nest-card<?= $many ? ' slide' : '' ?>"<?= $many ? ' id="nest-' . e($current['slug']) . '" role="group" aria-roledescription="dia" aria-label="' . ($i + 1) . ' van ' . count($currents) . ': ' . e(PublicController::litterTitle($current)) . '"' : '' ?>>
       <div>
         <h3><?= e(PublicController::litterTitle($current)) ?></h3>
         <?= $view->partial('public/_facts', ['l' => $current, 'parents' => $parents]) ?>
@@ -37,6 +49,11 @@ $cards = [
       <?php if ($latest): ?><?= $view->partial('public/_grid', ['kind' => 'litters', 'slug' => $current['slug'], 'ids' => $latest, 'group' => 'home-' . $current['slug'], 'alt' => PublicController::litterTitle($current)]) ?><?php else: ?><p class="muted">Foto's volgen binnenkort.</p><?php endif ?>
     </div>
     <?php endforeach ?>
+    <?php if ($many): ?>
+      </div>
+    </div>
+    <script type="module" src="/assets/js/nest-slider.js"></script>
+    <?php endif ?>
   </div>
 </section>
 <?php endif ?>
