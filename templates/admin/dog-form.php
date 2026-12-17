@@ -12,7 +12,7 @@ $regName = DogRepo::ownPart($v['registered_name'] ?? '');
 <p class="crumbs"><a href="/beheer/honden">← Terug naar de honden</a></p>
 <h1><?= $dog ? e($dog['call_name']) : 'Nieuwe hond' ?></h1>
 <?php if ($dog): ?><p><a href="/honden/<?= e($dog['slug']) ?>" target="_blank" rel="noopener">Bekijk op de website</a></p><?php endif ?>
-<form method="post" action="<?= e($action) ?>" class="form">
+<form method="post" action="<?= e($action) ?>" class="form" data-autosave="<?= $dog ? 'ja' : 'nieuw' ?>">
   <?= Csrf::field() ?>
   <fieldset>
     <legend>Gegevens</legend>
@@ -52,6 +52,31 @@ $regName = DogRepo::ownPart($v['registered_name'] ?? '');
 </form>
 
 <?php if ($dog): ?>
+<h2 id="nesten">Nesten van <?= e($dog['call_name']) ?></h2>
+<p class="hint">Een gekoppeld nest staat op de pagina van <?= e($dog['call_name']) ?> op de website, en <?= e($dog['call_name']) ?> staat bij dat nest als moeder.</p>
+<?php if ($linked): ?>
+<ul class="list">
+  <?php foreach ($linked as $l): ?>
+  <li>
+    <div><div class="name"><?= e(\Kennel\Controller\PublicController::litterTitle($l)) ?></div></div>
+    <div class="actions">
+      <a class="btn light" href="/beheer/nesten/<?= e($l['slug']) ?>">Nest aanpassen</a>
+      <form method="post" action="/beheer/honden/<?= e($dog['slug']) ?>/nest/<?= e($l['slug']) ?>/los" class="inline"><?= Csrf::field() ?><button class="btn light" type="submit">Loskoppelen</button></form>
+    </div>
+  </li>
+  <?php endforeach ?>
+</ul>
+<?php else: ?><p>Er is nog geen nest gekoppeld.</p><?php endif ?>
+<?php if ($others): ?>
+<form method="post" action="/beheer/honden/<?= e($dog['slug']) ?>/nest" class="panel">
+  <?= Csrf::field() ?>
+  <label for="litter">Nest koppelen</label>
+  <select id="litter" name="litter">
+    <?php foreach ($others as $l): ?><option value="<?= e($l['slug']) ?>"><?= e(\Kennel\Controller\PublicController::litterTitle($l)) ?></option><?php endforeach ?>
+  </select>
+  <button class="btn" type="submit">Koppelen</button>
+</form>
+<?php endif ?>
 <h2 id="fotos">Foto's van <?= e($dog['call_name']) ?></h2>
 <form method="post" action="/beheer/honden/<?= e($dog['slug']) ?>/foto" enctype="multipart/form-data" class="panel" data-upload="/beheer/honden/<?= e($dog['slug']) ?>/foto">
   <?= Csrf::field() ?>

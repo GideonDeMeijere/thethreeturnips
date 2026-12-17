@@ -134,3 +134,38 @@ function test_admin_dogs_are_always_bitches_without_basset()
     admin_post($app, '/beheer/honden/nieuw', dog_post(['call_name' => 'Saar', 'registered_name' => '']));
     assert_same('', $app->dogs()->find('saar')['registered_name']);
 }
+
+function test_admin_dog_link_and_unlink_litter()
+{
+    $app = admin_app();
+    admin_login();
+    admin_post($app, '/beheer/honden/nieuw', dog_post());
+    $l = $app->litters()->create(['name' => 'Sterrennest', 'breed' => 'dalmatier', 'born' => '2026-12-01', 'mother' => ['dog' => null, 'name' => 'Iemand']]);
+    // Het nest staat in de keuzelijst op de pagina van de hond.
+    $page = $app->handle('GET', '/beheer/honden/zoe')->body;
+    assert_true(str_contains($page, 'action="/beheer/honden/zoe/nest"'));
+    assert_true(str_contains($page, '<option value="' . $l['slug'] . '">'));
+    // Koppelen: de hond wordt de moeder van het nest.
+    $r = admin_post($app, '/beheer/honden/zoe/nest', ['litter' => $l['slug']]);
+    assert_same('/beheer/honden/zoe#nesten', header_value($r, 'Location'));
+    assert_same(['dog' => 'zoe', 'name' => 'Zoë'], $app->litters()->find($l['slug'])['mother']);
+    $page = $app->handle('GET', '/beheer/honden/zoe')->body;
+    assert_true(str_contains($page, 'action="/beheer/honden/zoe/nest/' . $l['slug'] . '/los"'));
+    assert_true(str_contains($app->handle('GET', '/honden/zoe')->body, 'Sterrennest'));
+    // Loskoppelen: de naam blijft bij het nest staan, de koppeling is weg.
+    admin_post($app, '/beheer/honden/zoe/nest/' . $l['slug'] . '/los', []);
+    assert_same(['dog' => null, 'name' => 'Zoë'], $app->litters()->find($l['slug'])['mother']);
+    // Een onbekend nest koppelen doet niets.
+    assert_same(404, admin_post($app, '/beheer/honden/zoe/nest', ['litter' => 'bestaat-niet'])->status);
+}
+
+function test_admin_forms_keep_changes_before_other_actions()
+{
+    $app = admin_app();
+    admin_login();
+    admin_post($app, '/beheer/honden/nieuw', dog_post());
+    assert_true(str_contains($app->handle('GET', '/beheer/honden/zoe')->body, 'data-autosave="ja"'));
+    assert_true(str_contains($app->handle('GET', '/beheer/honden/nieuw')->body, 'data-autosave="nieuw"'));
+    assert_true(str_contains($app->handle('GET', '/beheer/teksten')->body, 'data-autosave="ja"'));
+    assert_true(str_contains($app->handle('GET', '/beheer/teksten')->body, '/assets/js/keep-changes.js'));
+}

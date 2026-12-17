@@ -26,10 +26,14 @@ export class Store extends DurableObject {
     return rows.length ? rows[0].data : null;
   }
   put(path, data) {
+    // Altijd een nieuwere tijd dan de vorige versie, zodat andere tabbladen de wijziging zien.
+    const prev = this.ctx.storage.sql.exec('SELECT updated FROM files WHERE path = ?', path).toArray();
+    const updated = Math.max(Date.now(), prev.length ? prev[0].updated + 1 : 0);
     this.ctx.storage.sql.exec(
       'INSERT OR REPLACE INTO files (path, data, size, updated) VALUES (?, ?, ?, ?)',
-      path, data, data.byteLength, Date.now()
+      path, data, data.byteLength, updated
     );
+    return updated;
   }
   remove(path) {
     this.ctx.storage.sql.exec('DELETE FROM files WHERE path = ?', path);
@@ -109,8 +113,7 @@ export default {
       if (method === 'PUT') {
         const data = await request.arrayBuffer();
         if (data.byteLength > MAX_BYTES) return text('Bestand te groot om op te slaan.', 413);
-        await store.put(path, data);
-        return json({ ok: true });
+        return json({ ok: true, updated: await store.put(path, data) });
       }
       if (method === 'DELETE') {
         await store.remove(path);

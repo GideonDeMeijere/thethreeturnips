@@ -1,5 +1,6 @@
 // Forms with data-upload="<url>": shrink each chosen photo in the browser, send them one by one, then reload.
 import { resizeImage } from './resize.js';
+import { saveChanges } from './keep-changes.js';
 
 for (const form of document.querySelectorAll('form[data-upload]')) {
   const input = form.querySelector('input[type=file]');
@@ -9,6 +10,9 @@ for (const form of document.querySelectorAll('form[data-upload]')) {
     e.preventDefault();
     const files = [...(input.files || [])];
     if (!files.length) { status.textContent = 'Kies eerst een foto.'; return; }
+    // Eerst een aangepaste tekst op deze pagina opslaan, anders is die na het herladen weg.
+    status.textContent = 'Even uw wijzigingen opslaan…';
+    if (!(await saveChanges())) return;
     button.disabled = true;
     input.disabled = true;
     const csrf = form.querySelector('input[name=csrf]').value;

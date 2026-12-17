@@ -27,6 +27,8 @@ final class AdminDogsController extends AdminBase
         $r->post('/beheer/honden/{slug}/foto', $this->guard(fn(array $p) => $this->upload($p['slug'])));
         $r->post('/beheer/honden/{slug}/foto/{id}/profiel', $this->guard(fn(array $p) => $this->setProfile($p['slug'], $p['id'])));
         $r->post('/beheer/honden/{slug}/foto/{id}/verwijder', $this->guard(fn(array $p) => $this->removePhoto($p['slug'], $p['id'])));
+        $r->post('/beheer/honden/{slug}/nest', $this->guard(fn(array $p) => $this->linkLitter($p['slug'])));
+        $r->post('/beheer/honden/{slug}/nest/{litter}/los', $this->guard(fn(array $p) => $this->unlinkLitter($p['slug'], $p['litter'])));
         $r->get('/beheer/honden/{slug}/verwijder', $this->guard(fn(array $p) => $this->confirmDelete($p['slug'])));
         $r->post('/beheer/honden/{slug}/verwijder', $this->guard(fn(array $p) => $this->delete($p['slug'])));
     }
@@ -38,7 +40,18 @@ final class AdminDogsController extends AdminBase
 
     private function form(?array $dog, array $values, array $errors = [], int $status = 200): Response
     {
-        return $this->render('admin/dog-form', ['dog' => $dog, 'v' => $values, 'errors' => $errors, 'scripts' => ['/assets/js/dog-form.js']],
+        $linked = $others = [];
+        if ($dog) {
+            foreach ($this->app->litters()->all(true) as $l) {
+                if ($l['mother']['dog'] === $dog['slug'] || $l['father']['dog'] === $dog['slug']) {
+                    $linked[] = $l;
+                } else {
+                    $others[] = $l;
+                }
+            }
+        }
+        return $this->render('admin/dog-form', ['dog' => $dog, 'v' => $values, 'errors' => $errors, 'linked' => $linked, 'others' => $others,
+            'scripts' => ['/assets/js/dog-form.js']],
             $dog ? $dog['call_name'] : 'Nieuwe hond', $status);
     }
 
@@ -56,6 +69,39 @@ final class AdminDogsController extends AdminBase
             'breed' => $this->post('breed'), 'sex' => 'teef', 'born' => $this->post('born'),
             'color' => $this->post('color'), 'health' => $health, 'text' => $this->post('text'), 'past' => $this->post('past') === '1',
         ];
+    }
+
+    /** Maak deze hond de moeder van een bestaand nest (zo komt het nest op de pagina van de hond). */
+    private function linkLitter(string $slug): Response
+    {
+        $dog = $this->app->dogs()->find($slug);
+        $litter = $dog ? $this->app->litters()->find($this->post('litter')) : null;
+        if (!$dog || !$litter) {
+            return $this->app->notFound();
+        }
+        $this->app->litters()->update($litter['slug'], fn($l) => ['mother' => ['dog' => $dog['slug'], 'name' => $dog['call_name']]] + $l);
+        $this->flash('✔ Nest gekoppeld: ' . PublicController::litterTitle($litter) . '.');
+        return Response::redirect("/beheer/honden/$slug#nesten");
+    }
+
+    /** Haal de koppeling weg; de naam van de hond blijft bij het nest staan. */
+    private function unlinkLitter(string $slug, string $litterSlug): Response
+    {
+        $dog = $this->app->dogs()->find($slug);
+        $litter = $dog ? $this->app->litters()->find($litterSlug) : null;
+        if (!$dog || !$litter) {
+            return $this->app->notFound();
+        }
+        $this->app->litters()->update($litter['slug'], function ($l) use ($slug) {
+            foreach (['mother', 'father'] as $k) {
+                if ($l[$k]['dog'] === $slug) {
+                    $l[$k] = ['dog' => null] + $l[$k];
+                }
+            }
+            return $l;
+        });
+        $this->flash('✔ Nest losgekoppeld.');
+        return Response::redirect("/beheer/honden/$slug#nesten");
     }
 
     private function create(): Response

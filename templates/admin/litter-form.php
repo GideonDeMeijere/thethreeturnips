@@ -24,7 +24,7 @@ while (count($fHealth) < 5) { $fHealth[] = ['label' => '', 'value' => '']; }
   <?php if (!$litter['hidden']): ?><a class="btn light" href="/nesten/<?= e($litter['slug']) ?>" target="_blank" rel="noopener">Bekijk op de website</a><?php endif ?>
 </p>
 <?php endif ?>
-<form method="post" action="<?= e($action) ?>" class="form">
+<form method="post" action="<?= e($action) ?>" class="form" data-autosave="<?= $litter ? 'ja' : 'nieuw' ?>">
   <?= Csrf::field() ?>
   <fieldset>
     <legend>Het nest</legend>

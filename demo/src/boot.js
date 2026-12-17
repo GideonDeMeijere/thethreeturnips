@@ -49,6 +49,8 @@ function showSave(state, detail = '') {
 let php;
 let handler;
 const remote = new Map(); // pad -> grootte, zoals de opslag het nu heeft
+const stamps = new Map(); // pad -> tijd van de versie in de opslag die dit tabblad heeft
+let unsavedWork = false; // opslaan bezig of mislukt: waarschuw bij sluiten van het tabblad
 
 // Wat PHP nu in de datamap heeft: pad -> vingerafdruk. Inhoud (klein) met md5, foto's met grootte + tijd.
 async function snapshot() {
@@ -93,21 +95,54 @@ async function pushChanges(before, after) {
   if (!password) { showSave('off', 'Vul het testwachtwoord in om wijzigingen te bewaren.'); return; }
   showSave('busy');
   try {
+    unsavedWork = true;
     for (const p of put) {
       const data = php.readFileAsBuffer(`${DATA}/${p}`);
-      await api(fileUrl(p), { method: 'PUT', body: data });
+      const res = await (await api(fileUrl(p), { method: 'PUT', body: data })).json();
       remote.set(p, data.byteLength);
+      stamps.set(p, res.updated);
     }
     for (const p of del) {
       await api(fileUrl(p), { method: 'DELETE' });
       remote.delete(p);
+      stamps.delete(p);
     }
+    unsavedWork = false;
     showSave('saved');
   } catch (e) {
     console.error(e);
     showSave('error', e.message);
     if (e.status === 401) { forgetPassword(); }
   }
+}
+
+// Een ander tabblad (of iemand anders) kan intussen iets hebben opgeslagen. Haal die wijzigingen op
+// voordat dit tabblad iets toont of verandert; anders ziet u oude gegevens of schrijft u ze terug.
+async function refreshFromStore() {
+  let list;
+  try { list = await (await api('files')).json(); } catch (e) { console.warn('Opslag niet bereikbaar', e); return 0; }
+  const seen = new Set();
+  let changed = 0;
+  for (const row of list) {
+    seen.add(row.path);
+    if (stamps.get(row.path) === row.updated) continue;
+    const local = php.fileExists(`${DATA}/${row.path}`);
+    // Foto's worden pas opgehaald als ze nodig zijn (zie hydrateAll); de rest meteen.
+    if (!row.path.endsWith('.jpg') || local) {
+      writeLocal(row.path, new Uint8Array(await (await api(fileUrl(row.path))).arrayBuffer()));
+    }
+    remote.set(row.path, row.size);
+    stamps.set(row.path, row.updated);
+    changed++;
+  }
+  for (const p of [...stamps.keys()]) {
+    if (seen.has(p)) continue;
+    if (php.fileExists(`${DATA}/${p}`)) php.unlink(`${DATA}/${p}`);
+    remote.delete(p);
+    stamps.delete(p);
+    changed++;
+  }
+  return changed;
 }
 
 const CROP = /^\/beheer\/bijsnijden\/([a-z]+)\/([a-z0-9-]+)\/([0-9a-f]{16})$/;
@@ -117,11 +152,15 @@ function needsAllFiles(method, path) {
   return !UPLOAD.test(path) && !/^\/beheer\/(inloggen|uitloggen)$/.test(path);
 }
 
+let refreshNext = false; // na terugkeer naar dit tabblad: eerst kijken of er elders iets is veranderd
+
 // Eén verzoek tegelijk: PHP, het vergelijken en het opslaan mogen niet door elkaar lopen.
 let queue = Promise.resolve();
 function handle(req) {
   const job = queue.then(async () => {
     const path = new URL(req.url).pathname;
+    const canChange = req.method !== 'GET' || path === '/beheer' || path.startsWith('/beheer/');
+    if (canChange || refreshNext) { refreshNext = false; await refreshFromStore(); }
     const crop = CROP.exec(path);
     if (crop) {
       const base = `media/${crop[1]}/${crop[2]}/${crop[3]}`;
@@ -130,7 +169,6 @@ function handle(req) {
       await hydrateAll();
     }
     // Alleen beheerverzoeken en formulieren kunnen gegevens veranderen (/beheer ruimt ook de prullenbak op).
-    const canChange = req.method !== 'GET' || path === '/beheer' || path.startsWith('/beheer/');
     const before = canChange ? await snapshot() : null;
     const r = await handler.request(req);
     if (canChange) await pushChanges(before, await snapshot());
@@ -180,7 +218,7 @@ async function startPhp() {
     echo 'ok';` });
   if (cfg.text.trim() !== 'ok') throw new Error('Configuratie: ' + cfg.text + cfg.errors);
 
-  for (const row of list) remote.set(row.path, row.size);
+  for (const row of list) { remote.set(row.path, row.size); stamps.set(row.path, row.updated); }
   if (remote.size) {
     say('Gegevens laden…');
     for (const [path, b64] of Object.entries(pack)) writeLocal(path, bytes(b64));
@@ -251,6 +289,10 @@ async function start() {
   });
   $('loading').hidden = true;
 }
+
+// Terug in dit tabblad: bij het volgende verzoek eerst de opslag nalopen.
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refreshNext = true; });
+window.addEventListener('beforeunload', (e) => { if (unsavedWork) { e.preventDefault(); e.returnValue = ''; } });
 
 // ---- Knoppen in de balk -----------------------------------------------------------------
 for (const b of document.querySelectorAll('[data-go]')) {
