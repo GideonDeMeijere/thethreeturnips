@@ -44,3 +44,14 @@ function test_puppy_text_on_contact_page()
     $app->site()->save(['contact' => ['puppy_text' => 'Eigen tekst.']]);
     assert_same('Eigen tekst.', $app->site()->get()['contact']['puppy_text']);
 }
+
+// Woonplaats: Lambertschaag in plaats van de voorbeeldplaats; een eigen plaats blijft staan.
+function test_place_is_lambertschaag()
+{
+    $app = public_app();
+    $app->site()->save(['contact' => ['place' => '(voorbeeld) Ergens in Nederland']]);
+    assert_same('Lambertschaag (Noord-Holland)', $app->site()->get()['contact']['place']);
+    assert_true(str_contains($app->handle('GET', '/contact')->body, 'Lambertschaag (Noord-Holland)'));
+    $app->site()->save(['contact' => ['place' => 'Hoorn']]);
+    assert_same('Hoorn', $app->site()->get()['contact']['place']);
+}

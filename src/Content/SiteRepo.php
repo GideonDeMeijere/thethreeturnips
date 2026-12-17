@@ -21,6 +21,7 @@ final class SiteRepo
     /** Begin van de oude voorbeeldtekst; die wordt vervangen door het echte verhaal van de kennel. */
     private const OLD_PLACEHOLDER = '(voorbeeld) Wij zijn een klein, huiselijk kennel.';
     private const OLD_PUPPY_PLACEHOLDER = '(voorbeeld) Bel of mail ons gerust.';
+    public const PLACE = 'Lambertschaag (Noord-Holland)';
 
     public function get(): array
     {
@@ -33,6 +34,9 @@ final class SiteRepo
         $pup = $raw['contact']['puppy_text'] ?? null;
         if (!is_string($pup) || str_starts_with($pup, self::OLD_PUPPY_PLACEHOLDER)) {
             $site['contact']['puppy_text'] = self::puppyText();
+        }
+        if (str_starts_with((string) ($raw['contact']['place'] ?? ''), '(voorbeeld) Ergens in Nederland')) {
+            $site['contact']['place'] = self::PLACE;
         }
         return $site;
     }

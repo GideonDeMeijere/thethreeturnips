@@ -21,7 +21,7 @@ final class Demo
         $app->site()->save([
             'home' => ['intro' => "(voorbeeld) Al ruim dertig jaar fokken wij met veel zorg en aandacht **dalmatiërs** en **whippets**. Vroeger fokten we ook bassets.\n\nOnze pups groeien op in de woonkamer, midden in het gezinsleven.", 'hero' => $hero],
             'about' => ['text' => SiteRepo::aboutText(), 'photos' => [$photo('site', 'site', 2), $photo('site', 'site', 3)]],
-            'contact' => ['phone' => '06-12345678', 'email' => 'info@example.nl', 'place' => '(voorbeeld) Ergens in Nederland', 'puppy_text' => SiteRepo::puppyText()],
+            'contact' => ['phone' => '06-12345678', 'email' => 'info@example.nl', 'place' => SiteRepo::PLACE, 'puppy_text' => SiteRepo::puppyText()],
         ]);
         $dogs = [
             ['call_name' => 'Zoë', 'registered_name' => 'Zoë Of the Three Turnip\'s', 'breed' => 'dalmatier', 'sex' => 'teef', 'born' => '2021-03-14', 'color' => 'Zwart-wit',
