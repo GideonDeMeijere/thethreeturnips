@@ -6,6 +6,9 @@ import { DurableObject } from 'cloudflare:workers';
 
 const MAX_BYTES = 2 * 1024 * 1024 - 1024; // grens van één SQLite-rij in een Durable Object
 const PATH_RE = /^(content|media|trash)\/[A-Za-z0-9._\/-]+$/;
+// Tegen raden van het testwachtwoord: na MAX_FAILS foute pogingen per adres 15 minuten blokkeren.
+const MAX_FAILS = 10;
+const FAIL_WINDOW_MS = 15 * 60 * 1000;
 
 export class Store extends DurableObject {
   constructor(ctx, env) {
@@ -13,6 +16,23 @@ export class Store extends DurableObject {
     ctx.storage.sql.exec(
       'CREATE TABLE IF NOT EXISTS files (path TEXT PRIMARY KEY, data BLOB NOT NULL, size INTEGER NOT NULL, updated INTEGER NOT NULL)'
     );
+    ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS fails (ip TEXT PRIMARY KEY, count INTEGER NOT NULL, since INTEGER NOT NULL)');
+  }
+  // Aantal foute wachtwoordpogingen van dit adres binnen het venster.
+  failCount(ip) {
+    const now = Date.now();
+    this.ctx.storage.sql.exec('DELETE FROM fails WHERE since < ?', now - FAIL_WINDOW_MS);
+    const rows = this.ctx.storage.sql.exec('SELECT count FROM fails WHERE ip = ?', ip).toArray();
+    return rows.length ? rows[0].count : 0;
+  }
+  addFail(ip) {
+    this.ctx.storage.sql.exec(
+      'INSERT INTO fails (ip, count, since) VALUES (?, 1, ?) ON CONFLICT(ip) DO UPDATE SET count = count + 1',
+      ip, Date.now()
+    );
+  }
+  clearFails(ip) {
+    this.ctx.storage.sql.exec('DELETE FROM fails WHERE ip = ?', ip);
   }
   list() {
     return this.ctx.storage.sql.exec('SELECT path, size, updated FROM files ORDER BY path').toArray();
@@ -54,16 +74,25 @@ function toBase64(buf) {
   return btoa(s);
 }
 
-async function allowedToWrite(request, env) {
+// null = toegestaan; anders een Response met de reden (401 fout wachtwoord, 429 te veel pogingen).
+async function allowedToWrite(request, env, store) {
   const secret = env.DEMO_WRITE_PASSWORD || '';
-  if (!secret) return 'Opslaan staat uit: er is nog geen testwachtwoord ingesteld (DEMO_WRITE_PASSWORD).';
+  if (!secret) return text('Opslaan staat uit: er is nog geen testwachtwoord ingesteld (DEMO_WRITE_PASSWORD).', 401);
+  const ip = request.headers.get('cf-connecting-ip') || 'onbekend';
+  if ((await store.failCount(ip)) >= MAX_FAILS) {
+    return text('Te vaak een verkeerd testwachtwoord. Probeer het over een kwartier opnieuw.', 429);
+  }
   const given = request.headers.get('x-demo-wachtwoord') || '';
   const enc = new TextEncoder();
   const [a, b] = await Promise.all([
     crypto.subtle.digest('SHA-256', enc.encode(given)),
     crypto.subtle.digest('SHA-256', enc.encode(secret)),
   ]);
-  return crypto.subtle.timingSafeEqual(a, b) ? null : 'Verkeerd testwachtwoord.';
+  if (crypto.subtle.timingSafeEqual(a, b)) {
+    return null;
+  }
+  await store.addFail(ip);
+  return text('Verkeerd testwachtwoord.', 401);
 }
 
 export default {
@@ -92,12 +121,11 @@ export default {
       return json(out);
     }
     if (route === 'check' && method === 'GET') {
-      const err = await allowedToWrite(request, env);
-      return err ? text(err, 401) : json({ ok: true });
+      return (await allowedToWrite(request, env, store)) || json({ ok: true });
     }
     if (route === 'all' && method === 'DELETE') {
-      const err = await allowedToWrite(request, env);
-      if (err) return text(err, 401);
+      const denied = await allowedToWrite(request, env, store);
+      if (denied) return denied;
       await store.clear();
       return json({ ok: true });
     }
@@ -108,8 +136,8 @@ export default {
         const data = await store.get(path);
         return data ? new Response(data, { headers: { 'content-type': 'application/octet-stream', 'cache-control': 'no-store' } }) : text('Niet gevonden', 404);
       }
-      const err = await allowedToWrite(request, env);
-      if (err) return text(err, 401);
+      const denied = await allowedToWrite(request, env, store);
+      if (denied) return denied;
       if (method === 'PUT') {
         const data = await request.arrayBuffer();
         if (data.byteLength > MAX_BYTES) return text('Bestand te groot om op te slaan.', 413);

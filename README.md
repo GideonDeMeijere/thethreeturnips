@@ -41,7 +41,7 @@ node tests/e2e/smoke.mjs     # browsertest: inloggen, foto's uploaden, lightbox 
 6. **HTTPS:** zet Let's Encrypt aan **met automatisch vernieuwen**. Het oude certificaat was verlopen.
 7. **Back-up:** stel een wekelijkse cron-taak in (zie hieronder) en zorg dat de hosting zelf ook back-ups maakt van de `data_dir`.
 
-Kan de documentroot niet naar `public/` wijzen? Dan moet de inhoud van `public/` in de webroot komen te staan en de rest erbuiten. Pas in dat geval in `public/index.php` het pad naar `src/bootstrap.php` aan. Komt toch de hele repository in de webroot terecht, dan blokkeren `.htaccess`-bestanden de mappen `src/`, `templates/`, `bin/`, `tests/`, `config/` en `docs/`. De site schrijft ook zelf een blokkerende `.htaccess` in de datamap. Dat werkt alleen op Apache; buiten de webroot is altijd veiliger.
+Kan de documentroot niet naar `public/` wijzen? Dan moet de inhoud van `public/` in de webroot komen te staan en de rest erbuiten. Pas in dat geval in `public/index.php` het pad naar `src/bootstrap.php` aan. Komt toch de hele repository in de webroot terecht (bijvoorbeeld na uploaden via FTP), dan stuurt de `.htaccess` in de hoofdmap elk verzoek naar `public/`, en blokkeren `.htaccess`-bestanden daarnaast de mappen `src/`, `templates/`, `bin/`, `tests/`, `config/` en `docs/`. De site schrijft ook zelf een blokkerende `.htaccess` in de datamap. Dat werkt alleen op Apache; buiten de webroot is altijd veiliger.
 
 Controleer ook `upload_max_filesize` (minstens 8M) en `memory_limit` (minstens 128M). Foto's worden in de browser al verkleind tot 2400px.
 

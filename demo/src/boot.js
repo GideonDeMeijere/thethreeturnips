@@ -250,7 +250,7 @@ async function start() {
   if (!('serviceWorker' in navigator)) return fail('Deze browser kan de demo niet draaien. Probeer Chrome, Edge, Firefox of Safari.');
   if (password) {
     // Controleer een onthouden wachtwoord voordat er iets mee wordt opgeslagen.
-    try { await api('check'); } catch { forgetPassword(); }
+    try { await api('check'); } catch (e) { if (e.status === 401) forgetPassword(); }
   }
   showSave(password ? 'on' : 'off');
   const phpReady = startPhp();
@@ -311,7 +311,7 @@ $('pwform').addEventListener('submit', async (ev) => {
     location.reload();
   } catch (e) {
     password = null;
-    $('pwerror').textContent = e.status === 401 ? e.message : 'Controleren lukte niet: ' + e.message;
+    $('pwerror').textContent = e.status === 401 || e.status === 429 ? e.message : 'Controleren lukte niet: ' + e.message;
   }
 });
 $('wipe').addEventListener('click', async () => {

@@ -7,7 +7,7 @@ DirectoryIndex index.php
   # Geen verborgen bestanden (.git, .env, ...)
   RewriteRule (^|/)\. - [F,L]
   # Alleen index.php mag als PHP worden uitgevoerd
-  RewriteCond %{REQUEST_URI} !^/index\.php$
+  RewriteCond %{REQUEST_URI} !^(/public)?/index\.php$
   RewriteRule \.(php\d?|phtml|phar|json|log)$ - [F,L]
   # Alles wat geen bestaand bestand is gaat naar index.php
   RewriteCond %{REQUEST_FILENAME} !-f

@@ -4,6 +4,7 @@ declare(strict_types=1);
 require __DIR__ . '/../src/bootstrap.php';
 
 use Kennel\App;
+use Kennel\Http\HttpsRedirect;
 use Kennel\Http\Response;
 use Kennel\Http\SecurityHeaders;
 
@@ -12,8 +13,7 @@ $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
     || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
 
 if (!empty($config['force_https']) && !$https) {
-    $host = preg_replace('/[^A-Za-z0-9.:-]/', '', (string) ($_SERVER['HTTP_HOST'] ?? ''));
-    header('Location: https://' . $host . ($_SERVER['REQUEST_URI'] ?? '/'), true, 301);
+    header('Location: ' . HttpsRedirect::target($config, (string) ($_SERVER['REQUEST_URI'] ?? '/'), (string) ($_SERVER['HTTP_HOST'] ?? '')), true, 301);
     exit;
 }
 
@@ -30,7 +30,7 @@ try {
     $response = $app->handle($method, $path);
 } catch (Throwable $e) {
     error_log((string) $e);
-    $response = Response::html('<!doctype html><meta charset="utf-8"><title>Fout</title><p style="font:18px sans-serif;padding:2rem">Er ging iets mis. Probeer het later opnieuw.</p>', 500);
+    $response = Response::html(HttpsRedirect::errorPage(), 500);
 }
 foreach (SecurityHeaders::apply($https) as $h) {
     header($h);

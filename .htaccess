@@ -1,0 +1,17 @@
+# Kennel Of the Three Turnip's
+# Alleen nodig als de HELE map in de webroot staat (bijvoorbeeld na uploaden via FTP).
+# Dan gaat elk verzoek naar de map public/; alles daarbuiten (config, data, src, .git, ...) is niet bereikbaar.
+# Staat de webroot al op public/, dan doet dit bestand niets.
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule (^|/)\. - [F,L]
+  RewriteCond %{REQUEST_URI} !^/public/
+  RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+# Zonder mod_rewrite: niets uit deze map tonen.
+<IfModule !mod_rewrite.c>
+  Require all denied
+</IfModule>
