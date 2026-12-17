@@ -64,6 +64,7 @@ while (count($health) < 5) { $health[] = ['label' => '', 'value' => '']; }
     <?php if ($isProfile): ?><span class="badge">✔ Profielfoto</span><?php else: ?>
     <form method="post" action="/beheer/honden/<?= e($dog['slug']) ?>/foto/<?= e($id) ?>/profiel"><?= Csrf::field() ?><button class="btn small light" type="submit">Maak profielfoto</button></form>
     <?php endif ?>
+    <a class="btn small light" href="/beheer/bijsnijden/dogs/<?= e($dog['slug']) ?>/<?= e($id) ?>">Bijsnijden</a>
     <form method="post" action="/beheer/honden/<?= e($dog['slug']) ?>/foto/<?= e($id) ?>/verwijder"><?= Csrf::field() ?><button class="btn small danger" type="submit">Verwijderen</button></form>
   </div>
   <?php endforeach ?>

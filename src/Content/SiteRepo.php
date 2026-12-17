@@ -28,6 +28,16 @@ final class SiteRepo
         $this->store->update(self::FILE, fn(array $cur) => self::merge(self::merge(self::DEFAULTS, $cur), $partial));
     }
 
+    /** Vervangt een foto door een andere (bijv. na bijsnijden): de grote foto of een foto bij Over ons. */
+    public function replacePhoto(string $old, string $new): void
+    {
+        $site = $this->get();
+        $this->save([
+            'home' => ['hero' => $site['home']['hero'] === $old ? $new : $site['home']['hero']],
+            'about' => ['photos' => array_map(fn($i) => $i === $old ? $new : $i, $site['about']['photos'])],
+        ]);
+    }
+
     private static function merge(array $base, array $over): array
     {
         foreach ($base as $k => $v) {

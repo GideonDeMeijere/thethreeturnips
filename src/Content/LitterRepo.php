@@ -136,6 +136,20 @@ final class LitterRepo
         });
     }
 
+    /** Vervangt een foto door een andere (bijv. na bijsnijden), op dezelfde plek en als omslag. */
+    public function replacePhoto(string $slug, string $old, string $new): void
+    {
+        $this->update($slug, function (array $l) use ($old, $new) {
+            foreach ($l['days'] as $date => $ids) {
+                $l['days'][$date] = array_map(fn($i) => $i === $old ? $new : $i, $ids);
+            }
+            if ($l['cover'] === $old) {
+                $l['cover'] = $new;
+            }
+            return $l;
+        });
+    }
+
     public function dateOfPhoto(array $litter, string $id): ?string
     {
         foreach ($litter['days'] as $date => $ids) {

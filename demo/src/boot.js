@@ -72,9 +72,10 @@ function writeLocal(path, data) {
   php.writeFile(full, data);
 }
 
-// Foto's staan nog niet lokaal. Voor verwijderen, terugzetten en back-ups moet PHP alles hebben.
-async function hydrateAll() {
-  const missing = [...remote.keys()].filter((p) => !php.fileExists(`${DATA}/${p}`));
+// Foto's staan nog niet lokaal. Voor verwijderen, terugzetten en back-ups moet PHP alles hebben;
+// voor bijsnijden alleen die ene foto.
+async function hydrateAll(only = null) {
+  const missing = [...remote.keys()].filter((p) => (!only || only.includes(p)) && !php.fileExists(`${DATA}/${p}`));
   let done = 0;
   const work = missing.map(async (p) => {
     const r = await api(fileUrl(p));
@@ -109,6 +110,7 @@ async function pushChanges(before, after) {
   }
 }
 
+const CROP = /^\/beheer\/bijsnijden\/([a-z]+)\/([a-z0-9-]+)\/([0-9a-f]{16})$/;
 const UPLOAD = /^\/beheer\/(fotos\/upload|honden\/[^/]+\/foto$|teksten\/(hero|fotos)$)/;
 function needsAllFiles(method, path) {
   if (method === 'GET') return path === '/beheer/backup';
@@ -120,7 +122,13 @@ let queue = Promise.resolve();
 function handle(req) {
   const job = queue.then(async () => {
     const path = new URL(req.url).pathname;
-    if (needsAllFiles(req.method, path)) await hydrateAll();
+    const crop = CROP.exec(path);
+    if (crop) {
+      const base = `media/${crop[1]}/${crop[2]}/${crop[3]}`;
+      await hydrateAll([`${base}-l.jpg`, `${base}-s.jpg`]);
+    } else if (needsAllFiles(req.method, path)) {
+      await hydrateAll();
+    }
     // Alleen beheerverzoeken en formulieren kunnen gegevens veranderen (/beheer ruimt ook de prullenbak op).
     const canChange = req.method !== 'GET' || path === '/beheer' || path.startsWith('/beheer/');
     const before = canChange ? await snapshot() : null;

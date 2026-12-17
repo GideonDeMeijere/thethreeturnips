@@ -74,3 +74,18 @@ input[type=radio],input[type=checkbox]{width:24px;height:24px}
 .day-label{font-size:1.15rem;font-weight:600;color:var(--green);margin-top:6px}
 .fail-list{color:var(--red)}
 @media (max-width:700px){.tiles{grid-template-columns:1fr}.tile{min-height:120px}.health-row{grid-template-columns:1fr}}
+
+/* Foto bijsnijden */
+.ratios{display:flex;flex-wrap:wrap;gap:8px 22px;border:0;padding:0;margin:0 0 16px}
+.ratios legend{font-weight:600;margin-bottom:6px;padding:0}
+.ratios label{display:flex;align-items:center;gap:8px;font-weight:400;cursor:pointer;min-height:44px}
+.ratios input{width:22px;height:22px}
+.crop{position:relative;display:inline-block;max-width:100%;line-height:0;user-select:none;touch-action:none;background:#000;border-radius:8px;overflow:hidden}
+.crop img{display:block;max-width:100%;max-height:60vh;width:auto;height:auto}
+.crop-box{position:absolute;box-shadow:0 0 0 9999px rgba(0,0,0,.55);outline:3px solid #fff;cursor:move}
+.crop-box:focus-visible{outline:4px solid #F2B705}
+.crop-box .h{position:absolute;width:34px;height:34px;background:#fff;border:3px solid var(--blue);border-radius:50%}
+.crop-box .nw{left:-3px;top:-3px;cursor:nwse-resize}.crop-box .se{right:-3px;bottom:-3px;cursor:nwse-resize}
+.crop-box .ne{right:-3px;top:-3px;cursor:nesw-resize}.crop-box .sw{left:-3px;bottom:-3px;cursor:nesw-resize}
+.crop-form .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.thumb .btn.small{width:100%}

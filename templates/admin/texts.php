@@ -33,7 +33,8 @@ use Kennel\Media\MediaStore;
 <h2>Grote foto op de homepagina</h2>
 <form method="post" action="/beheer/teksten/hero" enctype="multipart/form-data" class="panel" data-upload="/beheer/teksten/hero">
   <?= Csrf::field() ?>
-  <?php if ($site['home']['hero']): ?><img class="preview" src="<?= e(MediaStore::url('site', 'site', $site['home']['hero'], 's')) ?>" alt="Huidige grote foto"><?php endif ?>
+  <?php if ($site['home']['hero']): ?><img class="preview" src="<?= e(MediaStore::url('site', 'site', $site['home']['hero'], 's')) ?>" alt="Huidige grote foto">
+  <p><a class="btn small light" href="/beheer/bijsnijden/site/site/<?= e($site['home']['hero']) ?>">Bijsnijden</a></p><?php endif ?>
   <label for="hero">Andere foto kiezen</label>
   <input id="hero" name="photo" type="file" accept="image/*">
   <button class="btn" type="submit">Foto vervangen</button>
@@ -51,6 +52,7 @@ use Kennel\Media\MediaStore;
 <div class="thumbs">
   <?php foreach ($site['about']['photos'] as $id): ?>
   <div class="thumb"><img src="<?= e(MediaStore::url('site', 'site', $id, 's')) ?>" alt="">
+    <a class="btn small light" href="/beheer/bijsnijden/site/site/<?= e($id) ?>">Bijsnijden</a>
     <form method="post" action="/beheer/teksten/foto/<?= e($id) ?>/verwijder"><?= Csrf::field() ?><button class="btn small danger" type="submit">Verwijderen</button></form>
   </div>
   <?php endforeach ?>

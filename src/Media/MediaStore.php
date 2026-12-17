@@ -33,6 +33,52 @@ final class MediaStore
         return $id;
     }
 
+    /**
+     * Snijdt een foto bij tot het kader (x, y, breedte, hoogte als deel van de foto, 0..1).
+     * Maakt een nieuwe foto (nieuw id, zodat browsers geen oude versie tonen) en verwijdert de oude:
+     * het weggesneden deel is daarna weg.
+     * @throws \InvalidArgumentException bij een kader dat niet op de foto past of een onbekende foto
+     */
+    public function crop(string $kind, string $slug, string $id, float $x, float $y, float $w, float $h): string
+    {
+        $eps = 0.0005;
+        foreach ([$x, $y, $w, $h] as $v) {
+            if (!is_finite($v)) {
+                throw new \InvalidArgumentException(self::BAD_CROP);
+            }
+        }
+        if ($x < 0 || $y < 0 || $w < 0.02 || $h < 0.02 || $x + $w > 1 + $eps || $y + $h > 1 + $eps) {
+            throw new \InvalidArgumentException(self::BAD_CROP);
+        }
+        $src = $this->path($kind, $slug, $id, 'l');
+        $im = $src ? @imagecreatefromjpeg($src) : false;
+        if ($im === false) {
+            throw new \InvalidArgumentException('Deze foto bestaat niet meer.');
+        }
+        $W = imagesx($im);
+        $H = imagesy($im);
+        $px = (int) round($x * $W);
+        $py = (int) round($y * $H);
+        $pw = max(1, min($W - $px, (int) round($w * $W)));
+        $ph = max(1, min($H - $py, (int) round($h * $H)));
+        $part = imagecrop($im, ['x' => $px, 'y' => $py, 'width' => $pw, 'height' => $ph]);
+        if ($part === false) {
+            throw new \InvalidArgumentException(self::BAD_CROP);
+        }
+        $tmp = $this->dir($kind, $slug) . "/$id-crop.tmp";
+        imagejpeg($part, $tmp, 95);
+        try {
+            $new = $this->store($kind, $slug, $tmp);
+        } finally {
+            @unlink($tmp);
+        }
+        @unlink($this->dir($kind, $slug) . "/$id-l.jpg");
+        @unlink($this->dir($kind, $slug) . "/$id-s.jpg");
+        return $new;
+    }
+
+    public const BAD_CROP = 'Dit kader past niet op de foto.';
+
     public function path(string $kind, string $slug, string $id, string $size): ?string
     {
         if (!self::validKind($kind, $slug) || !preg_match('/^[0-9a-f]{16}$/', $id) || !in_array($size, ['l', 's'], true)) {

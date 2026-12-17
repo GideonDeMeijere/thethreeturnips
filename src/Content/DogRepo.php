@@ -77,6 +77,18 @@ final class DogRepo
         return $this->store->update(self::DIR . "/$slug.json", fn($d) => $d === [] ? null : self::normalize($fn(self::normalize($d) + ['slug' => $slug])) + ['slug' => $slug]);
     }
 
+    /** Vervangt een foto door een andere (bijv. na bijsnijden), op dezelfde plek en als profielfoto. */
+    public function replacePhoto(string $slug, string $old, string $new): void
+    {
+        $this->update($slug, function (array $d) use ($old, $new) {
+            $d['photos'] = array_map(fn($i) => $i === $old ? $new : $i, $d['photos']);
+            if ($d['profile_photo'] === $old) {
+                $d['profile_photo'] = $new;
+            }
+            return $d;
+        });
+    }
+
     public function filePath(string $slug): string
     {
         return $this->store->baseDir() . '/' . self::DIR . "/$slug.json";

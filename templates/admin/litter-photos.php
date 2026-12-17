@@ -17,6 +17,7 @@ use Kennel\Util\Dates;
     <?php if ($isCover): ?><span class="badge">✔ Omslagfoto</span><?php else: ?>
     <form method="post" action="/beheer/nesten/<?= e($litter['slug']) ?>/foto/<?= e($id) ?>/omslag"><?= Csrf::field() ?><button class="btn small light" type="submit">Omslagfoto</button></form>
     <?php endif ?>
+    <a class="btn small light" href="/beheer/bijsnijden/litters/<?= e($litter['slug']) ?>/<?= e($id) ?>">Bijsnijden</a>
     <form method="post" action="/beheer/nesten/<?= e($litter['slug']) ?>/foto/<?= e($id) ?>/verwijder"><?= Csrf::field() ?><button class="btn small danger" type="submit">Verwijderen</button></form>
   </div>
   <?php endforeach ?>

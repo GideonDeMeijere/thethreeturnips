@@ -100,7 +100,7 @@ final class App
     private function controllers(): array
     {
         $list = [new MediaController($this)];
-        foreach (['PublicController', 'AdminController', 'AdminDogsController', 'AdminLittersController', 'AdminUploadController'] as $name) {
+        foreach (['PublicController', 'AdminController', 'AdminDogsController', 'AdminLittersController', 'AdminUploadController', 'AdminCropController'] as $name) {
             $class = "Kennel\\Controller\\$name";
             if (class_exists($class)) {
                 $list[] = new $class($this);

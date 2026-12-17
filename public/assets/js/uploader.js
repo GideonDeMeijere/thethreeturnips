@@ -116,6 +116,15 @@ function init(form) {
         const div = document.createElement('div');
         div.className = 'thumb';
         div.appendChild(img);
+        // Direct bijsnijden; /media/<soort>/<naam>/<id>-s.jpg wordt /beheer/bijsnijden/<soort>/<naam>/<id>.
+        const m = /^\/media\/([a-z]+)\/([a-z0-9-]+)\/([0-9a-f]{16})-s\.jpg$/.exec(result.thumb || '');
+        if (m) {
+          const crop = document.createElement('a');
+          crop.className = 'btn small light';
+          crop.href = `/beheer/bijsnijden/${m[1]}/${m[2]}/${m[3]}`;
+          crop.textContent = 'Bijsnijden';
+          div.appendChild(crop);
+        }
         thumbs.appendChild(div);
       } else {
         const li = document.createElement('li');
