@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace Kennel;
 
+use Kennel\Content\SiteRepo;
+
 use Kennel\Util\Dates;
 
 /** Fills an empty data dir with clearly marked example content (for previews and tests). */
@@ -18,7 +20,7 @@ final class Demo
         $hero = $photo('site', 'site', 1);
         $app->site()->save([
             'home' => ['intro' => "(voorbeeld) Al ruim dertig jaar fokken wij met veel zorg en aandacht **dalmatiërs** en **whippets**. Vroeger fokten we ook bassets.\n\nOnze pups groeien op in de woonkamer, midden in het gezinsleven.", 'hero' => $hero],
-            'about' => ['text' => "(voorbeeld) Wij zijn een klein, huiselijk kennel. Hier vertellen we wie we zijn en hoe we werken.\n\nWe zijn lid van de [NCDH](https://www.ncdh.nl/).", 'photos' => [$photo('site', 'site', 2), $photo('site', 'site', 3)]],
+            'about' => ['text' => SiteRepo::aboutText(), 'photos' => [$photo('site', 'site', 2), $photo('site', 'site', 3)]],
             'contact' => ['phone' => '06-12345678', 'email' => 'info@example.nl', 'place' => '(voorbeeld) Ergens in Nederland', 'puppy_text' => "(voorbeeld) Bel of mail ons gerust. We maken graag kennis voordat er een pup verhuist."],
         ]);
         $dogs = [

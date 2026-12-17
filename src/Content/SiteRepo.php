@@ -18,9 +18,24 @@ final class SiteRepo
     {
     }
 
+    /** Begin van de oude voorbeeldtekst; die wordt vervangen door het echte verhaal van de kennel. */
+    private const OLD_PLACEHOLDER = '(voorbeeld) Wij zijn een klein, huiselijk kennel.';
+
     public function get(): array
     {
-        return self::merge(self::DEFAULTS, $this->store->read(self::FILE));
+        $raw = $this->store->read(self::FILE);
+        $site = self::merge(self::DEFAULTS, $raw);
+        $text = $raw['about']['text'] ?? null;
+        if (!is_string($text) || str_starts_with($text, self::OLD_PLACEHOLDER)) {
+            $site['about']['text'] = self::aboutText();
+        }
+        return $site;
+    }
+
+    /** Het verhaal van de kennel (src/Content/over-ons.txt): beginwaarde van de pagina Over ons. */
+    public static function aboutText(): string
+    {
+        return trim((string) @file_get_contents(__DIR__ . '/over-ons.txt'));
     }
 
     public function save(array $partial): void
