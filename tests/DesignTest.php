@@ -148,7 +148,10 @@ function test_design_cards_use_brand_icons_without_photo()
     $id = $app->media()->store('dogs', $d['slug'], make_png(300, 200));
     $app->dogs()->update($d['slug'], fn($x) => ['photos' => [$id]] + $x);
     $b = $app->handle('GET', '/')->body;
-    assert_true(str_contains($b, '/assets/img/cards/over-ons.svg'));
+    // Direct naar: altijd de vier iconen, ook als er foto's zijn.
+    foreach (['honden', 'nesten', 'over-ons', 'pup'] as $n) {
+        assert_true(str_contains($b, "/assets/img/cards/$n.svg"), "vast icoon $n");
+    }
     $b = $app->handle('GET', '/honden')->body;
     assert_true(!str_contains($b, 'placeholder.svg'));
 }
