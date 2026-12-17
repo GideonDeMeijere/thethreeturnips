@@ -176,3 +176,13 @@ function test_kennel_name_in_middle_is_not_doubled()
     assert_same('Zoë (voorbeeld)', \Kennel\Content\DogRepo::ownPart('Zoë Of The Three Turnips (voorbeeld)'));
     assert_same('Zoë (voorbeeld) Of The Three Turnips', \Kennel\Content\DogRepo::registeredName('Zoë Of The Three Turnips (voorbeeld)', 'teef'));
 }
+
+function test_admin_unlink_litter_keeps_current_dog_name()
+{
+    $app = admin_app();
+    admin_login();
+    admin_post($app, '/beheer/honden/nieuw', dog_post());
+    $l = $app->litters()->create(['breed' => 'dalmatier', 'born' => '2026-12-01', 'mother' => ['dog' => 'zoe', 'name' => 'Oude naam']]);
+    admin_post($app, '/beheer/honden/zoe/nest/' . $l['slug'] . '/los', []);
+    assert_same(['dog' => null, 'name' => 'Zoë'], $app->litters()->find($l['slug'])['mother']);
+}

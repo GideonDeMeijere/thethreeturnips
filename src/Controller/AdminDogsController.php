@@ -92,10 +92,11 @@ final class AdminDogsController extends AdminBase
         if (!$dog || !$litter) {
             return $this->app->notFound();
         }
-        $this->app->litters()->update($litter['slug'], function ($l) use ($slug) {
+        $this->app->litters()->update($litter['slug'], function ($l) use ($slug, $dog) {
             foreach (['mother', 'father'] as $k) {
                 if ($l[$k]['dog'] === $slug) {
-                    $l[$k] = ['dog' => null] + $l[$k];
+                    // De huidige naam van de hond blijft bij het nest staan (niet een oude naam).
+                    $l[$k] = ['dog' => null, 'name' => $dog['call_name']] + $l[$k];
                 }
             }
             return $l;
