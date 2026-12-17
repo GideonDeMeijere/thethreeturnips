@@ -1,0 +1,82 @@
+{
+    "name": "",
+    "breed": "dalmatier",
+    "mother": {
+        "dog": null,
+        "name": ""
+    },
+    "father": {
+        "dog": null,
+        "name": "Max",
+        "registered_name": "",
+        "health": []
+    },
+    "born": "2026-12-06",
+    "expected": null,
+    "males": 4,
+    "females": 3,
+    "status": "geboren",
+    "text": "(voorbeeld) Moeder en pups maken het prima! Elke dag zetten we nieuwe foto's online.",
+    "cover": null,
+    "hidden": false,
+    "current": true,
+    "days": {
+        "2026-12-06": [
+            "5db5319d22e59bac",
+            "77055bdd67d79264",
+            "0dbe7abbee17e431",
+            "77d83d505d09f86e",
+            "1416bc269d4ecfd6",
+            "1856349bfbb8d4e2"
+        ],
+        "2026-12-07": [
+            "6262a85cf5538108",
+            "7841d8725db9f9b6",
+            "ef30e6aabf848c5b",
+            "4a75037f9f75fb2b",
+            "c95948d149fc4206",
+            "8e9a92a621249174"
+        ],
+        "2026-12-08": [
+            "c5bd3d33df3d0995",
+            "1ff89ecf0c2cd910",
+            "c3e3cd3c6401ce25",
+            "04c4d4df53305f57",
+            "5fb161f8ae5ff454",
+            "8f8ea8a25a729f03"
+        ],
+        "2026-12-09": [
+            "a3fa8b8b06d8f18c",
+            "19e0735d292b3c67",
+            "da0b3f3ced0b3ac8",
+            "3d847f95b09ca3a6",
+            "fdc7630a2a9fc5ec",
+            "b822b6f481c8f577"
+        ],
+        "2026-12-10": [
+            "f844e0931dc9967d",
+            "1544591dbf8ad1b6",
+            "4ba53ca744b2e53b",
+            "ca08891cc2f367bf",
+            "61d037ba0355ae30",
+            "bcd6104a958c5ff1"
+        ],
+        "2026-12-11": [
+            "1dcbd22a23fd019b",
+            "e7a2a52dba61fc36",
+            "33a679163c20dc21",
+            "82835c09f890c6de",
+            "b9a9ae6a7d79adc8",
+            "32e38eb0caefd3b9"
+        ],
+        "2026-12-12": [
+            "0890f2ca4036b16f",
+            "2ea95b9d471a9797",
+            "09eaeee85bfac16e",
+            "7595ce5d17846b7a",
+            "681869fcfe213138",
+            "9695d276c8fbb7de"
+        ]
+    },
+    "slug": "dalmatier-nest-2026-12"
+}

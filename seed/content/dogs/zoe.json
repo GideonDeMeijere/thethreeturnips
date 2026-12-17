@@ -1,0 +1,29 @@
+{
+    "call_name": "Xantippe",
+    "registered_name": "Xfactor Xantippe Of The Three Turnips",
+    "breed": "dalmatier",
+    "sex": "teef",
+    "born": "2021-03-14",
+    "color": "Zwart-wit",
+    "health": [
+        {
+            "label": "Gehoor (BAER)",
+            "value": "Tweezijdig horend"
+        },
+        {
+            "label": "HD",
+            "value": "A"
+        },
+        {
+            "label": "ED",
+            "value": "Vrij"
+        }
+    ],
+    "text": "Lieve, vrolijke moederhond.",
+    "profile_photo": "75f05d25f41f49e6",
+    "photos": [
+        "75f05d25f41f49e6"
+    ],
+    "past": false,
+    "slug": "zoe"
+}

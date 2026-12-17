@@ -1,0 +1,38 @@
+{
+    "call_name": "Macy",
+    "registered_name": "",
+    "breed": "dalmatier",
+    "sex": "teef",
+    "born": "2026-07-02",
+    "color": "",
+    "health": [
+        {
+            "label": "Gehoor (BAER)",
+            "value": ""
+        },
+        {
+            "label": "HD",
+            "value": ""
+        },
+        {
+            "label": "ED",
+            "value": ""
+        },
+        {
+            "label": "DNA",
+            "value": ""
+        }
+    ],
+    "text": "",
+    "profile_photo": "bfaaacca4d1b43d8",
+    "photos": [
+        "cef5bd630968f510",
+        "1127e2e53978eed1",
+        "c455aa673d132443",
+        "02ff4333e6b004fa",
+        "3677811ce932f71a",
+        "bfaaacca4d1b43d8"
+    ],
+    "past": false,
+    "slug": "maicy"
+}

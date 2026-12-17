@@ -15,7 +15,7 @@ Ontwerp en bouwplan: `docs/superpowers/`.
 ```bash
 cp config/config.example.php config/config.php
 php bin/set-password.php oma          # kies een wachtwoord (min. 10 tekens)
-php bin/seed-demo.php                 # optioneel: voorbeeldinhoud
+php bin/seed-demo.php                 # optioneel: standaardinhoud uit seed/
 php -S 127.0.0.1:8080 -t public public/index.php
 ```
 
@@ -94,3 +94,7 @@ voorbeeldinhoud. Gebruik de testsite alleen voor testgegevens, niet voor de echt
   beheer is op de testsite het testwachtwoord van de opslag, niet de PHP-inlog.
 - Naar de eigen hosting: de map `demo/`, `wrangler.jsonc` en de workflow horen alleen bij de testsite.
   Voor de hosting volg je de stappen hierboven; de PHP-code is dezelfde.
+
+## Standaardinhoud
+
+De map `seed/` bevat de inhoud van de testsite (honden, nesten, teksten en foto's), vastgelegd op 17 december 2026. Een lege testsite begint daarmee, en `php bin/seed-demo.php` zet hem in een lege datamap van de echte site. Bestaande inhoud wordt nooit overschreven.

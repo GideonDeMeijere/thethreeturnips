@@ -1,0 +1,35 @@
+{
+    "name": "",
+    "breed": "dalmatier",
+    "mother": {
+        "dog": "zoe",
+        "name": "Xantippe"
+    },
+    "father": {
+        "dog": null,
+        "name": "",
+        "registered_name": "",
+        "health": []
+    },
+    "born": null,
+    "expected": "2027-01-13",
+    "males": 0,
+    "females": 0,
+    "status": "verwacht",
+    "text": "",
+    "cover": null,
+    "hidden": false,
+    "current": true,
+    "days": {
+        "2026-12-17": [
+            "5a5bafe5d29ba354",
+            "d1ab53d2b34f941b",
+            "a884b3fa88abbf00",
+            "91cf758d352c23eb",
+            "9b6c3f449f9bb89d",
+            "66ef4a0476df6b88",
+            "b9deec88507d986e"
+        ]
+    },
+    "slug": "dalmatier-nest-2027-01-2"
+}

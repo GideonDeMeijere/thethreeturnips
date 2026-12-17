@@ -223,12 +223,13 @@ async function startPhp() {
     say('Gegevens laden…');
     for (const [path, b64] of Object.entries(pack)) writeLocal(path, bytes(b64));
   } else {
-    // Lege opslag: begin met voorbeeldinhoud, en bewaar die meteen als het wachtwoord bekend is.
-    say('Voorbeeldinhoud maken…');
-    const seed = await php.run({ code: "<?php require '/app/src/bootstrap.php'; Kennel\\Demo::seed(new Kennel\\App(kennel_config())); echo 'ok';" });
-    if (seed.text.trim() !== 'ok') throw new Error('Voorbeeldinhoud: ' + seed.text + seed.errors);
+    // Lege opslag: begin met de standaardinhoud (map seed/), en bewaar die meteen als het wachtwoord bekend is.
+    say('Standaardinhoud laden…');
+    const r = await fetch('/__demo/seed.json');
+    if (!r.ok) throw new Error('seed.json');
+    for (const [path, b64] of Object.entries(await r.json())) writeLocal(path, bytes(b64));
     if (password) {
-      say('Voorbeeldinhoud opslaan…');
+      say('Standaardinhoud opslaan…');
       await pushChanges(new Map(), await snapshot());
     }
   }

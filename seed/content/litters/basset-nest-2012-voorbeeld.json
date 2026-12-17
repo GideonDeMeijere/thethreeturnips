@@ -1,0 +1,26 @@
+{
+    "name": "Basset-nest 2012 (voorbeeld)",
+    "breed": "basset",
+    "mother": {
+        "dog": null,
+        "name": "Dora"
+    },
+    "father": {
+        "dog": "bertus",
+        "name": "Bertus"
+    },
+    "born": "2012-04-10",
+    "expected": null,
+    "males": 3,
+    "females": 2,
+    "status": "geplaatst",
+    "text": "Ons laatste bassetnest.",
+    "cover": null,
+    "hidden": false,
+    "days": {
+        "2012-05-01": [
+            "10ce5822dc8fcc3f"
+        ]
+    },
+    "slug": "basset-nest-2012-voorbeeld"
+}

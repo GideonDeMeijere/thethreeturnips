@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-// Vult een LEGE datamap met voorbeeldinhoud: php bin/seed-demo.php
+// Vult een LEGE datamap met de standaardinhoud uit seed/ (honden, nesten, teksten en foto's): php bin/seed-demo.php
 if (PHP_SAPI !== 'cli') {
     exit(1);
 }
@@ -10,5 +10,5 @@ if ($app->dogs()->all() || $app->litters()->all(true)) {
     fwrite(STDERR, "De datamap bevat al inhoud; er is niets veranderd.\n");
     exit(1);
 }
-Kennel\Demo::seed($app);
-echo "Voorbeeldinhoud toegevoegd in " . $app->dataDir() . "\n";
+$n = Kennel\Seed::install($app->dataDir());
+echo "Standaardinhoud toegevoegd in " . $app->dataDir() . " ($n bestanden)\n";

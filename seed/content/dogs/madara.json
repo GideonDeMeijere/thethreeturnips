@@ -1,0 +1,31 @@
+{
+    "call_name": "Madara",
+    "registered_name": "Lady Laris Of the Three Turnip's",
+    "breed": "dalmatier",
+    "sex": "teef",
+    "born": null,
+    "color": "",
+    "health": [
+        {
+            "label": "Gehoor (BAER)",
+            "value": ""
+        },
+        {
+            "label": "HD",
+            "value": ""
+        },
+        {
+            "label": "ED",
+            "value": ""
+        },
+        {
+            "label": "DNA",
+            "value": ""
+        }
+    ],
+    "text": "",
+    "profile_photo": null,
+    "photos": [],
+    "past": false,
+    "slug": "madara"
+}

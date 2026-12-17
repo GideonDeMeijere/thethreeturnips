@@ -55,5 +55,17 @@ const walk = (dir) => {
 for (const d of ['src', 'templates', 'public']) walk(join(root, d));
 writeFileSync(join(dist, 'app.json'), JSON.stringify(files));
 
+// Standaardinhoud (seed/content en seed/media) apart, alleen nodig als de opslag van de testsite leeg is.
+const seed = {};
+const walkSeed = (dir) => {
+  for (const name of readdirSync(dir)) {
+    const p = join(dir, name);
+    if (statSync(p).isDirectory()) walkSeed(p);
+    else if (!name.startsWith('.')) seed[relative(join(root, 'seed'), p)] = readFileSync(p).toString('base64');
+  }
+};
+for (const d of ['content', 'media']) walkSeed(join(root, 'seed', d));
+writeFileSync(join(dist, 'seed.json'), JSON.stringify(seed));
+
 cpSync(join(here, 'shell'), out, { recursive: true });
 console.log(`Demo gebouwd in ${out} (${Object.keys(files).length} sitebestanden)`);
