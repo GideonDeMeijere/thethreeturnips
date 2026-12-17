@@ -155,3 +155,14 @@ function test_design_cards_use_brand_icons_without_photo()
     $b = $app->handle('GET', '/honden')->body;
     assert_true(!str_contains($b, 'placeholder.svg'));
 }
+
+function test_design_logo_in_header_and_welcome()
+{
+    $app = public_app();
+    $app->site()->save(['home' => ['hero' => 'abcdefabcdefabcd']]);
+    $b = $app->handle('GET', '/')->body;
+    assert_true(str_contains($b, '<div class="hero-img logo-hero"><img src="/assets/img/logo.webp"'), 'welkom toont altijd het logo');
+    assert_true(!str_contains($b, '/media/site/site/abcdefabcdefabcd'));
+    assert_true(str_contains($b, 'class="logo" href="/"><img src="/assets/img/logo-160.png"'));
+    assert_true(str_contains($app->handle('GET', '/nesten')->body, '/assets/img/logo-160.png'));
+}

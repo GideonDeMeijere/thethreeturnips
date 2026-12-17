@@ -66,6 +66,10 @@ nav a.on{border-bottom-color:var(--red)}
 /* Hero */
 .hero{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);background:var(--white)}
 .hero-img img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover}
+/* Welkom: het logo (transparant) in een rustig vlak in plaats van een foto. */
+.hero-img.logo-hero{display:grid;place-items:center;background:#FAF6EC;padding:clamp(20px,4vw,48px)}
+.hero-img.logo-hero img{width:min(100%,460px);aspect-ratio:1;object-fit:contain}
+.logo img{width:64px;height:64px}
 .hero-txt{padding:48px 56px;align-self:center}
 .sub{color:var(--red);font-size:.95rem;margin:-2px 0 20px}
 

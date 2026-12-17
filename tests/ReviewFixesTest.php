@@ -150,7 +150,8 @@ function test_fix_site_photo_endpoints_ajax()
     $j = json_decode($r->body, true);
     assert_same([$j['id']], $app->site()->get()['about']['photos']);
     $b = $app->handle('GET', '/beheer/teksten')->body;
-    assert_true(str_contains($b, 'data-upload="/beheer/teksten/hero"'));
+    assert_true(str_contains($b, 'data-upload="/beheer/teksten/fotos"'));
+    assert_true(!str_contains($b, 'data-upload="/beheer/teksten/hero"'), 'grote foto is nu vast het logo');
     $app->dogs()->create(['call_name' => 'Rex', 'breed' => 'whippet', 'sex' => 'reu']);
     assert_true(str_contains($app->handle('GET', '/beheer/honden/rex')->body, 'data-upload="/beheer/honden/rex/foto"'));
 }

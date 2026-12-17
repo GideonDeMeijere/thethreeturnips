@@ -30,16 +30,6 @@ use Kennel\Media\MediaStore;
   </fieldset>
   <button class="btn big save" type="submit">Opslaan</button>
 </form>
-<h2>Grote foto op de homepagina</h2>
-<form method="post" action="/beheer/teksten/hero" enctype="multipart/form-data" class="panel" data-upload="/beheer/teksten/hero">
-  <?= Csrf::field() ?>
-  <?php if ($site['home']['hero']): ?><img class="preview" src="<?= e(MediaStore::url('site', 'site', $site['home']['hero'], 's')) ?>" alt="Huidige grote foto">
-  <p><a class="btn small light" href="/beheer/bijsnijden/site/site/<?= e($site['home']['hero']) ?>">Bijsnijden</a></p><?php endif ?>
-  <label for="hero">Andere foto kiezen</label>
-  <input id="hero" name="photo" type="file" accept="image/*">
-  <button class="btn" type="submit">Foto vervangen</button>
-  <p class="upload-status" aria-live="polite"></p>
-</form>
 <h2>Foto's bij Over ons</h2>
 <form method="post" action="/beheer/teksten/fotos" enctype="multipart/form-data" class="panel" data-upload="/beheer/teksten/fotos">
   <?= Csrf::field() ?>

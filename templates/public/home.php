@@ -4,7 +4,6 @@ use Kennel\Content\Breeds;
 use Kennel\Media\MediaStore;
 use Kennel\Util\Dates;
 use Kennel\View\Markup;
-$hero = $site['home']['hero'];
 $cards = [
   ['/honden', 'Onze honden', 'Maak kennis met onze dalmatiërs en whippets, met hun gezondheidsuitslagen.', 'dalmatier'],
   ['/nesten', 'Nesten', 'Het actuele nest en al onze eerdere nesten, ook de bassets van vroeger.', null],
@@ -13,7 +12,7 @@ $cards = [
 ];
 ?>
 <section class="hero">
-  <div class="hero-img"><?php if ($hero): ?><img src="<?= e(MediaStore::url('site', 'site', $hero, 'l')) ?>" alt="Onze honden" fetchpriority="high"><?php else: ?><img src="/assets/img/placeholder.svg" alt=""><?php endif ?></div>
+  <div class="hero-img logo-hero"><img src="/assets/img/logo.webp" alt="Logo van Kennel The Three Turnip's: een whippet en een dalmatiër" width="1000" height="1000" fetchpriority="high"></div>
   <div class="hero-txt">
     <h1>Welkom</h1>
     <p class="sub"><?= e(KENNEL_NAME) ?> · Dalmatiërs &amp; Whippets</p>
