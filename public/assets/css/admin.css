@@ -126,3 +126,5 @@ label.check input{width:26px;height:26px;margin:0;flex:none}
 .group-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;border-bottom:3px solid var(--line);padding-bottom:10px;margin-bottom:14px}
 .group-head h2{margin:0}
 .group-head .count{font-weight:400;color:var(--muted);font-size:1rem}
+.dog-row{display:flex;align-items:center;gap:16px}
+.dog-thumb{width:64px;height:64px;border-radius:50%;object-fit:cover;flex:none;border:2px solid var(--line);background:#EDEDED}

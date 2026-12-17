@@ -206,3 +206,17 @@ function test_admin_dogs_list_grouped_by_breed()
     assert_true(str_contains($b, 'href="/beheer/honden/nieuw?ras=whippet"'));
     assert_true(str_contains($b, 'href="/beheer/honden/nieuw?ras=dalmatier"'));
 }
+
+function test_admin_dogs_list_shows_profile_thumb()
+{
+    $app = admin_app();
+    admin_login();
+    $d = $app->dogs()->create(['call_name' => 'Zoë', 'breed' => 'dalmatier', 'sex' => 'teef']);
+    $app->dogs()->create(['call_name' => 'Flits', 'breed' => 'whippet', 'sex' => 'teef']);
+    $a = $app->media()->store('dogs', $d['slug'], make_png(300, 200));
+    $p = $app->media()->store('dogs', $d['slug'], make_png(300, 200));
+    $app->dogs()->update($d['slug'], fn($x) => ['photos' => [$a, $p], 'profile_photo' => $p] + $x);
+    $b = $app->handle('GET', '/beheer/honden')->body;
+    assert_true(str_contains($b, '<img class="dog-thumb" src="/media/dogs/' . $d['slug'] . '/' . $p . '-s.jpg"'), 'profielfoto');
+    assert_true(str_contains($b, '<img class="dog-thumb" src="/assets/img/cards/honden.svg"'), 'zonder foto: icoon');
+}
