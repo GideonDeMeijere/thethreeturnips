@@ -38,6 +38,9 @@ final class AdminUploadController extends AdminBase
         if (!Dates::isValid($date)) {
             return Response::json(['error' => 'Kies een geldige datum.'], 400);
         }
+        if (Dates::isFuture($date)) {
+            return Response::json(['error' => 'Deze datum ligt in de toekomst. Kies de dag waarop de foto is gemaakt.'], 400);
+        }
         [$ids, $errors] = $this->storeUploads('photo', 'litters', $slug);
         if (!$ids) {
             $msg = $errors ? preg_replace('/^.*?: /', '', $errors[0]) : 'Er is geen foto ontvangen.';

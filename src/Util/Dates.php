@@ -25,6 +25,39 @@ final class Dates
         return $diff < 0 ? 'Voor de geboorte' : 'Dag ' . ($diff + 1);
     }
 
+    /** Birth date is day 1; null before birth. */
+    public static function dayNumber(string $born, string $date): ?int
+    {
+        $diff = self::diffDays($born, $date);
+        return $diff < 0 ? null : $diff + 1;
+    }
+
+    /** Days 1-7 are week 1, days 8-14 week 2; null before birth. */
+    public static function weekNumber(string $born, string $date): ?int
+    {
+        $diff = self::diffDays($born, $date);
+        return $diff < 0 ? null : intdiv($diff, 7) + 1;
+    }
+
+    /** Completed age, e.g. "6 dagen", "1 week", "5 weken en 1 dag". */
+    public static function ageText(string $born, string $today): string
+    {
+        $diff = max(0, self::diffDays($born, $today));
+        $w = intdiv($diff, 7);
+        $d = $diff % 7;
+        $days = $d . ' ' . ($d === 1 ? 'dag' : 'dagen');
+        if ($w === 0) {
+            return $days;
+        }
+        $weeks = $w . ' ' . ($w === 1 ? 'week' : 'weken');
+        return $d === 0 ? $weeks : $weeks . ' en ' . $days;
+    }
+
+    public static function isFuture(string $ymd): bool
+    {
+        return $ymd > self::today();
+    }
+
     public static function dutch(string $ymd): string
     {
         $d = new DateTimeImmutable($ymd);

@@ -118,6 +118,26 @@ final class LitterRepo
         });
     }
 
+    /** Moves a photo to another day; it goes last on that day. */
+    public function movePhoto(string $slug, string $id, string $date): void
+    {
+        $this->update($slug, function (array $l) use ($id, $date) {
+            if ($this->dateOfPhoto($l, $id) === null) {
+                return $l;
+            }
+            foreach ($l['days'] as $d => $ids) {
+                $ids = array_values(array_filter($ids, fn($x) => $x !== $id));
+                if ($ids) {
+                    $l['days'][$d] = $ids;
+                } else {
+                    unset($l['days'][$d]);
+                }
+            }
+            $l['days'][$date][] = $id;
+            return $l;
+        });
+    }
+
     public function removePhoto(string $slug, string $id): void
     {
         $this->update($slug, function (array $l) use ($id) {
@@ -168,8 +188,14 @@ final class LitterRepo
         $out = [];
         foreach ($days as $date => $ids) {
             $date = (string) $date;
-            $label = $litter['born'] ? Dates::dayLabel($litter['born'], $date) : 'Voor de geboorte';
-            $out[] = ['date' => $date, 'label' => $label, 'photos' => array_values($ids)];
+            $born = $litter['born'];
+            $out[] = [
+                'date' => $date,
+                'label' => $born ? Dates::dayLabel($born, $date) : 'Voor de geboorte',
+                'day' => $born ? Dates::dayNumber($born, $date) : null,
+                'week' => $born ? Dates::weekNumber($born, $date) : null,
+                'photos' => array_values($ids),
+            ];
         }
         return $out;
     }

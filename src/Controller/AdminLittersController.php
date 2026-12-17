@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace Kennel\Controller;
 
 use Kennel\Http\Response;
+use Kennel\Util\Dates;
 use Kennel\Http\Router;
 
 final class AdminLittersController extends AdminBase
@@ -17,6 +18,7 @@ final class AdminLittersController extends AdminBase
         $r->post('/beheer/nesten/{slug}', $this->guard(fn(array $p) => $this->update($p['slug'])));
         $r->get('/beheer/nesten/{slug}/fotos', $this->guard(fn(array $p) => $this->photos($p['slug'])));
         $r->post('/beheer/nesten/{slug}/foto/{id}/omslag', $this->guard(fn(array $p) => $this->cover($p['slug'], $p['id'])));
+        $r->post('/beheer/nesten/{slug}/foto/{id}/datum', $this->guard(fn(array $p) => $this->movePhoto($p['slug'], $p['id'])));
         $r->post('/beheer/nesten/{slug}/foto/{id}/verwijder', $this->guard(fn(array $p) => $this->removePhoto($p['slug'], $p['id'])));
         $r->post('/beheer/nesten/{slug}/verbergen', $this->guard(fn(array $p) => $this->toggleHidden($p['slug'])));
         $r->get('/beheer/nesten/{slug}/verwijder', $this->guard(fn(array $p) => $this->confirmDelete($p['slug'])));
@@ -98,12 +100,12 @@ final class AdminLittersController extends AdminBase
         return Response::redirect('/beheer/nesten/' . $slug);
     }
 
-    private function photos(string $slug): Response
+    private function photos(string $slug, string $error = '', int $status = 200): Response
     {
         $l = $this->app->litters()->find($slug);
-        return $l ? $this->render('admin/litter-photos', ['litter' => $l, 'days' => $this->app->litters()->orderedDays($l),
+        return $l ? $this->render('admin/litter-photos', ['litter' => $l, 'days' => $this->app->litters()->orderedDays($l), 'error' => $error, 'today' => Dates::today(),
             // Zonder gekozen omslag toont de site de nieuwste foto (zie de nestenpagina).
-            'cover' => $l['cover'] ?? ($this->app->litters()->latestPhotos($l, 1)[0] ?? null)], "Foto's: " . PublicController::litterTitle($l)) : $this->app->notFound();
+            'cover' => $l['cover'] ?? ($this->app->litters()->latestPhotos($l, 1)[0] ?? null)], "Foto's: " . PublicController::litterTitle($l), $status) : $this->app->notFound();
     }
 
     private function cover(string $slug, string $id): Response
@@ -116,6 +118,23 @@ final class AdminLittersController extends AdminBase
         });
         $this->flash('✔ Omslagfoto ingesteld');
         return Response::redirect("/beheer/nesten/$slug/fotos");
+    }
+
+    private function movePhoto(string $slug, string $id): Response
+    {
+        $l = $this->app->litters()->find($slug);
+        if (!$l || $this->app->litters()->dateOfPhoto($l, $id) === null) {
+            return $this->app->notFound();
+        }
+        $date = $this->post('date');
+        if (!Dates::isValid($date) || Dates::isFuture($date)) {
+            return $this->photos($slug, 'Deze datum klopt niet. Kies vandaag of een dag in het verleden.', 422);
+        }
+        $this->app->litters()->movePhoto($slug, $id, $date);
+        $born = $l['born'];
+        $day = $born ? Dates::dayNumber($born, $date) : null;
+        $this->flash('✔ Datum gewijzigd naar ' . Dates::dutch($date) . ($day ? ' (dag ' . $day . ')' : ''));
+        return Response::redirect("/beheer/nesten/$slug/fotos#dag-$date");
     }
 
     private function removePhoto(string $slug, string $id): Response

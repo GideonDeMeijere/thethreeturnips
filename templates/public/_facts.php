@@ -7,8 +7,8 @@ use Kennel\Util\Dates;
   <li><b>Ras:</b> <?= e(Breeds::label($l['breed'])) ?></li>
   <?php if ($l['born']): ?>
   <li><b>Geboren:</b> <?= e(Dates::dutch($l['born'])) ?></li>
-  <?php if ($l['status'] !== 'geplaatst'): $w = Dates::ageInWeeks($l['born'], Dates::today()); ?>
-  <li><b>Leeftijd:</b> <?= $w === 0 ? e(Dates::dayLabel($l['born'], Dates::today())) : $w . ' ' . ($w === 1 ? 'week' : 'weken') ?></li>
+  <?php if ($l['status'] !== 'geplaatst' && ($day = Dates::dayNumber($l['born'], Dates::today())) !== null): ?>
+  <li><b>Leeftijd:</b> <?= e(Dates::ageText($l['born'], Dates::today())) ?> (dag <?= $day ?>, week <?= Dates::weekNumber($l['born'], Dates::today()) ?>)</li>
   <?php endif ?>
   <?php elseif ($l['expected']): ?>
   <li><b>Verwacht:</b> rond <?= e(Dates::dutch($l['expected'])) ?></li>

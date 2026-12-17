@@ -17,7 +17,14 @@ use Kennel\Controller\PublicController;
       <option value="<?= e($l['slug']) ?>"<?= $l['slug'] === $chosen ? ' selected' : '' ?> data-born="<?= e((string) $l['born']) ?>"><?= e(PublicController::litterTitle($l)) ?><?= $l['hidden'] ? ' (verborgen)' : '' ?></option>
       <?php endforeach ?>
     </select>
-    <label for="date">Dag van de foto's</label>
+    <p class="field-title">Welke datum krijgen de foto's?</p>
+    <div class="choice-list">
+      <label class="choice"><input type="radio" name="date_mode" value="foto" checked>
+        <span><b>De datum waarop de foto is gemaakt</b><small>Die staat in de foto zelf. De site leest hem per foto uit.</small></span></label>
+      <label class="choice"><input type="radio" name="date_mode" value="zelf">
+        <span><b>Ik kies zelf een datum</b><small>Alle foto's van deze keer krijgen dezelfde dag.</small></span></label>
+    </div>
+    <label for="date" id="date-title">Datum als de foto geen datum heeft</label>
     <input id="date" name="date" type="date" value="<?= e($today) ?>" max="<?= e($today) ?>">
     <div class="day-label" id="day-label" aria-live="polite"></div>
   </fieldset>
@@ -26,7 +33,7 @@ use Kennel\Controller\PublicController;
     <div class="dropzone" id="dropzone">
       <span>Sleep hier uw foto's naartoe</span>
       <span class="hint">of</span>
-      <label class="btn big" for="photo" style="margin:0">Foto's kiezen</label>
+      <label class="btn big" for="photo">Foto's kiezen</label>
       <input id="photo" name="photo[]" type="file" accept="image/*" multiple hidden>
     </div>
     <noscript><p class="errors">Zet JavaScript aan in uw browser om foto's te kunnen uploaden.</p></noscript>

@@ -1,15 +1,20 @@
 // "Foto's toevoegen": uploads photos one by one with a progress bar.
 import { resizeImage } from './resize.js';
+import { photoDate } from './exif.js';
 
 const form = document.getElementById('uploader');
 if (form) init(form);
 
+// Zelfde rekenwijze als de website: geboortedag is dag 1, dag 1 t/m 7 is week 1.
 function dayLabel(born, date) {
   if (!date) return '';
   if (!born) return 'Voor de geboorte';
   const diff = Math.round((Date.parse(date + 'T00:00:00Z') - Date.parse(born + 'T00:00:00Z')) / 86400000);
-  return diff < 0 ? 'Voor de geboorte' : 'Dag ' + (diff + 1);
+  return diff < 0 ? 'Voor de geboorte' : 'Dag ' + (diff + 1) + ', week ' + (Math.floor(diff / 7) + 1);
 }
+
+const MONTHS = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
+const dutch = (d) => +d.slice(8) + ' ' + MONTHS[+d.slice(5, 7) - 1] + ' ' + d.slice(0, 4);
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -30,11 +35,16 @@ function init(form) {
   const csrf = form.querySelector('input[name=csrf]').value;
   let busy = false;
 
+  const modes = [...form.querySelectorAll('input[name=date_mode]')];
+  const dateTitle = form.querySelector('#date-title');
+  const fromPhoto = () => form.querySelector('input[name=date_mode]:checked')?.value !== 'zelf';
   const born = () => litter.selectedOptions[0]?.dataset.born || '';
   const updateLabel = () => {
     const l = dayLabel(born(), date.value);
-    label.textContent = l ? 'Deze foto\'s komen bij: ' + l : '';
+    dateTitle.textContent = fromPhoto() ? 'Datum als de foto geen datum heeft' : 'Dag van de foto\'s';
+    label.textContent = !l ? '' : (fromPhoto() ? 'Foto\'s zonder datum komen bij: ' : 'Deze foto\'s komen bij: ') + l;
   };
+  modes.forEach((m) => m.addEventListener('change', updateLabel));
   litter.addEventListener('change', updateLabel);
   date.addEventListener('input', updateLabel);
   date.addEventListener('change', updateLabel);
@@ -51,11 +61,11 @@ function init(form) {
   more.addEventListener('click', () => { box.hidden = true; zone.scrollIntoView({ behavior: 'smooth' }); });
   window.addEventListener('beforeunload', (e) => { if (busy) { e.preventDefault(); e.returnValue = ''; } });
 
-  async function send(blob, name) {
+  async function send(blob, name, day) {
     const fd = new FormData();
     fd.append('csrf', csrf);
     fd.append('litter', litter.value);
-    fd.append('date', date.value);
+    fd.append('date', day);
     fd.append('photo', blob, name.replace(/\.[^.]+$/, '') + '.jpg');
     let res;
     try {
@@ -75,8 +85,10 @@ function init(form) {
     if (busy) return;
     if (!date.value) { alert('Kies eerst de dag van de foto\'s.'); return; }
     busy = true;
-    const dayText = dayLabel(born(), date.value);
-    [litter, date, input].forEach((el) => (el.disabled = true));
+    const useExif = fromPhoto();
+    const today = date.max;
+    const used = new Set();
+    [litter, date, input, ...modes].forEach((el) => (el.disabled = true));
     box.hidden = false;
     done.hidden = true;
     fails.innerHTML = '';
@@ -88,10 +100,14 @@ function init(form) {
       const f = files[i];
       status.textContent = 'Bezig: ' + (i + 1) + ' van ' + files.length + ' foto\'s…';
       let result;
+      // Datum uit de foto (vóór het verkleinen, dat haalt de gegevens eruit); anders de gekozen datum.
+      let day = useExif ? await photoDate(f) : null;
+      const own = day !== null && (!today || day <= today);
+      if (!own) day = date.value;
       try {
         const blob = await resizeImage(f);
         for (let attempt = 0; attempt < 3; attempt++) {
-          result = await send(blob, f.name);
+          result = await send(blob, f.name, day);
           if (!result.retry) break;
           await sleep(attempt === 0 ? 1000 : 3000);
         }
@@ -116,6 +132,11 @@ function init(form) {
         const div = document.createElement('div');
         div.className = 'thumb';
         div.appendChild(img);
+        const when = document.createElement('p');
+        when.className = 'when';
+        when.textContent = dayLabel(born(), day) + ' (' + dutch(day) + (useExif && !own ? ', geen datum in foto' : '') + ')';
+        div.appendChild(when);
+        used.add(day);
         // Direct bijsnijden; /media/<soort>/<naam>/<id>-s.jpg wordt /beheer/bijsnijden/<soort>/<naam>/<id>.
         const m = /^\/media\/([a-z]+)\/([a-z0-9-]+)\/([0-9a-f]{16})-s\.jpg$/.exec(result.thumb || '');
         if (m) {
@@ -134,13 +155,14 @@ function init(form) {
       bar.style.width = Math.round(((i + 1) / files.length) * 100) + '%';
     }
     busy = false;
-    [litter, date, input].forEach((el) => (el.disabled = false));
+    [litter, date, input, ...modes].forEach((el) => (el.disabled = false));
     input.value = '';
     if (!stopped) {
-      const where = dayText.startsWith('Dag') ? ' aan ' + dayText : ' (' + dayText.toLowerCase() + ')';
+      const days = [...used].sort();
+      const where = days.length === 1 ? ' bij ' + dayLabel(born(), days[0]).toLowerCase() : days.length > 1 ? ' verdeeld over ' + days.length + ' dagen' : '';
       status.textContent = '✔ ' + ok + ' ' + (ok === 1 ? 'foto' : 'foto\'s') + ' toegevoegd' + where
         + (fails.children.length ? ' · ' + fails.children.length + ' niet gelukt (zie hieronder)' : '');
-      view.href = '/nesten/' + litter.value + '#dag-' + date.value;
+      view.href = '/nesten/' + litter.value + (days.length ? '#dag-' + days[days.length - 1] : '');
       done.hidden = false;
     }
   }

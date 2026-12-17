@@ -62,8 +62,8 @@ function test_public_litter_days_order()
     public_seed($app);
     $b = $app->handle('GET', '/nesten/sterrennest')->body;
     $txt = preg_replace('/\s+/', ' ', strip_tags($b));
-    $p2 = strpos($txt, 'Dag 2 ·');
-    $p1 = strpos($txt, 'Dag 1 ·');
+    $p2 = strpos($txt, 'Dag 2 ');
+    $p1 = strpos($txt, 'Dag 1 ');
     assert_true($p2 !== false && $p1 !== false && $p2 < $p1, 'Dag 2 before Dag 1');
     assert_true(str_contains($b, '4 reutjes, 3 teefjes'));
     assert_true(str_contains($b, 'href="/honden/zoe"'), 'mother linked');
