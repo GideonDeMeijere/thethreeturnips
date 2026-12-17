@@ -4,3 +4,5 @@
 /.superpowers/
 /build/
 /demo/node_modules/
+/.dev.vars
+/.wrangler/

@@ -1,14 +1,25 @@
-// Alleen voor de DEMO op Cloudflare: de echte PHP-site draait daar in de browser van de bezoeker (php-wasm).
-// Bouwen: cd demo && npm ci && node build.mjs ../build/demo. Publiceren gebeurt door .github/workflows/demo.yml.
-// De echte site draait met PHP op de eigen hosting van de kennel, niet hier.
+// Alleen voor de TESTSITE op Cloudflare. De echte site draait met PHP op de eigen hosting van de kennel.
+// Op Cloudflare draait de PHP-site in de browser van de bezoeker (php-wasm, demo/src/boot.js) en bewaart
+// deze Worker (demo/worker/index.js) de gegevens in een Durable Object met SQLite (gratis abonnement).
+// Bouwen: cd demo && npm ci && node build.mjs ../build/demo. Publiceren: .github/workflows/demo.yml.
+// Geheim: DEMO_WRITE_PASSWORD (het testwachtwoord om te mogen opslaan), gezet door de workflow.
 {
   "name": "threeturnips-demo",
+  "main": "demo/worker/index.js",
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
   "preview_urls": false,
   "assets": {
     "directory": "./build/demo",
+    "binding": "ASSETS",
     // Elk ander adres (zoals /beheer of /nesten/...) krijgt het demo-omhulsel; dat laadt de pagina in PHP.
-    "not_found_handling": "single-page-application"
-  }
+    "not_found_handling": "single-page-application",
+    // Opslag en foto's gaan langs de Worker.
+    "run_worker_first": ["/__api/*", "/media/*"]
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "STORE", "class_name": "Store" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Store"] }],
+  "observability": { "enabled": true }
 }

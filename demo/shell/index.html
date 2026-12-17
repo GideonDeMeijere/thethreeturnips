@@ -17,6 +17,18 @@
   header button{font:inherit;font-weight:600;border:0;border-radius:6px;padding:6px 12px;min-height:32px;cursor:pointer;background:#9DBDF5;color:#1E2A44}
   header button.ghost{background:transparent;color:#fff;border:1px solid #9DBDF5}
   header button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+  .savebar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:6px 14px;background:#E9EEF8;color:#1E2A44;border-bottom:1px solid #CBD6EC}
+  .savebar button{font:inherit;font-weight:600;border:0;border-radius:6px;padding:4px 10px;min-height:30px;cursor:pointer;background:#4E7BCF;color:#fff}
+  .savebar button.ghost{background:transparent;color:#1E2A44;border:1px solid #4E7BCF}
+  .savebar input{font:16px system-ui,sans-serif;padding:4px 8px;border:1px solid #9AA9C7;border-radius:6px;min-height:30px}
+  .savebar form{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+  .savebar form[hidden],.savebar button[hidden]{display:none}
+  #pwerror{color:#C8323A;font-weight:600}
+  #save{font-weight:600}
+  #save::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:#9AA9C7;vertical-align:middle}
+  #save[data-state=on]::before,#save[data-state=saved]::before{background:#2E8B57}
+  #save[data-state=busy]::before{background:#E0A800}
+  #save[data-state=error]::before{background:#C8323A}
   main{flex:1;position:relative;min-height:0}
   iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
   #loading{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:12px;background:#F6F6F6;color:#2B2B2B;padding:24px}
@@ -39,13 +51,25 @@
   <span class="sp"></span>
   <button type="button" data-go="/">Website</button>
   <button type="button" data-go="/beheer">Beheer</button>
-  <button type="button" class="ghost" id="reset" title="Alles terug naar de voorbeeldinhoud">Opnieuw beginnen</button>
+  <button type="button" class="ghost" id="reload" title="Opnieuw laden met de gegevens van de testsite">Herladen</button>
 </header>
+<div class="savebar">
+  <span id="save" data-state="off">Wijzigingen worden niet bewaard</span>
+  <button type="button" id="unlock">Testwachtwoord invullen</button>
+  <button type="button" id="wipe" class="ghost" hidden>Testgegevens wissen</button>
+  <form id="pwform" hidden>
+    <label for="pw">Testwachtwoord</label>
+    <input id="pw" type="password" autocomplete="current-password" required>
+    <button type="submit">Opslaan aanzetten</button>
+    <button type="button" id="pwcancel" class="ghost">Annuleren</button>
+    <span id="pwerror" role="alert"></span>
+  </form>
+</div>
 <main>
   <iframe id="site" title="De website"></iframe>
   <div id="loading">
     <h1>Demo wordt gestart</h1>
-    <p>De echte website draait hier in je browser. Alles werkt: inloggen, nesten en foto's toevoegen. Wat je verandert blijft alleen in dit venster en verdwijnt bij herladen.</p>
+    <p>De echte website draait hier in je browser. Alles werkt: inloggen, nesten en foto's toevoegen. Met het testwachtwoord worden wijzigingen bewaard op de testsite; zonder blijven ze alleen in dit venster.</p>
     <div class="bar"><i></i></div>
     <p id="status">Even geduld…</p>
   </div>

@@ -54,3 +54,18 @@ jobs:
             exit 0
           fi
           npx --yes wrangler@4 deploy
+
+      - name: Testwachtwoord als geheim bij de Worker zetten
+        # Uit het GitHub-geheim DEMO_WRITE_PASSWORD. Zonder dit geheim kan niemand iets opslaan op de testsite.
+        # De waarde komt nooit in het log.
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          DEMO_WRITE_PASSWORD: ${{ secrets.DEMO_WRITE_PASSWORD }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then exit 0; fi
+          if [ -n "$DEMO_WRITE_PASSWORD" ]; then
+            printf '%s' "$DEMO_WRITE_PASSWORD" | npx --yes wrangler@4 secret put DEMO_WRITE_PASSWORD
+          else
+            echo "::warning::Geen DEMO_WRITE_PASSWORD in GitHub; op de testsite kan niets worden opgeslagen."
+          fi

@@ -10,10 +10,17 @@ self.addEventListener('fetch', (e) => {
   e.respondWith(handle(e, frameNav));
 });
 
+const url_is_media = (req) => req.method === 'GET' && new URL(req.url).pathname.startsWith('/media/');
+
 async function handle(e, frameNav) {
   if (!frameNav) {
     const client = e.clientId ? await self.clients.get(e.clientId) : null;
     if (!client || client.frameType !== 'nested') return fetch(e.request);
+  }
+  // Foto's komen van de opslag op Cloudflare; net geüploade foto's die (nog) niet bewaard zijn, van PHP zelf.
+  if (url_is_media(e.request)) {
+    const net = await fetch(e.request).catch(() => null);
+    if (net && net.ok) return net;
   }
   const tops = (await self.clients.matchAll({ type: 'window' })).filter((c) => c.frameType === 'top-level');
   const top = tops.find((c) => c.focused) || tops.find((c) => c.visibilityState === 'visible') || tops[0];

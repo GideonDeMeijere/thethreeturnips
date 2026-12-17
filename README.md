@@ -72,16 +72,25 @@ Gebruik `--texts-only` voor een kleine back-up zonder foto's.
 De lettertypes Montserrat en Poppins vallen onder de SIL Open Font License (zie `public/assets/fonts/`).
 Het NCDH-logo wordt met toestemming gebruikt, omdat de kennel lid is van de NCDH.
 
-## Online demo (Cloudflare)
+## Testsite op Cloudflare
 
-Om de site te laten zien en te testen staat er een demo op Cloudflare: **https://threeturnips-demo.7wstzfccrt.workers.dev**.
+Om de site te testen en te laten zien staat er een testsite op Cloudflare: **https://threeturnips-demo.7wstzfccrt.workers.dev**.
 Daar draait de echte PHP-code van deze repository in de browser van de bezoeker (php-wasm, PHP 8.3 met GD).
-Alles werkt, ook inloggen (`demo` / `demo-wachtwoord`) en foto's uploaden, maar wat je verandert blijft alleen
-in dat browservenster en is weg na herladen. Er worden dus nooit echte gegevens opgeslagen.
+Alles werkt: bladeren, inloggen in het beheer (`demo` / `demo-wachtwoord`), nesten en honden aanmaken,
+foto's uploaden, prullenbak en back-up.
+
+**Bewaren:** de gegevens staan op Cloudflare (een Durable Object met SQLite, `demo/worker/index.js`).
+Iedereen ziet dezelfde testgegevens. Wijzigingen worden alleen bewaard als je in de balk bovenaan het
+**testwachtwoord** invult (het GitHub-geheim `DEMO_WRITE_PASSWORD`); zonder dat wachtwoord kun je alles
+proberen, maar blijft het alleen in je eigen venster. Met **Testgegevens wissen** begin je opnieuw met de
+voorbeeldinhoud. Gebruik de testsite alleen voor testgegevens, niet voor de echte site.
 
 - Bouwen: `cd demo && npm ci && node build.mjs ../build/demo`
-- Lokaal bekijken: serveer `build/demo` en stuur onbekende adressen naar `index.html` (zoals Cloudflare doet).
+- Lokaal testen: zet `DEMO_WRITE_PASSWORD="..."` in `.dev.vars` en start `npx wrangler@4 dev` in de hoofdmap.
 - Publiceren: `.github/workflows/demo.yml` bij elke push naar `main` (tests, bouwen, `wrangler deploy`).
-  Nodig in GitHub: de geheimen `CLOUDFLARE_API_TOKEN` en `CLOUDFLARE_ACCOUNT_ID`.
-- Verschillen met de echte hosting: Argon2id ontbreekt in php-wasm (de demo gebruikt bcrypt) en de kopjes die
-  inbedden verbieden worden in de demo weggelaten, omdat de site daar in een kader draait.
+  Nodig in GitHub: de geheimen `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` en `DEMO_WRITE_PASSWORD`.
+- Verschillen met de echte hosting: Argon2id ontbreekt in php-wasm (de testsite gebruikt bcrypt), de kopjes
+  die inbedden verbieden worden weggelaten (de site draait daar in een kader), en de bescherming van het
+  beheer is op de testsite het testwachtwoord van de opslag, niet de PHP-inlog.
+- Naar de eigen hosting: de map `demo/`, `wrangler.jsonc` en de workflow horen alleen bij de testsite.
+  Voor de hosting volg je de stappen hierboven; de PHP-code is dezelfde.
