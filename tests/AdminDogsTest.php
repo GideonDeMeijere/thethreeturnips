@@ -169,3 +169,10 @@ function test_admin_forms_keep_changes_before_other_actions()
     assert_true(str_contains($app->handle('GET', '/beheer/teksten')->body, 'data-autosave="ja"'));
     assert_true(str_contains($app->handle('GET', '/beheer/teksten')->body, '/assets/js/keep-changes.js'));
 }
+
+function test_kennel_name_in_middle_is_not_doubled()
+{
+    // Oude naam met de kennelnaam niet aan het eind (zoals de voorbeeldgegevens).
+    assert_same('Zoë (voorbeeld)', \Kennel\Content\DogRepo::ownPart('Zoë Of The Three Turnips (voorbeeld)'));
+    assert_same('Zoë (voorbeeld) Of The Three Turnips', \Kennel\Content\DogRepo::registeredName('Zoë Of The Three Turnips (voorbeeld)', 'teef'));
+}

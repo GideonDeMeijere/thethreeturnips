@@ -100,7 +100,9 @@ final class DogRepo
     /** Het eerste deel van een stamboomnaam, zonder de kennelnaam (ook als die anders gespeld is). */
     public static function ownPart(string $name): string
     {
-        return trim((string) preg_replace('/\s*of\s+the\s+three\s*turnips\s*$/iu', '', trim($name)));
+        // Overal weghalen, ook als hij niet aan het eind staat; anders komt hij er twee keer in.
+        $own = preg_replace('/\s*\bof\s+the\s+three\s*turnips\b/iu', '', trim($name));
+        return trim((string) preg_replace('/\s{2,}/u', ' ', (string) $own));
     }
 
     /** Stamboomnaam zoals hij wordt bewaard: bij een teef altijd met de kennelnaam erachter. */
