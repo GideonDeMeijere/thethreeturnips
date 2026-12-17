@@ -83,3 +83,18 @@ function test_design_sticky_save_for_long_forms()
     assert_true(str_contains($css, 'form.dirty > .save'), 'opslaanknop blijft in beeld zodra er iets is gewijzigd');
     assert_true(str_contains($app->handle('GET', '/beheer/teksten')->body, 'class="btn big save"'));
 }
+
+function test_design_mother_description_easy_to_find()
+{
+    $app = admin_app();
+    admin_login();
+    $app->dogs()->create(['call_name' => 'Zoë', 'breed' => 'dalmatier', 'sex' => 'teef']);
+    $l = $app->litters()->create(['breed' => 'dalmatier', 'born' => '2026-12-01', 'mother' => ['dog' => 'zoe', 'name' => 'Zoë']]);
+    // Bij het nest: een link naar de gegevens en omschrijving van de moeder.
+    $form = $app->handle('GET', "/beheer/nesten/{$l['slug']}")->body;
+    assert_true(str_contains($form, 'href="/beheer/honden/zoe#omschrijving"'));
+    assert_true(str_contains($form, 'Omschrijving en gegevens van <span>Zoë</span> aanpassen'));
+    // Bij de hond heet het vak "Omschrijving".
+    $dog = $app->handle('GET', '/beheer/honden/zoe')->body;
+    assert_true(str_contains($dog, '<legend id="omschrijving">Omschrijving van Zoë</legend>'));
+}

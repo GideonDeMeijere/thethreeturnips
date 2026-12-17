@@ -44,9 +44,11 @@ while (count($fHealth) < 5) { $fHealth[] = ['label' => '', 'value' => '']; }
     <legend>De moeder</legend>
     <label for="mother_dog">Moeder</label>
     <select id="mother_dog" name="mother_dog">
-      <?php foreach ($mothers as $d): ?><option value="<?= e($d['slug']) ?>"<?= $mother['dog'] === $d['slug'] ? ' selected' : '' ?>><?= e($d['call_name']) ?> (<?= e(Breeds::label($d['breed'])) ?>)</option><?php endforeach ?>
+      <?php foreach ($mothers as $d): ?><option value="<?= e($d['slug']) ?>" data-name="<?= e($d['call_name']) ?>"<?= $mother['dog'] === $d['slug'] ? ' selected' : '' ?>><?= e($d['call_name']) ?> (<?= e(Breeds::label($d['breed'])) ?>)</option><?php endforeach ?>
       <option value=""<?= $mother['dog'] === null ? ' selected' : '' ?>>Een andere teef (niet van ons)</option>
     </select>
+    <?php $own = null; foreach ($mothers as $d) { if ($d['slug'] === $mother['dog']) { $own = $d; } } ?>
+    <p id="mother_link"<?= $own ? '' : ' hidden' ?>><a href="/beheer/honden/<?= e($own['slug'] ?? '') ?>#omschrijving">Omschrijving en gegevens van <span><?= e($own['call_name'] ?? '') ?></span> aanpassen →</a></p>
     <div id="mother_other"<?= $mother['dog'] !== null ? ' hidden' : '' ?>>
       <label for="mother_name">Naam van de moeder</label>
       <input id="mother_name" name="mother_name" value="<?= e($mother['dog'] ? '' : $mother['name']) ?>">
@@ -68,8 +70,9 @@ while (count($fHealth) < 5) { $fHealth[] = ['label' => '', 'value' => '']; }
     <?php endforeach ?>
   </fieldset>
   <fieldset>
-    <legend>Tekst (optioneel)</legend>
-    <textarea name="text" rows="7" aria-label="Tekst over het nest"><?= e($v['text'] ?? '') ?></textarea>
+    <legend>Omschrijving van het nest</legend>
+    <p class="hint">Deze tekst staat op de pagina van het nest op de website (optioneel).</p>
+    <textarea name="text" rows="7" aria-label="Omschrijving van het nest"><?= e($v['text'] ?? '') ?></textarea>
     <p class="hint">Een witregel begint een nieuwe alinea. **vet** maakt tekst vet.</p>
   </fieldset>
   <button class="btn big save" type="submit">Opslaan</button>

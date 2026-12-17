@@ -45,8 +45,9 @@ $regName = DogRepo::ownPart($v['registered_name'] ?? '');
     <?php endforeach ?>
   </fieldset>
   <fieldset>
-    <legend>Tekst (optioneel)</legend>
-    <textarea name="text" rows="6" aria-label="Tekst over de hond"><?= e($v['text'] ?? '') ?></textarea>
+    <legend id="omschrijving"><?= $dog ? 'Omschrijving van ' . e($dog['call_name']) : 'Omschrijving' ?></legend>
+    <p class="hint">Deze tekst staat op de pagina van de hond op de website (optioneel). Een witregel begint een nieuwe alinea.</p>
+    <textarea name="text" rows="6" aria-label="Omschrijving van de hond"><?= e($v['text'] ?? '') ?></textarea>
   </fieldset>
   <button class="btn big save" type="submit">Opslaan</button>
 </form>

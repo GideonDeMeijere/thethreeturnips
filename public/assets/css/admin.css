@@ -97,3 +97,5 @@ form.dirty > .save::after{content:" – er zijn wijzigingen"}
 .btn.danger-light:hover{background:#FBECEC}
 #mother_other[hidden]{display:none}
 .thumb .btn{text-align:center;justify-content:center}
+#mother_link[hidden]{display:none}
+#mother_link{margin:.6rem 0 0}
