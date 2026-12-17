@@ -119,7 +119,6 @@ nav a.on{border-bottom-color:var(--red)}
 h2.group{margin-top:1.4em}
 h2.section{margin-top:1.8em}
 .profile-txt{margin-top:1.6rem}
-@media (min-width:901px){.profile-img{position:sticky;top:24px}}
 h3.year{font-size:1.3rem;color:var(--red);margin:1.2em 0 .7em}
 
 /* Dog profile */

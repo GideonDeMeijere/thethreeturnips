@@ -166,3 +166,10 @@ function test_design_logo_in_header_and_welcome()
     assert_true(str_contains($b, 'class="logo" href="/"><img src="/assets/img/logo-160.png"'));
     assert_true(str_contains($app->handle('GET', '/nesten')->body, '/assets/img/logo-160.png'));
 }
+
+// De profielfoto van een hond scrolt gewoon mee met de pagina (niet blijven plakken).
+function test_design_profile_photo_not_sticky()
+{
+    $css = (string) file_get_contents(__DIR__ . '/../public/assets/css/site.css');
+    assert_true(!str_contains($css, 'sticky'), 'geen sticky op de publieke site');
+}
