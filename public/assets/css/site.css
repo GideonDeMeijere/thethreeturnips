@@ -41,13 +41,23 @@ p{margin:0 0 1em}
 /* Header */
 .site-header{background:var(--white);box-shadow:0 2px 10px rgba(0,0,0,.05);position:relative;z-index:2}
 .site-header .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px 28px;padding-top:14px;padding-bottom:14px;flex-wrap:wrap}
-.logo{display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--head)}
-.logo b{font:700 1.08rem/1.15 var(--font-head)}
-.logo small{display:block;color:var(--red);font:500 .8rem var(--font-body);margin-top:3px}
-nav{display:flex;flex-wrap:wrap;gap:6px 26px}
+/* Logo en naam als één geheel: "Kennel" klein, de naam groot op één regel, en het rode streepje van de site voor het ras */
+.logo{display:flex;align-items:center;gap:16px;text-decoration:none;color:var(--head)}
+.logo-txt{display:flex;flex-direction:column;line-height:1}
+.logo-pre{font:600 .78rem/1 var(--font-head);color:var(--muted);letter-spacing:.02em;margin-bottom:5px}
+.logo b{font:700 1.3rem/1.05 var(--font-head);letter-spacing:-.01em;white-space:nowrap}
+.logo-tag{display:flex;align-items:center;gap:8px;margin-top:8px;color:var(--red);font:500 .84rem/1 var(--font-body)}
+.logo-tag::before{content:"";width:22px;height:2px;background:var(--red);flex:none}
+.logo:hover b{color:var(--red)}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:6px 26px;position:relative}
+.has-sub{display:flex}
 nav a{font:600 .98rem var(--font-head);color:var(--head);text-decoration:none;padding:6px 0;border-bottom:3px solid transparent;white-space:nowrap}
 nav a:hover{border-bottom-color:var(--line)}
 nav a.on{border-bottom-color:var(--red)}
+/* Met nav.js: één streep die meebeweegt in plaats van een streep per item */
+nav.met-streep a{border-bottom-color:transparent}
+nav.met-streep a:focus-visible{border-bottom-color:transparent}
+.nav-streep{position:absolute;left:0;top:0;height:3px;background:var(--red);border-radius:2px;pointer-events:none;view-transition-name:menu-streep}
 /* Submenu onder "Onze honden": verschijnt bij aanwijzen of met de Tab-toets. */
 .has-sub{position:relative}
 .has-sub .sub{display:none;position:absolute;left:-14px;top:100%;z-index:20;background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);padding:8px 0;min-width:170px}
@@ -77,7 +87,7 @@ nav a.on{border-bottom-color:var(--red)}
   .welcome-in{grid-template-columns:1fr;gap:18px;padding-top:28px;padding-bottom:36px}
   .welcome-logo{display:none} /* het logo staat op mobiel al linksboven */
 }
-.logo img{width:64px;height:64px}
+.logo img{width:64px;height:64px;flex:none}
 .hero-txt{padding:48px 56px;align-self:center}
 .sub{color:var(--red);font-size:.95rem;margin:-2px 0 20px}
 
@@ -181,6 +191,9 @@ h3.year{font-size:1.3rem;color:var(--red);margin:1.2em 0 .7em}
   .lb button{width:46px;height:46px;font-size:1.6rem}
 }
 @media (max-width:480px){
+  .logo{gap:12px}
+  .logo img{width:54px;height:54px}
+  .logo b{font-size:1.12rem}
   /* Het hoofdmenu past dan op één regel. */
   nav{gap:4px 8px;justify-content:space-between;width:100%}
   nav a{font-size:.86rem}
@@ -221,10 +234,10 @@ h3.year{font-size:1.3rem;color:var(--red);margin:1.2em 0 .7em}
   main h1 + .bar{transform-origin:left center;animation:streep .7s .12s cubic-bezier(.2,.7,.2,1) both}
   @keyframes streep{from{transform:scaleX(0)}}
 
-  /* Menu: de streep groeit open vanuit het midden */
-  nav a{border-bottom:0;padding-bottom:9px;background:linear-gradient(var(--line),var(--line)) no-repeat 50% 100%/0 3px;transition:background-size .25s ease,color .2s}
-  nav a:hover{background-size:100% 3px}
-  nav a.on{background-image:linear-gradient(var(--red),var(--red));background-size:100% 3px}
+  /* Menu: één rode streep glijdt naar het item onder de muis, en bij een andere pagina van het oude naar het nieuwe item */
+  .nav-streep{transition:transform .35s cubic-bezier(.2,.7,.2,1),width .35s cubic-bezier(.2,.7,.2,1),opacity .2s}
+  ::view-transition-group(menu-streep){animation-duration:.45s;animation-timing-function:cubic-bezier(.2,.7,.2,1)}
+  .logo b{transition:color .2s}
 
   /* Kaarten: de foto zoomt langzaam in binnen zijn kader */
   .card-img,.dog-card .card-img{overflow:hidden}

@@ -163,7 +163,7 @@ function test_design_logo_in_header_and_welcome()
     $b = $app->handle('GET', '/')->body;
     assert_true(str_contains($b, '<img class="welcome-logo" src="/assets/img/logo.webp"'), 'welkom toont altijd het logo');
     assert_true(!str_contains($b, '/media/site/site/abcdefabcdefabcd'));
-    assert_true(str_contains($b, 'class="logo" href="/"><img src="/assets/img/logo-160.png"'));
+    assert_true(str_contains($b, 'naar de voorpagina"><img src="/assets/img/logo-160.png"'));
     assert_true(str_contains($app->handle('GET', '/nesten')->body, '/assets/img/logo-160.png'));
 }
 
@@ -187,4 +187,14 @@ function test_design_motion_respects_reduced_motion()
     assert_true(!str_contains($before, '@keyframes'), 'geen animaties buiten het bewegingsblok');
     $js = (string) file_get_contents(__DIR__ . '/../public/assets/js/lightbox.js');
     assert_true(str_contains($js, "classList.add('in')"), 'lightbox vloeit over');
+}
+
+// Kop: logo met "Kennel" klein en de naam op één regel; het menu heeft één glijdende streep.
+function test_design_header_lockup_and_gliding_menu_line()
+{
+    $html = public_app()->handle('GET', '/')->body;
+    assert_true(str_contains($html, '<span class="logo-pre">Kennel</span><b>Of the Three Turnip&#039;s</b>') || str_contains($html, "<span class=\"logo-pre\">Kennel</span><b>Of the Three Turnip's</b>"), 'naam als één regel');
+    assert_true(str_contains($html, '<script src="/assets/js/nav.js"></script>'), 'menu-streep script');
+    $css = (string) file_get_contents(__DIR__ . '/../public/assets/css/site.css');
+    assert_true(str_contains($css, 'view-transition-name:menu-streep'), 'streep schuift mee tussen pagina\'s');
 }
