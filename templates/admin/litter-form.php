@@ -4,13 +4,16 @@ use Kennel\Content\Breeds;
 $action = $litter ? '/beheer/nesten/' . $litter['slug'] : '/beheer/nesten/nieuw';
 $parentField = function (string $key, string $label, array $dogs) use ($v) {
   $cur = $v[$key] ?? ['dog' => null, 'name' => ''];
-  $html = '<label for="' . $key . '_dog">' . $label . '</label><select id="' . $key . '_dog" name="' . $key . '_dog"><option value="">Andere hond (typ hieronder de naam)</option>';
+  $html = '<label for="' . $key . '_dog">' . $label . '</label><select id="' . $key . '_dog" name="' . $key . '_dog"><option value="">Andere teef (typ hieronder de naam)</option>';
   foreach ($dogs as $d) {
     $html .= '<option value="' . e($d['slug']) . '"' . ($cur['dog'] === $d['slug'] ? ' selected' : '') . '>' . e($d['call_name']) . ' (' . e(Breeds::label($d['breed'])) . ')</option>';
   }
-  $html .= '</select><input name="' . $key . '_name" value="' . e($cur['dog'] ? '' : $cur['name']) . '" aria-label="Naam van ' . strtolower($label) . ' (andere hond)" placeholder="Naam, als het niet een van uw eigen honden is">';
+  $html .= '</select><input name="' . $key . '_name" value="' . e($cur['dog'] ? '' : $cur['name']) . '" aria-label="Naam van ' . strtolower($label) . ' (andere teef)" placeholder="Naam, als het niet een van uw eigen teven is">';
   return $html;
 };
+$father = ($v['father'] ?? []) + ['name' => '', 'registered_name' => '', 'health' => []];
+$fHealth = $father['health'] ?: array_map(fn($l) => ['label' => $l, 'value' => ''], ['HD', 'ED', 'Gehoor (BAER)', 'Ogen', 'DNA']);
+while (count($fHealth) < 5) { $fHealth[] = ['label' => '', 'value' => '']; }
 ?>
 <p class="crumbs"><a href="/beheer/nesten">← Terug naar de nesten</a></p>
 <h1><?= e($title) ?></h1>
@@ -27,7 +30,7 @@ $parentField = function (string $key, string $label, array $dogs) use ($v) {
     <legend>Het nest</legend>
     <label>Ras</label>
     <div class="radio-row">
-      <?php foreach (Breeds::BREEDS as $k => $label): ?><label><input type="radio" name="breed" value="<?= $k ?>"<?= ($v['breed'] ?? '') === $k ? ' checked' : '' ?>> <?= e($label) ?></label><?php endforeach ?>
+      <?php foreach (Breeds::choices($v['breed'] ?? null) as $k => $label): ?><label><input type="radio" name="breed" value="<?= $k ?>"<?= ($v['breed'] ?? '') === $k ? ' checked' : '' ?>> <?= e($label) ?></label><?php endforeach ?>
     </div>
     <label for="name">Naam of thema van het nest (optioneel)</label>
     <input id="name" name="name" value="<?= e($v['name'] ?? '') ?>" placeholder="Bijvoorbeeld: Sterrennest">
@@ -46,9 +49,23 @@ $parentField = function (string $key, string $label, array $dogs) use ($v) {
     </div>
   </fieldset>
   <fieldset>
-    <legend>Ouders</legend>
+    <legend>De moeder</legend>
     <?= $parentField('mother', 'Moeder', $mothers) ?>
-    <?= $parentField('father', 'Vader', $fathers) ?>
+  </fieldset>
+  <fieldset>
+    <legend>De vader</legend>
+    <label for="father_name">Naam van de vader</label>
+    <input id="father_name" name="father_name" value="<?= e($father['name']) ?>" placeholder="Roepnaam">
+    <label for="father_registered">Stamboomnaam (optioneel)</label>
+    <input id="father_registered" name="father_registered" value="<?= e($father['registered_name']) ?>" placeholder="Bijv. Max van de Molen">
+    <label>Gezondheid van de vader</label>
+    <p class="hint">Links wat er getest is, rechts de uitslag. Laat de uitslag leeg als iets niet getest is; die regel wordt dan niet getoond.</p>
+    <?php foreach ($fHealth as $h): ?>
+    <div class="health-row">
+      <input name="father_health_label[]" value="<?= e($h['label']) ?>" aria-label="Onderzoek" placeholder="Bijv. HD">
+      <input name="father_health_value[]" value="<?= e($h['value']) ?>" aria-label="Uitslag" placeholder="Uitslag">
+    </div>
+    <?php endforeach ?>
   </fieldset>
   <fieldset>
     <legend>Tekst (optioneel)</legend>

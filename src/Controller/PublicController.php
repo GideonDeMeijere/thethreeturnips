@@ -108,7 +108,8 @@ final class PublicController
         foreach (['mother' => 'Moeder', 'father' => 'Vader'] as $k => $label) {
             $p = $l[$k];
             $dog = $p['dog'] ? $this->app->dogs()->find($p['dog']) : null;
-            $parents[$label] = ['name' => $dog ? $dog['call_name'] : $p['name'], 'url' => $dog ? '/honden/' . $dog['slug'] : null];
+            $parents[$label] = ['name' => $dog ? $dog['call_name'] : $p['name'], 'url' => $dog ? '/honden/' . $dog['slug'] : null,
+                'registered' => $p['registered_name'] ?? '', 'health' => $p['health'] ?? []];
         }
         return $this->page('litter', self::litterTitle($l), 'nesten', [
             'litter' => $l, 'days' => $shown, 'moreDays' => count($days) - count($shown), 'parents' => $parents,

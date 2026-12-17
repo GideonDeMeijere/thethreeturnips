@@ -6,9 +6,8 @@ use Kennel\Media\MediaStore;
 $action = $dog ? '/beheer/honden/' . $dog['slug'] : '/beheer/honden/nieuw';
 $health = $v['health'] ?? [];
 while (count($health) < 5) { $health[] = ['label' => '', 'value' => '']; }
-// Bij een teef (en bij een nieuwe hond) staat de kennelnaam vast achter het vak.
-$bitch = ($v['sex'] ?? '') === 'teef';
-$regName = $bitch ? DogRepo::ownPart($v['registered_name'] ?? '') : ($v['registered_name'] ?? '');
+// Eigen honden zijn altijd teven: de kennelnaam staat vast achter het vak.
+$regName = DogRepo::ownPart($v['registered_name'] ?? '');
 ?>
 <p class="crumbs"><a href="/beheer/honden">← Terug naar de honden</a></p>
 <h1><?= $dog ? e($dog['call_name']) : 'Nieuwe hond' ?></h1>
@@ -19,19 +18,15 @@ $regName = $bitch ? DogRepo::ownPart($v['registered_name'] ?? '') : ($v['registe
     <legend>Gegevens</legend>
     <label for="call_name">Roepnaam</label>
     <input id="call_name" name="call_name" value="<?= e($v['call_name'] ?? '') ?>" required>
-    <label>Reu of teef</label>
-    <div class="radio-row">
-      <?php foreach (Breeds::SEXES as $k => $label): ?><label><input type="radio" name="sex" value="<?= $k ?>"<?= ($v['sex'] ?? '') === $k ? ' checked' : '' ?>> <?= e($label) ?></label><?php endforeach ?>
-    </div>
     <label for="registered_name">Stamboomnaam (optioneel)</label>
-    <p class="hint" id="kennel-hint"<?= $bitch ? '' : ' hidden' ?>>Bij een teef vult u alleen het eerste deel in. „<?= e(DogRepo::KENNEL_SUFFIX) ?>” zet de site er zelf achter.</p>
+    <p class="hint">U vult alleen het eerste deel in. „<?= e(DogRepo::KENNEL_SUFFIX) ?>” zet de site er zelf achter.</p>
     <div class="name-row">
       <input id="registered_name" name="registered_name" value="<?= e($regName) ?>">
-      <span class="suffix" id="kennel-suffix"<?= $bitch ? '' : ' hidden' ?>><?= e(DogRepo::KENNEL_SUFFIX) ?></span>
+      <span class="suffix"><?= e(DogRepo::KENNEL_SUFFIX) ?></span>
     </div>
     <label>Ras</label>
     <div class="radio-row">
-      <?php foreach (Breeds::BREEDS as $k => $label): ?><label><input type="radio" name="breed" value="<?= $k ?>"<?= ($v['breed'] ?? '') === $k ? ' checked' : '' ?>> <?= e($label) ?></label><?php endforeach ?>
+      <?php foreach (Breeds::choices($v['breed'] ?? null) as $k => $label): ?><label><input type="radio" name="breed" value="<?= $k ?>"<?= ($v['breed'] ?? '') === $k ? ' checked' : '' ?>> <?= e($label) ?></label><?php endforeach ?>
     </div>
     <label for="born">Geboortedatum (optioneel)</label>
     <input id="born" name="born" type="date" value="<?= e($v['born'] ?? '') ?>">

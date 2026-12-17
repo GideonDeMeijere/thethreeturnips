@@ -116,12 +116,20 @@ function test_admin_new_dog_form_shows_kennel_name_for_bitch()
     assert_true(str_contains($page, '/assets/js/dog-form.js'));
 }
 
-function test_admin_male_registered_name_is_free()
+function test_admin_dogs_are_always_bitches_without_basset()
 {
     $app = admin_app();
     admin_login();
-    admin_post($app, '/beheer/honden/nieuw', dog_post(['call_name' => 'Max', 'sex' => 'reu', 'registered_name' => 'Max van de Buren']));
-    assert_same('Max van de Buren', $app->dogs()->find('max')['registered_name']);
+    // Eigen honden zijn altijd teven: geen keuze reu/teef, en geen Basset meer als ras.
+    $page = $app->handle('GET', '/beheer/honden/nieuw')->body;
+    assert_true(!str_contains($page, 'name="sex"'), 'geen keuze reu of teef');
+    assert_true(!str_contains($page, 'value="basset"'), 'geen basset');
+    assert_true(str_contains($page, 'value="dalmatier"') && str_contains($page, 'value="whippet"'));
+    // Ook een geknoeid formulier maakt er een teef van.
+    admin_post($app, '/beheer/honden/nieuw', dog_post(['call_name' => 'Max', 'sex' => 'reu', 'registered_name' => 'Max']));
+    $d = $app->dogs()->find('max');
+    assert_same('teef', $d['sex']);
+    assert_same('Max Of The Three Turnips', $d['registered_name']);
     // Een teef zonder stamboomnaam blijft leeg.
     admin_post($app, '/beheer/honden/nieuw', dog_post(['call_name' => 'Saar', 'registered_name' => '']));
     assert_same('', $app->dogs()->find('saar')['registered_name']);

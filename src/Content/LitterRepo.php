@@ -211,6 +211,19 @@ final class LitterRepo
             $dog = isset($p['dog']) && is_string($p['dog']) && preg_match('/^[a-z0-9-]+$/', $p['dog']) ? $p['dog'] : null;
             return ['dog' => $dog, 'name' => trim((string) ($p['name'] ?? ''))];
         };
+        // De vader is (bijna) altijd een reu van elders: ook zijn stamboomnaam en gezondheidsuitslagen.
+        $father = function ($p) use ($parent): array {
+            $p = is_array($p) ? $p : [];
+            $health = [];
+            foreach ((array) ($p['health'] ?? []) as $row) {
+                $label = trim((string) ($row['label'] ?? ''));
+                $value = trim((string) ($row['value'] ?? ''));
+                if ($value !== '') {
+                    $health[] = ['label' => $label, 'value' => $value];
+                }
+            }
+            return $parent($p) + ['registered_name' => trim((string) ($p['registered_name'] ?? '')), 'health' => $health];
+        };
         $born = trim((string) ($in['born'] ?? ''));
         $exp = trim((string) ($in['expected'] ?? ''));
         $days = [];
@@ -223,7 +236,7 @@ final class LitterRepo
             'name' => trim((string) ($in['name'] ?? '')),
             'breed' => (string) ($in['breed'] ?? ''),
             'mother' => $parent($in['mother'] ?? []),
-            'father' => $parent($in['father'] ?? []),
+            'father' => $father($in['father'] ?? []),
             'born' => Dates::isValid($born) ? $born : null,
             'expected' => Dates::isValid($exp) ? $exp : null,
             'males' => max(0, min(20, (int) ($in['males'] ?? 0))),

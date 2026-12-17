@@ -35,8 +35,7 @@ final class AdminLittersController extends AdminBase
     {
         $dogs = $this->app->dogs()->all();
         return $this->render('admin/litter-form', ['litter' => $litter, 'v' => $v, 'errors' => $errors,
-            'mothers' => array_values(array_filter($dogs, fn($d) => $d['sex'] === 'teef')),
-            'fathers' => array_values(array_filter($dogs, fn($d) => $d['sex'] === 'reu'))],
+            'mothers' => array_values(array_filter($dogs, fn($d) => $d['sex'] === 'teef'))],
             $litter ? PublicController::litterTitle($litter) : 'Nieuw nest', $status);
     }
 
@@ -47,7 +46,15 @@ final class AdminLittersController extends AdminBase
             $dog = $slug !== '' ? $this->app->dogs()->find($slug) : null;
             return $dog ? ['dog' => $dog['slug'], 'name' => $dog['call_name']] : ['dog' => null, 'name' => trim($this->post($k . '_name'))];
         };
-        return ['name' => $this->post('name'), 'breed' => $this->post('breed'), 'mother' => $parent('mother'), 'father' => $parent('father'),
+        $health = [];
+        $labels = (array) ($_POST['father_health_label'] ?? []);
+        $vals = (array) ($_POST['father_health_value'] ?? []);
+        foreach ($labels as $i => $label) {
+            $health[] = ['label' => (string) $label, 'value' => (string) ($vals[$i] ?? '')];
+        }
+        // De vader wordt altijd ingevuld (de kennel heeft alleen teven).
+        $father = ['dog' => null, 'name' => trim($this->post('father_name')), 'registered_name' => trim($this->post('father_registered')), 'health' => $health];
+        return ['name' => $this->post('name'), 'breed' => $this->post('breed'), 'mother' => $parent('mother'), 'father' => $father,
             'born' => $this->post('born'), 'expected' => $this->post('expected'), 'males' => $this->post('males', '0'), 'females' => $this->post('females', '0'),
             'status' => $this->post('status'), 'text' => $this->post('text')];
     }

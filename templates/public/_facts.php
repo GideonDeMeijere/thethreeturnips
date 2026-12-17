@@ -14,7 +14,10 @@ use Kennel\Util\Dates;
   <li><b>Verwacht:</b> rond <?= e(Dates::dutch($l['expected'])) ?></li>
   <?php endif ?>
   <?php if ($parents): foreach ($parents as $label => $p): if ($p['name'] === '') continue; ?>
-  <li><b><?= e($label) ?>:</b> <?= $p['url'] ? '<a href="' . e($p['url']) . '">' . e($p['name']) . '</a>' : e($p['name']) ?></li>
+  <li><b><?= e($label) ?>:</b> <?= $p['url'] ? '<a href="' . e($p['url']) . '">' . e($p['name']) . '</a>' : e($p['name']) ?><?= $p['registered'] !== '' ? ' (' . e($p['registered']) . ')' : '' ?></li>
+  <?php if ($p['health']): ?>
+  <li><b>Gezondheid <?= e(strtolower($label)) ?>:</b> <?= implode(' · ', array_map(fn($h) => e($h['label'] !== '' ? $h['label'] . ': ' . $h['value'] : $h['value']), $p['health'])) ?></li>
+  <?php endif ?>
   <?php endforeach; elseif ($l['mother']['name'] !== '' || $l['father']['name'] !== ''): ?>
   <li><b>Ouders:</b> <?= e($l['mother']['name']) ?> × <?= e($l['father']['name']) ?></li>
   <?php endif ?>

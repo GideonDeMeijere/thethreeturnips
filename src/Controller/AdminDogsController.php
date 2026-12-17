@@ -52,8 +52,8 @@ final class AdminDogsController extends AdminBase
         }
         return [
             'call_name' => $this->post('call_name'),
-            'registered_name' => DogRepo::registeredName($this->post('registered_name'), $this->post('sex')),
-            'breed' => $this->post('breed'), 'sex' => $this->post('sex'), 'born' => $this->post('born'),
+            'registered_name' => DogRepo::registeredName($this->post('registered_name'), 'teef'),
+            'breed' => $this->post('breed'), 'sex' => 'teef', 'born' => $this->post('born'),
             'color' => $this->post('color'), 'health' => $health, 'text' => $this->post('text'), 'past' => $this->post('past') === '1',
         ];
     }

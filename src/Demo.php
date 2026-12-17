@@ -22,14 +22,11 @@ final class Demo
             'contact' => ['phone' => '06-12345678', 'email' => 'info@example.nl', 'place' => '(voorbeeld) Ergens in Nederland', 'puppy_text' => "(voorbeeld) Bel of mail ons gerust. We maken graag kennis voordat er een pup verhuist."],
         ]);
         $dogs = [
-            ['call_name' => 'Zoë', 'registered_name' => 'Zoë Of The Three Turnips (voorbeeld)', 'breed' => 'dalmatier', 'sex' => 'teef', 'born' => '2021-03-14', 'color' => 'Zwart-wit',
+            ['call_name' => 'Zoë', 'registered_name' => 'Zoë Of The Three Turnips', 'breed' => 'dalmatier', 'sex' => 'teef', 'born' => '2021-03-14', 'color' => 'Zwart-wit',
                 'health' => [['label' => 'Gehoor (BAER)', 'value' => 'Tweezijdig horend'], ['label' => 'HD', 'value' => 'A'], ['label' => 'ED', 'value' => 'Vrij']], 'text' => 'Lieve, vrolijke moederhond.'],
-            ['call_name' => 'Max', 'registered_name' => 'Max (voorbeeld)', 'breed' => 'dalmatier', 'sex' => 'reu', 'born' => '2019-08-02', 'color' => 'Zwart-wit',
-                'health' => [['label' => 'Gehoor (BAER)', 'value' => 'Tweezijdig horend'], ['label' => 'HD', 'value' => 'A']], 'text' => ''],
-            ['call_name' => 'Flits', 'registered_name' => 'Flits Of The Three Turnips (voorbeeld)', 'breed' => 'whippet', 'sex' => 'reu', 'born' => '2022-05-20', 'color' => 'Fawn',
+            ['call_name' => 'Fleur', 'registered_name' => 'Fleur Of The Three Turnips', 'breed' => 'whippet', 'sex' => 'teef', 'born' => '2022-05-20', 'color' => 'Fawn',
                 'health' => [['label' => 'Ogen', 'value' => 'Vrij']], 'text' => 'Snel buiten, rustig binnen.'],
-            ['call_name' => 'Saar', 'registered_name' => 'Saar (voorbeeld)', 'breed' => 'whippet', 'sex' => 'teef', 'born' => '2020-01-09', 'color' => 'Brindle', 'health' => [], 'text' => ''],
-            ['call_name' => 'Bertus', 'registered_name' => 'Bertus (voorbeeld)', 'breed' => 'basset', 'sex' => 'reu', 'born' => '2008-02-02', 'color' => 'Driekleur', 'health' => [], 'text' => 'Onze laatste basset.', 'past' => true],
+            ['call_name' => 'Saar', 'registered_name' => 'Saar Of The Three Turnips', 'breed' => 'whippet', 'sex' => 'teef', 'born' => '2020-01-09', 'color' => 'Brindle', 'health' => [], 'text' => ''],
         ];
         foreach ($dogs as $i => $d) {
             $dog = $app->dogs()->create($d);
@@ -39,7 +36,8 @@ final class Demo
             $app->dogs()->save($dog);
         }
         $born = (new \DateTimeImmutable('today'))->modify('-11 days')->format('Y-m-d');
-        $l = $app->litters()->create(['breed' => 'dalmatier', 'mother' => ['dog' => 'zoe', 'name' => 'Zoë'], 'father' => ['dog' => 'max', 'name' => 'Max'],
+        $l = $app->litters()->create(['breed' => 'dalmatier', 'mother' => ['dog' => 'zoe', 'name' => 'Zoë'], 'father' => ['dog' => null, 'name' => 'Max', 'registered_name' => 'Max van de Molen (voorbeeld)',
+            'health' => [['label' => 'Gehoor (BAER)', 'value' => 'Tweezijdig horend'], ['label' => 'HD', 'value' => 'A'], ['label' => 'ED', 'value' => '0']]],
             'born' => $born, 'males' => 4, 'females' => 3, 'status' => 'geboren', 'text' => "(voorbeeld) Moeder en pups maken het prima! Elke dag zetten we nieuwe foto's online."]);
         for ($day = 0; $day < 7; $day++) {
             $date = (new \DateTimeImmutable($born))->modify("+$day days")->format('Y-m-d');
@@ -47,7 +45,7 @@ final class Demo
                 $app->litters()->addPhoto($l['slug'], $date, $photo('litters', $l['slug'], 100 + $day * 10 + $k));
             }
         }
-        $old = $app->litters()->create(['name' => 'Basset-nest 2012 (voorbeeld)', 'breed' => 'basset', 'mother' => ['dog' => null, 'name' => 'Dora'], 'father' => ['dog' => 'bertus', 'name' => 'Bertus'],
+        $old = $app->litters()->create(['name' => 'Basset-nest 2012 (voorbeeld)', 'breed' => 'basset', 'mother' => ['dog' => null, 'name' => 'Dora'], 'father' => ['dog' => null, 'name' => 'Bertus'],
             'born' => '2012-04-10', 'males' => 3, 'females' => 2, 'status' => 'geplaatst', 'text' => 'Ons laatste bassetnest.']);
         $app->litters()->addPhoto($old['slug'], '2012-05-01', $photo('litters', $old['slug'], 900));
         @unlink($tmp);

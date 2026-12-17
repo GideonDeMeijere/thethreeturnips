@@ -93,3 +93,45 @@ function test_admin_dog_photo_restore()
     assert_same([$id], $app->dogs()->find('flits')['photos']);
     assert_same($id, $app->dogs()->find('flits')['profile_photo']);
 }
+
+function test_admin_litter_form_father_is_fill_in_with_tests()
+{
+    $app = admin_app();
+    admin_login();
+    $page = $app->handle('GET', '/beheer/nesten/nieuw')->body;
+    // Geen keuzelijst met eigen reuen meer, wel invulvelden met de gezondheidsuitslagen.
+    assert_true(!str_contains($page, 'name="father_dog"'));
+    assert_true(str_contains($page, 'name="father_name"') && str_contains($page, 'name="father_registered"'));
+    assert_true(str_contains($page, 'name="father_health_label[]" value="HD"'));
+    assert_true(str_contains($page, 'name="father_health_value[]"'));
+    assert_true(!str_contains($page, 'value="basset"'), 'geen basset bij een nieuw nest');
+}
+
+function test_admin_litter_saves_father_with_tests()
+{
+    $app = admin_app();
+    admin_login();
+    admin_post($app, '/beheer/nesten/nieuw', litter_post(['father_registered' => 'Max van de Molen',
+        'father_health_label' => ['HD', 'ED', 'Gehoor (BAER)', '', ''], 'father_health_value' => ['A', ' ', 'Tweezijdig horend', '', '']]));
+    $l = $app->litters()->find('dalmatier-nest-2026-12');
+    assert_same(['dog' => null, 'name' => 'Max van Elders', 'registered_name' => 'Max van de Molen',
+        'health' => [['label' => 'HD', 'value' => 'A'], ['label' => 'Gehoor (BAER)', 'value' => 'Tweezijdig horend']]], $l['father']);
+    // Het formulier toont de ingevulde gegevens weer.
+    $form = $app->handle('GET', '/beheer/nesten/dalmatier-nest-2026-12')->body;
+    assert_true(str_contains($form, 'value="Max van de Molen"') && str_contains($form, 'value="Tweezijdig horend"'));
+    // De website toont de vader met stamboomnaam en uitslagen.
+    $b = $app->handle('GET', '/nesten/dalmatier-nest-2026-12')->body;
+    assert_true(str_contains($b, 'Max van de Molen'));
+    assert_true(str_contains($b, 'Tweezijdig horend'));
+}
+
+function test_admin_old_basset_litter_keeps_breed_on_edit()
+{
+    $app = admin_app();
+    admin_login();
+    $old = $app->litters()->create(['name' => 'Oud nest', 'breed' => 'basset', 'born' => '2012-05-01', 'status' => 'geplaatst',
+        'father' => ['dog' => 'bertus', 'name' => 'Bertus']]);
+    $form = $app->handle('GET', '/beheer/nesten/' . $old['slug'])->body;
+    assert_true(str_contains($form, 'value="basset" checked'), 'oud bassetnest houdt zijn ras');
+    assert_true(str_contains($form, 'name="father_name" value="Bertus"'));
+}
