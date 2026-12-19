@@ -5,21 +5,28 @@ use Kennel\Media\MediaStore;
 use Kennel\Util\Dates;
 use Kennel\View\Markup;
 $cards = [
-  ['/honden', 'Onze honden', 'Maak kennis met onze dalmatiërs en whippets, met hun gezondheidsuitslagen.', 'dalmatier'],
-  ['/nesten', 'Nesten', 'Het actuele nest en al onze eerdere nesten, ook de bassets van vroeger.', null],
-  ['/over-ons', 'Over ons', 'Wie wij zijn en hoe onze pups opgroeien.', null],
-  ['/contact', 'Interesse in een pup?', 'Neem gerust contact met ons op.', null],
+  ['/honden', 'honden', 'Onze honden', 'Maak kennis met onze dalmatiërs en whippets, met hun gezondheidsuitslagen.'],
+  ['/nesten', 'nesten', 'Nesten', 'Het actuele nest en al onze eerdere nesten, ook de bassets van vroeger.'],
+  ['/over-ons', 'over-ons', 'Over ons', 'Wie wij zijn en hoe onze pups opgroeien.'],
+  ['/contact', 'pup', 'Interesse in een pup?', 'Neem gerust contact met ons op.'],
 ];
 ?>
 <section class="welcome">
   <div class="wrap welcome-in">
     <div class="welcome-txt">
+      <?= $view->partial('public/_spots', ['size' => 'sm']) ?>
       <h1>Welkom</h1><div class="bar"></div>
-      <p class="sub"><?= e(KENNEL_NAME) ?> · Dalmatiërs &amp; Whippets</p>
+      <p class="sub">Dalmatiërs en whippets. Kennel sinds 1966.</p>
       <div class="prose"><?= Markup::toHtml($site['home']['intro']) ?></div>
-      <a class="btn" href="/over-ons">Lees meer over ons</a>
+      <div class="actions">
+        <a class="btn" href="/nesten">Bekijk de nesten</a>
+        <a class="btn ghost" href="/over-ons">Over ons</a>
+      </div>
     </div>
-    <img class="welcome-logo" src="/assets/img/logo.webp" alt="Logo van Kennel The Three Turnip's: een whippet en een dalmatiër" width="1000" height="1000" fetchpriority="high">
+    <div class="welcome-art">
+      <?= $view->partial('public/_spots', ['size' => 'lg']) ?>
+      <img class="welcome-logo" src="/assets/img/logo.webp" alt="Logo van Kennel The Three Turnip's: een whippet en een dalmatiër" width="1000" height="1000" fetchpriority="high">
+    </div>
   </div>
 </section>
 
@@ -61,12 +68,11 @@ $cards = [
 <section class="block<?= $currents ? ' tight' : '' ?>">
   <div class="wrap">
     <h2>Direct naar</h2><div class="bar"></div>
-    <div class="cards">
-      <?php foreach ($cards as $i => [$href, $t, $txt, $breed]):
-        $img = '/assets/img/cards/' . ['honden', 'nesten', 'over-ons', 'pup'][$i] . '.svg'; ?>
-      <a class="card" href="<?= $href ?>">
-        <div class="card-img"><img src="<?= e($img) ?>" alt="" loading="lazy"></div>
-        <div class="card-txt"><h3><?= e($t) ?></h3><p><?= e($txt) ?></p><span class="more">Bekijk →</span></div>
+    <div class="jumps">
+      <?php foreach ($cards as [$href, $icon, $t, $txt]): ?>
+      <a class="jump" href="<?= $href ?>">
+        <img class="jump-icon" src="/assets/img/cards/<?= $icon ?>-icoon.svg" alt="" width="84" height="84" loading="lazy">
+        <div class="jump-txt"><h3><?= e($t) ?></h3><p><?= e($txt) ?></p></div>
       </a>
       <?php endforeach ?>
     </div>

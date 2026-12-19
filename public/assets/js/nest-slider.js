@@ -32,7 +32,13 @@ for (const slider of document.querySelectorAll('[data-slider]')) {
   let t;
   track.addEventListener('scroll', () => {
     clearTimeout(t);
-    t = setTimeout(() => show(Math.round(track.scrollLeft / track.clientWidth)), 80);
+    t = setTimeout(() => {
+      // Het nest waarvan de linkerkant het dichtst bij de scrollpositie ligt (er zit ruimte tussen de nesten).
+      const x = track.scrollLeft + track.offsetLeft;
+      let best = 0;
+      slides.forEach((s, n) => { if (Math.abs(s.offsetLeft - x) < Math.abs(slides[best].offsetLeft - x)) best = n; });
+      show(best);
+    }, 80);
   }, { passive: true });
   show(0);
 }

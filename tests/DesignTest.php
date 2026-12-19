@@ -141,7 +141,7 @@ function test_design_cards_use_brand_icons_without_photo()
     $app = public_app();
     $b = $app->handle('GET', '/')->body;
     foreach (['honden', 'nesten', 'over-ons', 'pup'] as $n) {
-        assert_true(str_contains($b, "/assets/img/cards/$n.svg"), "icoon $n");
+        assert_true(str_contains($b, "/assets/img/cards/$n-icoon.svg"), "icoon $n");
     }
     // Over ons toont altijd het icoon, ook als er hondenfoto's zijn.
     $d = $app->dogs()->create(['call_name' => 'Saar', 'breed' => 'whippet', 'sex' => 'teef']);
@@ -150,7 +150,7 @@ function test_design_cards_use_brand_icons_without_photo()
     $b = $app->handle('GET', '/')->body;
     // Direct naar: altijd de vier iconen, ook als er foto's zijn.
     foreach (['honden', 'nesten', 'over-ons', 'pup'] as $n) {
-        assert_true(str_contains($b, "/assets/img/cards/$n.svg"), "vast icoon $n");
+        assert_true(str_contains($b, "/assets/img/cards/$n-icoon.svg"), "vast icoon $n");
     }
     $b = $app->handle('GET', '/honden')->body;
     assert_true(!str_contains($b, 'placeholder.svg'));
@@ -197,4 +197,23 @@ function test_design_header_lockup_and_gliding_menu_line()
     assert_true(str_contains($html, '<script src="/assets/js/nav.js"></script>'), 'menu-streep script');
     $css = (string) file_get_contents(__DIR__ . '/../public/assets/css/site.css');
     assert_true(str_contains($css, 'view-transition-name:menu-streep'), 'streep schuift mee tussen pagina\'s');
+}
+
+// Welkom: vlekken rond het logo (decoratie, verborgen voor schermlezers), twee duidelijke knoppen,
+// en compacte "Direct naar"-tegels. De vlekken verschijnen alleen met beweging aan.
+function test_design_welcome_spots_buttons_and_tiles()
+{
+    $b = public_app()->handle('GET', '/')->body;
+    assert_true(str_contains($b, '<svg class="spots spots-lg" viewBox="0 0 460 460" aria-hidden="true" focusable="false">'), 'grote vlekken bij het logo');
+    assert_true(str_contains($b, '<svg class="spots spots-sm" viewBox="0 0 150 80" aria-hidden="true" focusable="false">'), 'kleine vlekken voor de telefoon');
+    assert_true(str_contains($b, '<a class="btn" href="/nesten">Bekijk de nesten</a>'), 'hoofdknop');
+    assert_true(str_contains($b, '<a class="btn ghost" href="/over-ons">Over ons</a>'), 'tweede knop');
+    assert_same(4, substr_count($b, '<a class="jump" href="'), 'vier tegels');
+    foreach (['honden', 'nesten', 'over-ons', 'pup'] as $n) {
+        assert_true(is_file(__DIR__ . "/../public/assets/img/cards/$n-icoon.svg"), "icoonbestand $n");
+    }
+    $css = (string) file_get_contents(__DIR__ . '/../public/assets/css/site.css');
+    $motion = substr($css, (int) strpos($css, '@media (prefers-reduced-motion:no-preference){'));
+    assert_true(str_contains($motion, '@keyframes vlek'), 'vlekken verschijnen in het bewegingsblok');
+    assert_true(str_contains($motion, '@keyframes kwispel'), 'icoon kwispelt in het bewegingsblok');
 }

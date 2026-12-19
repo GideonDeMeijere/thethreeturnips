@@ -14,7 +14,8 @@
 :root{
   --bg:#F6F6F6;--white:#FFFFFF;--text:#444444;--head:#2B2B2B;--muted:#666666;
   --red:#C8323A;--blue:#4E7BCF;--blue-dark:#3B64B0;--footer:#9DBDF5;--footer-text:#1E2A44;
-  --line:#E4E4E4;--radius:4px;--shadow:0 2px 12px rgba(0,0,0,.07);
+  --line:#E4E4E4;--radius:4px;--radius-lg:10px;--shadow:0 2px 12px rgba(0,0,0,.07);--shadow-hover:0 8px 26px rgba(30,42,68,.12);
+  --blue-soft:#EAF1FC;
   --font-head:Montserrat,'Segoe UI',Arial,sans-serif;--font-body:Poppins,'Segoe UI',Arial,sans-serif;
 }
 
@@ -24,8 +25,8 @@ body{margin:0;background:var(--bg);color:var(--text);font:400 17px/1.7 var(--fon
 img{max-width:100%;height:auto;display:block}
 a{color:var(--blue-dark)}
 h1,h2,h3{font-family:var(--font-head);color:var(--head);font-weight:700;line-height:1.2;margin:0 0 .4em}
-h1{font-size:clamp(2rem,4vw,2.9rem)}
-h2{font-size:clamp(1.6rem,3vw,2.3rem)}
+h1{font-size:clamp(2.1rem,4.4vw,3.1rem);letter-spacing:-.015em}
+h2{font-size:clamp(1.6rem,3vw,2.3rem);letter-spacing:-.01em}
 h3{font-size:1.2rem}
 h2.small{font-size:1.2rem;margin-top:1.6em}
 p{margin:0 0 1em}
@@ -70,22 +71,38 @@ nav.met-streep a:focus-visible{border-bottom-color:transparent}
 .breed-tabs a.on{background:var(--blue);border-color:var(--blue);color:#fff}
 
 /* Buttons */
-.btn{display:inline-block;background:var(--blue);color:#fff;text-decoration:none;font:500 1rem var(--font-body);padding:13px 26px;border-radius:var(--radius);margin-top:8px;border:0;cursor:pointer}
+.btn{display:inline-block;background:var(--blue);color:#fff;text-decoration:none;font:500 1rem var(--font-body);padding:13px 28px;border-radius:999px;margin-top:8px;border:0;cursor:pointer}
 .btn:hover{background:var(--blue-dark)}
+/* Tweede keuze naast een gewone knop: blauwe rand, witte binnenkant */
+.btn.ghost{background:transparent;color:var(--blue-dark);box-shadow:inset 0 0 0 2px var(--blue)}
+.btn.ghost:hover{background:var(--blue-soft)}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px}
+.actions .btn{margin:0}
 
 /* Hero */
 .hero{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);background:var(--white)}
 .hero-img img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover}
-/* Welkom: de tekst voorop, het logo als embleem ernaast. */
-.welcome{background:var(--white)}
-.welcome-in{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:clamp(32px,6vw,90px);padding-top:56px;padding-bottom:56px}
-.welcome-txt{max-width:620px}
+/* Welkom: de tekst voorop, het logo als embleem ernaast, op een "dalmatiërvacht" van vlekken. */
+.welcome{background:var(--white);overflow:hidden}
+.welcome-in{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:clamp(24px,5vw,72px)}
+.welcome .welcome-in{padding-top:48px;padding-bottom:48px} /* .welcome ervoor: wint van de .wrap-padding op smalle schermen */
+.welcome-txt{max-width:620px;position:relative}
 .welcome-txt h1{margin-bottom:0}
 .welcome-txt .bar{margin:12px 0 18px}
-.welcome-logo{width:clamp(220px,24vw,320px);height:auto}
+.welcome-txt .sub{font-weight:500}
+.welcome-art{position:relative;width:clamp(300px,34vw,440px);aspect-ratio:1}
+.welcome-art .spots-lg{position:absolute;inset:0;width:100%;height:100%}
+.welcome-logo{position:absolute;left:17.4%;top:17.4%;width:65.2%;height:auto}
+.spots{fill:var(--head);overflow:visible}
+/* Iets kleiner dan getekend: rustiger, en vrij van de rand van het logo */
+.spots path{transform-box:fill-box;transform-origin:center;transform:scale(.72)}
+.spots .r{fill:var(--red)}
+.spots-sm{display:none}
 @media (max-width:760px){
-  .welcome-in{grid-template-columns:1fr;gap:18px;padding-top:28px;padding-bottom:36px}
-  .welcome-logo{display:none} /* het logo staat op mobiel al linksboven */
+  .welcome-in{grid-template-columns:1fr;gap:18px}
+  .welcome .welcome-in{padding-top:40px;padding-bottom:44px}
+  .welcome-art{display:none} /* het logo staat op mobiel al linksboven */
+  .spots-sm{display:block;position:absolute;top:-6px;right:-6px;width:min(150px,36vw);height:auto}
 }
 .logo img{width:64px;height:64px;flex:none}
 .hero-txt{padding:48px 56px;align-self:center}
@@ -107,13 +124,27 @@ nav.met-streep a:focus-visible{border-bottom-color:transparent}
 /* Photo grids */
 .photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
 .nest-card .photo-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
-.photo-grid a{display:block;border-radius:var(--radius);overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.08);background:#e9e9e9}
+.photo-grid a{display:block;border-radius:6px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.08);background:#e9e9e9}
 .photo-grid img{width:100%;aspect-ratio:3/2;object-fit:cover;transition:transform .25s}
 .photo-grid a:hover img{transform:scale(1.04)}
 
+/* Direct naar: vier compacte tegels met een icoon; op de telefoon een korte lijst */
+.jumps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.jump{display:flex;flex-direction:column;gap:16px;background:var(--white);border-radius:var(--radius-lg);padding:26px 24px 24px;text-decoration:none;color:var(--text);box-shadow:var(--shadow)}
+.jump-icon{width:84px;height:84px;flex:none}
+.jump h3{margin:0 0 6px;font-size:1.12rem}
+.jump p{margin:0;font-size:.93rem;line-height:1.55}
+.jump:hover h3{color:var(--red)}
+@media (max-width:1000px){.jumps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){
+  .jumps{grid-template-columns:1fr;gap:12px}
+  .jump{flex-direction:row;align-items:center;gap:16px;padding:16px 18px}
+  .jump-icon{width:60px;height:60px}
+}
+
 /* Cards */
 .cards{display:grid;grid-template-columns:1fr 1fr;gap:28px}
-.card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:var(--white);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);text-decoration:none;color:var(--text)}
+.card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:var(--white);border-radius:var(--radius-lg);overflow:hidden;box-shadow:var(--shadow);text-decoration:none;color:var(--text)}
 .card-img{background:#e9e9e9}
 .card-img img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
 .card .card-img img{height:100%;min-height:100%}
@@ -122,7 +153,7 @@ nav.met-streep a:focus-visible{border-bottom-color:transparent}
 .more{color:var(--blue-dark);font-weight:500;font-size:.95rem}
 .card:hover h3,.dog-card:hover h3{color:var(--red)}
 .dog-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:26px;margin-bottom:24px}
-.dog-card{background:var(--white);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);text-decoration:none;color:var(--text)}
+.dog-card{background:var(--white);border-radius:var(--radius-lg);overflow:hidden;box-shadow:var(--shadow);text-decoration:none;color:var(--text)}
 
 .dog-card .card-txt{padding:20px 22px}
 .tag{display:inline-block;font-size:.82rem;color:var(--muted)}
@@ -133,7 +164,7 @@ h3.year{font-size:1.3rem;color:var(--red);margin:1.2em 0 .7em}
 
 /* Dog profile */
 .profile{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:48px;align-items:start;margin-bottom:2rem}
-.profile-img img{border-radius:var(--radius);box-shadow:var(--shadow);width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
+.profile-img img{border-radius:var(--radius-lg);box-shadow:var(--shadow);width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
 .data{border-collapse:collapse;width:100%;background:var(--white);box-shadow:var(--shadow);border-radius:var(--radius);overflow:hidden}
 .data th,.data td{text-align:left;padding:10px 16px;border-bottom:1px solid var(--line);vertical-align:top}
 .data th{width:40%;font-weight:600;color:var(--head)}
@@ -219,7 +250,7 @@ h3.year{font-size:1.3rem;color:var(--red);margin:1.2em 0 .7em}
 .slider-arrow:hover,.slider-tab:hover{border-color:var(--blue)}
 .slider-arrow:disabled{opacity:.35;cursor:default;border-color:var(--line)}
 .slider-tab:focus-visible,.slider-arrow:focus-visible,.nest-track:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
-.nest-track{display:flex;align-items:flex-start;gap:0;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;overscroll-behavior-x:contain}
+.nest-track{display:flex;align-items:flex-start;gap:32px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;overscroll-behavior-x:contain}
 .nest-track::-webkit-scrollbar{display:none}
 .nest-track > .slide{flex:0 0 100%;min-width:0;max-width:100%;scroll-snap-align:start}
 @media (prefers-reduced-motion:reduce){.nest-track{scroll-behavior:auto}}
@@ -256,8 +287,23 @@ h3.year{font-size:1.3rem;color:var(--red);margin:1.2em 0 .7em}
   .card:hover .card-img img,.dog-card:hover .card-img img{transform:scale(1.045)}
   .card h3,.dog-card h3{transition:color .2s}
 
+  /* Welkom: het logo komt zacht in beeld, daarna verschijnen de vlekken één voor één rondom (één keer) */
+  .welcome-logo{animation:logo-in .7s cubic-bezier(.2,.7,.2,1) both}
+  @keyframes logo-in{from{opacity:0;transform:scale(.94) rotate(-3deg)}}
+  .spots path{animation:vlek .55s cubic-bezier(.34,1.56,.64,1) both}
+  @keyframes vlek{from{transform:scale(0)}}
+  .spots-lg path:nth-child(1){animation-delay:0.35s}.spots-lg path:nth-child(2){animation-delay:0.40s}.spots-lg path:nth-child(3){animation-delay:0.45s}.spots-lg path:nth-child(4){animation-delay:0.50s}.spots-lg path:nth-child(5){animation-delay:0.55s}.spots-lg path:nth-child(6){animation-delay:0.60s}.spots-lg path:nth-child(7){animation-delay:0.65s}.spots-lg path:nth-child(8){animation-delay:0.70s}.spots-lg path:nth-child(9){animation-delay:0.75s}.spots-lg path:nth-child(10){animation-delay:0.80s}.spots-lg path:nth-child(11){animation-delay:0.85s}.spots-lg path:nth-child(12){animation-delay:0.90s}.spots-lg path:nth-child(13){animation-delay:0.95s}.spots-lg path:nth-child(14){animation-delay:1.00s}.spots-lg path:nth-child(15){animation-delay:1.05s}.spots-lg path:nth-child(16){animation-delay:1.10s}.spots-lg path:nth-child(17){animation-delay:1.15s}.spots-lg path:nth-child(18){animation-delay:1.20s}.spots-lg path:nth-child(19){animation-delay:1.25s}.spots-lg path:nth-child(20){animation-delay:1.30s}.spots-lg path:nth-child(21){animation-delay:1.35s}
+  .spots-sm path:nth-child(1){animation-delay:0.25s}.spots-sm path:nth-child(2){animation-delay:0.32s}.spots-sm path:nth-child(3){animation-delay:0.39s}.spots-sm path:nth-child(4){animation-delay:0.46s}.spots-sm path:nth-child(5){animation-delay:0.53s}.spots-sm path:nth-child(6){animation-delay:0.60s}.spots-sm path:nth-child(7){animation-delay:0.67s}
+
+  /* Tegels: iets omhoog bij aanwijzen, en het icoon kwispelt kort */
+  .jump{transition:transform .25s cubic-bezier(.2,.7,.2,1),box-shadow .25s}
+  .jump:hover{transform:translateY(-3px);box-shadow:var(--shadow-hover)}
+  .jump:hover .jump-icon{animation:kwispel .6s ease-in-out}
+  @keyframes kwispel{25%{transform:rotate(-8deg)}55%{transform:rotate(6deg)}80%{transform:rotate(-2deg)}}
+  .jump h3{transition:color .2s}
+
   /* Knoppen reageren op aanraken */
-  .btn{transition:background-color .2s,transform .12s}
+  .btn{transition:background-color .2s,box-shadow .2s,transform .12s}
   .btn:active{transform:translateY(1px) scale(.98)}
 
   /* Vergrote foto: zacht in beeld, en overvloeien bij wisselen */

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="156 81 288 288" role="img" aria-label="Hond">
+<circle cx="300" cy="225" r="140" fill="#FFFFFF" stroke="#2B2B2B" stroke-width="6"/>
+<path d="M193 290 A124 124 0 0 0 407 290" fill="none" stroke="#C8323A" stroke-width="7" stroke-linecap="round"/>
+<g fill="none" stroke="#2B2B2B" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M258 168 C228 160 214 205 226 246 C240 244 252 230 256 212"/>
+<path d="M342 168 C372 160 386 205 374 246 C360 244 348 230 344 212"/>
+<path d="M258 168 C270 150 330 150 342 168 C356 190 356 250 300 272 C244 250 244 190 258 168 Z"/>
+<path d="M286 248 Q300 258 314 248"/>
+</g><g fill="#2B2B2B"><ellipse cx="300" cy="236" rx="13" ry="9"/><circle cx="280" cy="205" r="6"/><circle cx="320" cy="205" r="6"/><ellipse cx="322" cy="172" rx="9" ry="7"/><ellipse cx="270" cy="232" rx="6" ry="5"/><ellipse cx="335" cy="250" rx="5" ry="4"/></g>
+</svg>

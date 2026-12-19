@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="156 81 288 288" role="img" aria-label="Huis met hart">
+<circle cx="300" cy="225" r="140" fill="#FFFFFF" stroke="#2B2B2B" stroke-width="6"/>
+<path d="M193 290 A124 124 0 0 0 407 290" fill="none" stroke="#C8323A" stroke-width="7" stroke-linecap="round"/>
+<g fill="none" stroke="#2B2B2B" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M206 212 L300 138 L394 212"/>
+<path d="M226 196 V284 H374 V196"/>
+<path d="M346 168 V146 H362 V181"/>
+</g><path d="M300 270 C262 246 266 212 288 214 C295 215 300 222 300 226 C300 222 305 215 312 214 C334 212 338 246 300 270 Z" fill="#C8323A"/>
+</svg>
