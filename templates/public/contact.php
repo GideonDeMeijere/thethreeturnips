@@ -9,7 +9,7 @@ $c = $site['contact'];
       <aside class="contact-box" aria-label="Contactgegevens">
         <?php if ($c['phone'] !== ''): ?><p><span class="lbl">Telefoon</span><a href="<?= e(tel_href($c['phone'])) ?>"><?= e($c['phone']) ?></a></p><?php endif ?>
         <?php if ($c['email'] !== ''): ?><p><span class="lbl">E-mail</span><a href="mailto:<?= e($c['email']) ?>"><?= e($c['email']) ?></a></p><?php endif ?>
-        <?php if ($c['place'] !== ''): ?><p><span class="lbl">Plaats</span><?= e($c['place']) ?></p><?php endif ?>
+        <?php $lines = \Kennel\Content\SiteRepo::addressLines($c); if ($lines): ?><p class="address"><span class="lbl"><?= ($c['street'] ?? '') !== '' ? 'Adres' : 'Plaats' ?></span><?= implode('<br>', array_map('e', $lines)) ?></p><?php endif ?>
       </aside>
       <?php if ($c['puppy_text'] !== ''): ?>
       <div class="contact-main">

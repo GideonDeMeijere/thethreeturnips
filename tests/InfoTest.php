@@ -148,3 +148,22 @@ function test_empty_install_has_empty_info_pages()
     $app->store()->write('content/site.json', ['info' => ['dalmatier' => '', 'whippet' => '', 'hd' => '', 'doofheid' => '', 'gezondheid_whippet' => ''], 'rehome' => ['text' => '']]);
     assert_true(str_contains($app->handle('GET', '/rasinformatie/dalmatier/gezondheid/hd')->body, 'Hier komt binnenkort meer informatie'));
 }
+
+function test_contact_address_has_street_postcode_and_place_on_separate_lines()
+{
+    $app = admin_app();
+    admin_login();
+    $form = $app->handle('GET', '/beheer/teksten/contact')->body;
+    assert_true(str_contains($form, 'name="street"') && str_contains($form, 'name="postcode"') && str_contains($form, 'name="place"'));
+    admin_post($app, '/beheer/teksten', ['terug' => 'contact', 'phone' => '06-1', 'email' => '', 'street' => ' Dorpsweg 12 ', 'postcode' => '1234ab', 'place' => 'Lambertschaag', 'puppy_text' => 'Bel']);
+    $c = $app->site()->get()['contact'];
+    assert_same(['Dorpsweg 12', '1234 AB', 'Lambertschaag'], [$c['street'], $c['postcode'], $c['place']]);
+    assert_true(str_contains($app->site()->get()['about']['text'], 'Freek'), 'andere teksten blijven');
+    $page = $app->handle('GET', '/contact')->body;
+    assert_true(str_contains($page, '<span class="lbl">Adres</span>Dorpsweg 12<br>1234 AB Lambertschaag'));
+    assert_true(str_contains($page, 'Dorpsweg 12<br>1234 AB Lambertschaag'), 'ook in de voet');
+    // Alleen een plaats: zoals vroeger.
+    admin_post($app, '/beheer/teksten', ['terug' => 'contact', 'street' => '', 'postcode' => '', 'place' => 'Hoorn']);
+    assert_true(str_contains($app->handle('GET', '/contact')->body, '<span class="lbl">Plaats</span>Hoorn'));
+    assert_same('B-1000', \Kennel\Content\SiteRepo::postcode(' B-1000 '));
+}

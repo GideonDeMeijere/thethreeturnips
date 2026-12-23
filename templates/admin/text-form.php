@@ -19,7 +19,7 @@ $value = function (string $path) use ($site): string {
     <?php foreach ($p['fields'] as [$name, $label, $path, $rows]): ?>
     <label for="<?= e($name) ?>"><?= e($label) ?></label>
     <?php if ($rows === 0): ?>
-    <input id="<?= e($name) ?>" name="<?= e($name) ?>" value="<?= e($value($path)) ?>"<?= $name === 'email' ? ' type="email"' : ($name === 'phone' ? ' inputmode="tel"' : '') ?>>
+    <input id="<?= e($name) ?>" name="<?= e($name) ?>" value="<?= e($value($path)) ?>"<?= $name === 'email' ? ' type="email"' : ($name === 'phone' ? ' inputmode="tel"' : ($name === 'postcode' ? ' class="short" autocomplete="off"' : '')) ?>>
     <?php else: ?>
     <?php if (str_starts_with($name, 'info_') && $value($path) === ''): ?><p class="hint">Nog leeg: op de website staat dan „Hier komt binnenkort meer informatie”.</p><?php endif ?>
     <textarea id="<?= e($name) ?>" name="<?= e($name) ?>" rows="<?= (int) $rows ?>"><?= e($value($path)) ?></textarea>

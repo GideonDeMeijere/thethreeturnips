@@ -11,7 +11,7 @@ final class SiteRepo
     public const DEFAULTS = [
         'home' => ['intro' => '', 'hero' => null],
         'about' => ['text' => '', 'photos' => []],
-        'contact' => ['phone' => '', 'email' => '', 'place' => '', 'puppy_text' => ''],
+        'contact' => ['phone' => '', 'email' => '', 'street' => '', 'postcode' => '', 'place' => '', 'puppy_text' => ''],
         // Rasinformatie, met de gezondheid per ras: één tekst per pagina (zie InfoPages).
         'info' => ['dalmatier' => '', 'whippet' => '', 'hd' => '', 'doofheid' => '', 'gezondheid_whippet' => ''],
         'rehome' => ['text' => ''],
@@ -56,6 +56,20 @@ final class SiteRepo
             $site['rehome']['text'] = self::textFile('herplaatsers');
         }
         return $site;
+    }
+
+    /** Nederlandse postcode netjes: "1234ab" wordt "1234 AB"; iets anders blijft zoals het is. */
+    public static function postcode(string $in): string
+    {
+        $in = trim($in);
+        return preg_match('/^(\d{4})\s*([a-z]{2})$/i', $in, $m) ? $m[1] . ' ' . strtoupper($m[2]) : $in;
+    }
+
+    /** Adresregels om onder elkaar te tonen: straat, en daaronder postcode en plaats. @return string[] */
+    public static function addressLines(array $c): array
+    {
+        $second = trim(($c['postcode'] ?? '') . ' ' . ($c['place'] ?? ''));
+        return array_values(array_filter([trim($c['street'] ?? ''), $second], fn($l) => $l !== ''));
     }
 
     /** Begintekst uit src/Content/<naam>.txt; leeg als het bestand er niet is. */

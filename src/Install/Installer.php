@@ -243,7 +243,7 @@ final class Installer
                 $store->write('content/site.json', [
                     'home' => ['intro' => '', 'hero' => null],
                     'about' => ['text' => '', 'photos' => []],
-                    'contact' => ['phone' => '', 'email' => '', 'place' => '', 'puppy_text' => ''],
+                    'contact' => ['phone' => '', 'email' => '', 'street' => '', 'postcode' => '', 'place' => '', 'puppy_text' => ''],
                     'info' => array_fill_keys(array_keys(\Kennel\Content\InfoPages::texts()), ''),
                     'rehome' => ['text' => ''],
                 ]);

@@ -73,7 +73,7 @@ final class AdminController extends AdminBase
             'home' => ['group' => "Pagina's", 'title' => 'Homepagina', 'view' => '/', 'fields' => [['intro', 'Welkomsttekst', 'home.intro', 8]]],
             'over-ons' => ['group' => "Pagina's", 'title' => 'Over ons', 'view' => '/over-ons', 'fields' => [['about', 'Tekst', 'about.text', 14]], 'photos' => true],
             'contact' => ['group' => "Pagina's", 'title' => 'Contact', 'view' => '/contact', 'fields' => [
-                ['phone', 'Telefoonnummer', 'contact.phone', 0], ['email', 'E-mailadres', 'contact.email', 0], ['place', 'Plaats', 'contact.place', 0],
+                ['phone', 'Telefoonnummer', 'contact.phone', 0], ['email', 'E-mailadres', 'contact.email', 0], ['street', 'Straat en huisnummer', 'contact.street', 0], ['postcode', 'Postcode', 'contact.postcode', 0], ['place', 'Plaats', 'contact.place', 0],
                 ['puppy_text', 'Tekst "Interesse in een pup?"', 'contact.puppy_text', 6]]],
         ];
         foreach (\Kennel\Content\InfoPages::texts() as $key => $page) {
@@ -105,9 +105,13 @@ final class AdminController extends AdminBase
         }
         $save = [];
         foreach (['intro' => ['home', 'intro'], 'about' => ['about', 'text'], 'phone' => ['contact', 'phone'], 'email' => ['contact', 'email'],
-            'place' => ['contact', 'place'], 'puppy_text' => ['contact', 'puppy_text']] as $field => [$group, $k]) {
+            'street' => ['contact', 'street'], 'postcode' => ['contact', 'postcode'], 'place' => ['contact', 'place'], 'puppy_text' => ['contact', 'puppy_text']] as $field => [$group, $k]) {
             if (isset($_POST[$field])) {
-                $save[$group][$k] = in_array($field, ['phone', 'email', 'place'], true) ? trim($this->post($field)) : $this->post($field);
+                $save[$group][$k] = match ($field) {
+                    'postcode' => \Kennel\Content\SiteRepo::postcode($this->post($field)),
+                    'phone', 'email', 'street', 'place' => trim($this->post($field)),
+                    default => $this->post($field),
+                };
             }
         }
         $this->app->site()->save($save + $this->infoTexts());
