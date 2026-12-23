@@ -7,6 +7,7 @@
   <a class="tile" href="/beheer/honden"><span class="ico" aria-hidden="true">🐕</span>Honden</a>
   <a class="tile" href="/beheer/herplaatsers"><span class="ico" aria-hidden="true">🏡</span>Herplaatsers</a>
   <a class="tile" href="/beheer/teksten"><span class="ico" aria-hidden="true">✏️</span>Teksten</a>
+  <a class="tile" href="/beheer/teksten#rasinformatie"><span class="ico" aria-hidden="true">📖</span>Rasinformatie &amp; gezondheid</a>
 </div>
 <div class="small-links">
   <a href="/beheer/prullenbak">Prullenbak</a> ·

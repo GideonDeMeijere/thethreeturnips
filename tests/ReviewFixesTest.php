@@ -149,7 +149,7 @@ function test_fix_site_photo_endpoints_ajax()
     $_FILES = [];
     $j = json_decode($r->body, true);
     assert_same([$j['id']], $app->site()->get()['about']['photos']);
-    $b = $app->handle('GET', '/beheer/teksten')->body;
+    $b = $app->handle('GET', '/beheer/teksten/over-ons')->body;
     assert_true(str_contains($b, 'data-upload="/beheer/teksten/fotos"'));
     assert_true(!str_contains($b, 'data-upload="/beheer/teksten/hero"'), 'grote foto is nu vast het logo');
     $app->dogs()->create(['call_name' => 'Rex', 'breed' => 'whippet', 'sex' => 'reu']);

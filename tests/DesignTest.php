@@ -71,7 +71,7 @@ function test_design_sticky_save_for_long_forms()
     admin_login();
     $css = file_get_contents(__DIR__ . '/../public/assets/css/admin.css');
     assert_true(str_contains($css, 'form.dirty > .save'), 'opslaanknop blijft in beeld zodra er iets is gewijzigd');
-    assert_true(str_contains($app->handle('GET', '/beheer/teksten')->body, 'class="btn big save"'));
+    assert_true(str_contains($app->handle('GET', '/beheer/teksten/home')->body, 'class="btn big save"'));
 }
 
 function test_design_mother_description_easy_to_find()

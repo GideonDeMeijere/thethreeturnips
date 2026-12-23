@@ -52,7 +52,7 @@ final class AdminCropController extends AdminBase
                 return ['back' => '/beheer/teksten', 'ratio' => '3:2', 'what' => 'Grote foto op de homepagina', 'where' => 'Zo staat de foto bovenaan de homepagina.'];
             }
             if (in_array($id, $site['about']['photos'], true)) {
-                return ['back' => '/beheer/teksten', 'ratio' => '3:2', 'what' => 'Over ons', 'where' => 'Zo staat de foto in de fotorij op de pagina Over ons.'];
+                return ['back' => '/beheer/teksten/over-ons', 'ratio' => '3:2', 'what' => 'Over ons', 'where' => 'Zo staat de foto in de fotorij op de pagina Over ons.'];
             }
         }
         return null;

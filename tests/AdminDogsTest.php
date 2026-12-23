@@ -166,8 +166,8 @@ function test_admin_forms_keep_changes_before_other_actions()
     admin_post($app, '/beheer/honden/nieuw', dog_post());
     assert_true(str_contains($app->handle('GET', '/beheer/honden/zoe')->body, 'data-autosave="ja"'));
     assert_true(str_contains($app->handle('GET', '/beheer/honden/nieuw')->body, 'data-autosave="nieuw"'));
-    assert_true(str_contains($app->handle('GET', '/beheer/teksten')->body, 'data-autosave="ja"'));
-    assert_true(str_contains($app->handle('GET', '/beheer/teksten')->body, '/assets/js/keep-changes.js'));
+    assert_true(str_contains($app->handle('GET', '/beheer/teksten/over-ons')->body, 'data-autosave="ja"'));
+    assert_true(str_contains($app->handle('GET', '/beheer/teksten/over-ons')->body, '/assets/js/keep-changes.js'));
 }
 
 function test_kennel_name_in_middle_is_not_doubled()

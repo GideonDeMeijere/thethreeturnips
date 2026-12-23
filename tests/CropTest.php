@@ -115,7 +115,7 @@ function test_admin_crop_dog_and_site_photos()
     assert_true(str_contains($app->handle('GET', "/beheer/bijsnijden/site/site/$h")->body, 'data-ratio="3:2"'), 'hero: shape of the homepage photo');
     admin_post($app, "/beheer/bijsnijden/site/site/$h", ['x' => '0', 'y' => '0', 'w' => '0.5', 'h' => '0.5']);
     $r = admin_post($app, "/beheer/bijsnijden/site/site/$o", ['x' => '0', 'y' => '0', 'w' => '0.5', 'h' => '0.5']);
-    assert_same('/beheer/teksten', header_value($r, 'Location'));
+    assert_same('/beheer/teksten/over-ons', header_value($r, 'Location'));
     $site = $app->site()->get();
     assert_true($site['home']['hero'] !== $h && $app->media()->path('site', 'site', $site['home']['hero'], 'l') !== null, 'hero follows');
     assert_true($site['about']['photos'][0] !== $o && $app->media()->path('site', 'site', $site['about']['photos'][0], 'l') !== null, 'about follows');

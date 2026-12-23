@@ -51,8 +51,20 @@ function test_info_texts_are_editable_and_can_be_emptied()
 {
     $app = admin_app();
     admin_login();
+    // Teksten is een keuzelijst; elke tekst heeft een eigen pagina.
     $page = $app->handle('GET', '/beheer/teksten')->body;
-    assert_true(str_contains($page, 'name="info_hd"') && str_contains($page, 'name="info_whippet"') && str_contains($page, 'name="info_gezondheid_whippet"') && str_contains($page, 'Dalmatiër › Gezondheid › HD (heupdysplasie)'));
+    foreach (['home', 'over-ons', 'contact', 'dalmatier', 'hd', 'doofheid', 'whippet', 'gezondheid-whippet'] as $part) {
+        assert_true(str_contains($page, 'href="/beheer/teksten/' . $part . '"'), "keuze $part");
+        assert_same(200, $app->handle('GET', "/beheer/teksten/$part")->status);
+    }
+    assert_true(str_contains($page, 'Dalmatiër › Gezondheid › HD (heupdysplasie)') && str_contains($page, 'href="/beheer/herplaatsers"'));
+    $hd = $app->handle('GET', '/beheer/teksten/hd')->body;
+    assert_true(str_contains($hd, 'name="info_hd"') && !str_contains($hd, 'name="intro"') && str_contains($hd, 'href="/rasinformatie/dalmatier/gezondheid/hd"'));
+    // Opslaan van één onderdeel laat de rest staan en gaat terug naar dat onderdeel.
+    $r = admin_post($app, '/beheer/teksten', ['terug' => 'doofheid', 'info_doofheid' => 'Alleen doofheid']);
+    assert_same('/beheer/teksten/doofheid', header_value($r, 'Location'));
+    assert_true(str_contains($app->site()->get()['about']['text'], 'Freek'), 'Over ons niet leeggemaakt');
+    admin_post($app, '/beheer/teksten', ['terug' => 'doofheid', 'info_doofheid' => \Kennel\Content\SiteRepo::textFile('gezondheid-doofheid')]);
     admin_post($app, '/beheer/teksten', ['intro' => 'Hoi', 'about' => 'Wij', 'info_whippet' => "## Karakter\nSnel en lief.", 'info_hd' => '']);
     admin_post($app, '/beheer/herplaatsers/tekst', ['rehome_text' => 'Zoekt een thuis']);
     assert_true(str_contains($app->handle('GET', '/beheer/herplaatsers')->body, 'Zoekt een thuis</textarea>'));

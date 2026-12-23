@@ -17,7 +17,10 @@ final class AdminController extends AdminBase
         $r->post('/beheer/inloggen', fn() => $this->login());
         $r->post('/beheer/uitloggen', $this->guard(fn() => $this->logout()));
         $r->get('/beheer', $this->guard(fn() => $this->dashboard()));
-        $r->get('/beheer/teksten', $this->guard(fn() => $this->texts()));
+        $r->get('/beheer/teksten', $this->guard(fn() => $this->render('admin/texts', ['parts' => self::textParts()], 'Teksten')));
+        foreach (array_keys(self::textParts()) as $part) {
+            $r->get("/beheer/teksten/$part", $this->guard(fn() => $this->texts($part)));
+        }
         $r->post('/beheer/teksten', $this->guard(fn() => $this->saveTexts()));
         $r->post('/beheer/teksten/hero', $this->guard(fn() => $this->uploadSite('hero')));
         $r->post('/beheer/teksten/fotos', $this->guard(fn() => $this->uploadSite('about')));
@@ -60,24 +63,56 @@ final class AdminController extends AdminBase
         return $this->render('admin/dashboard', ['currents' => $this->app->litters()->currents()], 'Beheer');
     }
 
-    private function texts(array $errors = []): Response
+    /**
+     * De onderdelen van Teksten: elk een eigen pagina met alleen zijn eigen vakken.
+     * @return array<string, array{group:string, title:string, view:string, fields:array}>
+     */
+    public static function textParts(): array
     {
-        return $this->render('admin/texts', ['site' => $this->app->site()->get(), 'errors' => $errors], 'Teksten');
+        $parts = [
+            'home' => ['group' => "Pagina's", 'title' => 'Homepagina', 'view' => '/', 'fields' => [['intro', 'Welkomsttekst', 'home.intro', 8]]],
+            'over-ons' => ['group' => "Pagina's", 'title' => 'Over ons', 'view' => '/over-ons', 'fields' => [['about', 'Tekst', 'about.text', 14]], 'photos' => true],
+            'contact' => ['group' => "Pagina's", 'title' => 'Contact', 'view' => '/contact', 'fields' => [
+                ['phone', 'Telefoonnummer', 'contact.phone', 0], ['email', 'E-mailadres', 'contact.email', 0], ['place', 'Plaats', 'contact.place', 0],
+                ['puppy_text', 'Tekst "Interesse in een pup?"', 'contact.puppy_text', 6]]],
+        ];
+        foreach (\Kennel\Content\InfoPages::texts() as $key => $page) {
+            // Bijv. "Dalmatiër › Gezondheid › HD (heupdysplasie)", in de groep Rasinformatie.
+            $trail = array_values($page['trail']);
+            $trail = count($trail) > 1 ? $trail : array_merge($trail, [$page['title']]);
+            // Laatste deel: "Rasinformatie" voor de pagina van het ras zelf, anders de korte naam (of "HD (heupdysplasie)").
+            $last = $page['tab'] ?? (str_starts_with($page['long'], $page['title'] . ' (') ? $page['long'] : $page['title']);
+            $parts[str_replace('_', '-', $key)] = ['group' => $trail[0], 'title' => implode(' › ', array_merge(array_slice($trail, 1), [$last])),
+                'view' => $page['url'], 'fields' => [["info_$key", 'Tekst', "info.$key", 18]]];
+        }
+        return $parts;
     }
 
+    private function texts(string $part, array $errors = []): Response
+    {
+        return $this->render('admin/text-form', ['part' => $part, 'p' => self::textParts()[$part], 'site' => $this->app->site()->get(), 'errors' => $errors],
+            self::textParts()[$part]['title']);
+    }
+
+    /** Slaat op wat in het formulier stond (een onderdeel, of alles tegelijk); niets anders wordt leeggemaakt. */
     private function saveTexts(): Response
     {
+        $part = $this->post('terug');
+        $part = isset(self::textParts()[$part]) ? $part : null;
         $email = trim($this->post('email'));
         if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            return $this->texts(['Het e-mailadres klopt niet.']);
+            return $part ? $this->texts($part, ['Het e-mailadres klopt niet.']) : Response::redirect('/beheer/teksten/contact');
         }
-        $this->app->site()->save([
-            'home' => ['intro' => $this->post('intro')],
-            'about' => ['text' => $this->post('about')],
-            'contact' => ['phone' => trim($this->post('phone')), 'email' => $email, 'place' => trim($this->post('place')), 'puppy_text' => $this->post('puppy_text')],
-        ] + $this->infoTexts());
-        $this->flash('✔ Teksten opgeslagen');
-        return Response::redirect('/beheer/teksten');
+        $save = [];
+        foreach (['intro' => ['home', 'intro'], 'about' => ['about', 'text'], 'phone' => ['contact', 'phone'], 'email' => ['contact', 'email'],
+            'place' => ['contact', 'place'], 'puppy_text' => ['contact', 'puppy_text']] as $field => [$group, $k]) {
+            if (isset($_POST[$field])) {
+                $save[$group][$k] = in_array($field, ['phone', 'email', 'place'], true) ? trim($this->post($field)) : $this->post($field);
+            }
+        }
+        $this->app->site()->save($save + $this->infoTexts());
+        $this->flash($part ? '✔ Tekst opgeslagen' : '✔ Teksten opgeslagen');
+        return Response::redirect($part ? "/beheer/teksten/$part" : '/beheer/teksten');
     }
 
     /** Teksten van Rasinformatie, Gezondheid en Herplaatsers; alleen wat in het formulier stond (niets wordt per ongeluk leeggemaakt). */
@@ -116,7 +151,7 @@ final class AdminController extends AdminBase
                 : Response::json(['error' => $errors ? preg_replace('/^.*?: /', '', $errors[0]) : 'Er is geen foto gekozen.'], 400);
         }
         $this->flash($errors ? 'Niet gelukt: ' . implode(' · ', $errors) : '✔ Foto opgeslagen');
-        return Response::redirect('/beheer/teksten');
+        return Response::redirect('/beheer/teksten/over-ons');
     }
 
     private function removeAboutPhoto(string $id): Response
@@ -125,7 +160,7 @@ final class AdminController extends AdminBase
         $this->app->media()->remove('site', 'site', $id, $this->app->trash(), ['title' => 'Foto bij Over ons', 'about' => true]);
         $this->app->site()->save(['about' => ['photos' => array_values(array_filter($site['about']['photos'], fn($x) => $x !== $id))]]);
         $this->flash('✔ Foto verwijderd. U kunt hem 30 dagen terugzetten via de prullenbak.');
-        return Response::redirect('/beheer/teksten');
+        return Response::redirect('/beheer/teksten/over-ons');
     }
 
     private function backup(): Response
