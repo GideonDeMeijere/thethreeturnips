@@ -15,7 +15,19 @@ final class DogRepo
     {
     }
 
+    /** Onze eigen honden (zonder herplaatsers). */
     public function all(): array
+    {
+        return array_values(array_filter($this->everything(), fn($d) => !$d['rehome']));
+    }
+
+    /** Honden die via ons een nieuw thuis zoeken (Over ons › Herplaatsers). */
+    public function rehomes(): array
+    {
+        return array_values(array_filter($this->everything(), fn($d) => $d['rehome']));
+    }
+
+    private function everything(): array
     {
         $dogs = array_map(fn($s) => $this->find($s), $this->store->list(self::DIR));
         $dogs = array_values(array_filter($dogs));
@@ -41,7 +53,8 @@ final class DogRepo
         if (trim((string) ($in['call_name'] ?? '')) === '') {
             $e[] = 'Vul een roepnaam in.';
         }
-        if (!isset(Breeds::BREEDS[$in['breed'] ?? ''])) {
+        // Herplaatsers kunnen ook van een ander ras zijn.
+        if (!isset(Breeds::BREEDS[$in['breed'] ?? '']) && !(!empty($in['rehome']) && ($in['breed'] ?? '') === Breeds::OTHER)) {
             $e[] = 'Kies een ras.';
         }
         if (!isset(Breeds::SEXES[$in['sex'] ?? ''])) {
@@ -133,10 +146,11 @@ final class DogRepo
             }
         }
         $born = trim((string) ($in['born'] ?? ''));
+        $rehome = !empty($in['rehome']);
         return [
             'call_name' => trim((string) ($in['call_name'] ?? '')),
-            // Teven dragen altijd de kennelnaam in de huidige schrijfwijze (ook oude bestanden).
-            'registered_name' => ($in['sex'] ?? '') === 'teef' ? self::registeredName((string) ($in['registered_name'] ?? ''), 'teef') : trim((string) ($in['registered_name'] ?? '')),
+            // Onze teven dragen altijd de kennelnaam in de huidige schrijfwijze (ook oude bestanden); herplaatsers niet.
+            'registered_name' => ($in['sex'] ?? '') === 'teef' && !$rehome ? self::registeredName((string) ($in['registered_name'] ?? ''), 'teef') : trim((string) ($in['registered_name'] ?? '')),
             'breed' => (string) ($in['breed'] ?? ''),
             'sex' => (string) ($in['sex'] ?? ''),
             'born' => Dates::isValid($born) ? $born : null,
@@ -145,7 +159,9 @@ final class DogRepo
             'text' => trim((string) ($in['text'] ?? '')),
             'profile_photo' => $in['profile_photo'] ?? null,
             'photos' => array_values($in['photos'] ?? []),
+            // Bij een herplaatser: heeft een nieuw thuis gevonden.
             'past' => !empty($in['past']),
+            'rehome' => $rehome,
         ];
     }
 }

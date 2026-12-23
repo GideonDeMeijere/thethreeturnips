@@ -1,5 +1,6 @@
 <?php
 use Kennel\Auth\Csrf;
+use Kennel\Content\InfoPages;
 use Kennel\Media\MediaStore;
 ?>
 <p class="crumbs"><a href="/beheer">← Terug naar het begin</a></p>
@@ -17,6 +18,21 @@ use Kennel\Media\MediaStore;
     <label for="about">Tekst</label>
     <textarea id="about" name="about" rows="9"><?= e($site['about']['text']) ?></textarea>
   </fieldset>
+  <fieldset id="herplaatsers">
+    <legend>Herplaatsers (onder Over ons)</legend>
+    <label for="rehome_text">Tekst boven de herplaatsers</label>
+    <textarea id="rehome_text" name="rehome_text" rows="5"><?= e($site['rehome']['text']) ?></textarea>
+  </fieldset>
+  <?php foreach (InfoPages::SECTIONS as $section => $sec): ?>
+  <fieldset id="<?= $section ?>">
+    <legend><?= e($sec['title']) ?></legend>
+    <?php foreach ($sec['pages'] as $key => $page): ?>
+    <label for="info_<?= $key ?>"><?= e($page['long'] ?? $page['title']) ?></label>
+    <?php if ($site['info'][$key] === ''): ?><p class="hint">Nog leeg: op de website staat dan „Hier komt binnenkort meer informatie”.</p><?php endif ?>
+    <textarea id="info_<?= $key ?>" name="info_<?= $key ?>" rows="10"><?= e($site['info'][$key]) ?></textarea>
+    <?php endforeach ?>
+  </fieldset>
+  <?php endforeach ?>
   <fieldset>
     <legend>Contact</legend>
     <label for="phone">Telefoonnummer</label>

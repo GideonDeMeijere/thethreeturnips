@@ -20,7 +20,8 @@ final class AdminDogsController extends AdminBase
     public function register(Router $r): void
     {
         $r->get('/beheer/honden', $this->guard(fn() => $this->index()));
-        $r->get('/beheer/honden/nieuw', $this->guard(fn() => $this->form(null, self::blank($_GET['ras'] ?? 'dalmatier'))));
+        $r->get('/beheer/herplaatsers', $this->guard(fn() => $this->render('admin/rehomes', ['dogs' => $this->app->dogs()->rehomes()], 'Herplaatsers')));
+        $r->get('/beheer/honden/nieuw', $this->guard(fn() => $this->form(null, self::blank($_GET['ras'] ?? 'dalmatier', ($_GET['soort'] ?? '') === 'herplaatser'))));
         $r->post('/beheer/honden/nieuw', $this->guard(fn() => $this->create()));
         $r->get('/beheer/honden/{slug}', $this->guard(fn(array $p) => $this->edit($p['slug'])));
         $r->post('/beheer/honden/{slug}', $this->guard(fn(array $p) => $this->update($p['slug'])));
@@ -55,7 +56,7 @@ final class AdminDogsController extends AdminBase
             }
         }
         return $this->render('admin/dog-form', ['dog' => $dog, 'v' => $values, 'errors' => $errors, 'linked' => $linked, 'others' => $others, 'dogNames' => $names,
-            'scripts' => ['/assets/js/dog-form.js']],
+            'scripts' => empty($values['rehome']) ? ['/assets/js/dog-form.js'] : []],
             $dog ? $dog['call_name'] : 'Nieuwe hond', $status);
     }
 
@@ -67,11 +68,14 @@ final class AdminDogsController extends AdminBase
         foreach ($labels as $i => $label) {
             $health[] = ['label' => (string) $label, 'value' => (string) ($vals[$i] ?? '')];
         }
+        // Onze eigen honden zijn teven met de kennelnaam; een herplaatser kan reu of teef zijn, met zijn eigen stamboomnaam.
+        $rehome = $this->post('rehome') === '1';
         return [
             'call_name' => $this->post('call_name'),
-            'registered_name' => DogRepo::registeredName($this->post('registered_name'), 'teef'),
-            'breed' => $this->post('breed'), 'sex' => 'teef', 'born' => $this->post('born'),
+            'registered_name' => $rehome ? $this->post('registered_name') : DogRepo::registeredName($this->post('registered_name'), 'teef'),
+            'breed' => $this->post('breed'), 'sex' => $rehome ? $this->post('sex') : 'teef', 'born' => $this->post('born'),
             'color' => $this->post('color'), 'health' => $health, 'text' => $this->post('text'), 'past' => $this->post('past') === '1',
+            'rehome' => $rehome,
         ];
     }
 
@@ -117,7 +121,7 @@ final class AdminDogsController extends AdminBase
             return $this->form(null, $in, $errors, 422);
         }
         $dog = $this->app->dogs()->create($in);
-        $this->flash('✔ Hond opgeslagen. U kunt nu foto\'s toevoegen.');
+        $this->flash(($dog['rehome'] ? '✔ Herplaatser' : '✔ Hond') . ' opgeslagen. U kunt nu foto\'s toevoegen.');
         return Response::redirect('/beheer/honden/' . $dog['slug']);
     }
 
@@ -138,8 +142,12 @@ final class AdminDogsController extends AdminBase
         if ($errors) {
             return $this->form($dog, $in + $dog, $errors, 422);
         }
+        $in['rehome'] = $dog['rehome']; // een hond wordt niet stilletjes herplaatser (of andersom)
+        if (!$dog['rehome']) {
+            $in['sex'] = 'teef';
+        }
         $this->app->dogs()->update($slug, fn(array $d) => array_merge($d, $in));
-        $this->flash('✔ Hond opgeslagen');
+        $this->flash($dog['rehome'] ? '✔ Herplaatser opgeslagen' : '✔ Hond opgeslagen');
         return Response::redirect('/beheer/honden/' . $slug);
     }
 
@@ -213,12 +221,13 @@ final class AdminDogsController extends AdminBase
             @unlink($this->app->dogs()->filePath($slug) . '.lock');
             $this->flash('✔ ' . $dog['call_name'] . ' is verwijderd. U kunt dit 30 dagen terugzetten via de prullenbak.');
         }
-        return Response::redirect('/beheer/honden');
+        return Response::redirect($dog && $dog['rehome'] ? '/beheer/herplaatsers' : '/beheer/honden');
     }
 
-    public static function blank(string $breed): array
+    public static function blank(string $breed, bool $rehome = false): array
     {
         $breed = isset(Breeds::BREEDS[$breed]) ? $breed : 'dalmatier';
-        return DogRepo::normalize(['breed' => $breed, 'sex' => 'teef', 'health' => array_map(fn($l) => ['label' => $l, 'value' => ' '], self::HEALTH_DEFAULTS[$breed])]);
+        return DogRepo::normalize(['breed' => $breed, 'sex' => $rehome ? '' : 'teef', 'rehome' => $rehome,
+            'health' => array_map(fn($l) => ['label' => $l, 'value' => ' '], self::HEALTH_DEFAULTS[$breed])]);
     }
 }

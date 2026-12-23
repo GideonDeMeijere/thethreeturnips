@@ -12,6 +12,9 @@ final class SiteRepo
         'home' => ['intro' => '', 'hero' => null],
         'about' => ['text' => '', 'photos' => []],
         'contact' => ['phone' => '', 'email' => '', 'place' => '', 'puppy_text' => ''],
+        // Rasinformatie en gezondheid: één tekst per pagina (zie InfoPages).
+        'info' => ['dalmatier' => '', 'whippet' => '', 'hd' => '', 'doofheid' => ''],
+        'rehome' => ['text' => ''],
     ];
 
     public function __construct(private Store $store)
@@ -25,7 +28,12 @@ final class SiteRepo
 
     public function get(): array
     {
-        $raw = $this->store->read(self::FILE);
+        return self::fill($this->store->read(self::FILE));
+    }
+
+    /** Het opgeslagen bestand aangevuld met de beginwaarden (ook de beginteksten uit src/Content/*.txt). */
+    private static function fill(array $raw): array
+    {
         $site = self::merge(self::DEFAULTS, $raw);
         $text = $raw['about']['text'] ?? null;
         if (!is_string($text) || str_starts_with($text, self::OLD_PLACEHOLDER)) {
@@ -38,7 +46,25 @@ final class SiteRepo
         if (str_starts_with((string) ($raw['contact']['place'] ?? ''), '(voorbeeld) Ergens in Nederland')) {
             $site['contact']['place'] = self::PLACE;
         }
+        // Nog nooit opgeslagen: de beginteksten uit src/Content/*.txt (een bewust leeg gemaakte tekst blijft leeg).
+        foreach (InfoPages::all() as $key => $page) {
+            if (!is_string($raw['info'][$key] ?? null)) {
+                $site['info'][$key] = self::textFile($page['file']);
+            }
+        }
+        if (!is_string($raw['rehome']['text'] ?? null)) {
+            $site['rehome']['text'] = self::textFile('herplaatsers');
+        }
         return $site;
+    }
+
+    /** Begintekst uit src/Content/<naam>.txt; leeg als het bestand er niet is. */
+    public static function textFile(string $name): string
+    {
+        if (!preg_match('/^[a-z-]+$/', $name)) {
+            return '';
+        }
+        return trim((string) @file_get_contents(__DIR__ . "/$name.txt"));
     }
 
     /** Het verhaal van de kennel (src/Content/over-ons.txt): beginwaarde van de pagina Over ons. */
@@ -55,7 +81,8 @@ final class SiteRepo
 
     public function save(array $partial): void
     {
-        $this->store->update(self::FILE, fn(array $cur) => self::merge(self::merge(self::DEFAULTS, $cur), $partial));
+        // Aanvullen zoals get() doet, zodat een opgeslagen deel nooit een begintekst leeg wegschrijft.
+        $this->store->update(self::FILE, fn(array $cur) => self::merge(self::fill($cur), $partial));
     }
 
     /** Vervangt een foto door een andere (bijv. na bijsnijden): de grote foto of een foto bij Over ons. */

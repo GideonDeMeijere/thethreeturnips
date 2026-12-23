@@ -5,6 +5,7 @@
   <a class="tile primary" href="/beheer/fotos"><span class="ico" aria-hidden="true">📷</span>Foto's toevoegen</a>
   <a class="tile" href="/beheer/nesten"><span class="ico" aria-hidden="true">🐾</span>Nesten</a>
   <a class="tile" href="/beheer/honden"><span class="ico" aria-hidden="true">🐕</span>Honden</a>
+  <a class="tile" href="/beheer/herplaatsers"><span class="ico" aria-hidden="true">🏡</span>Herplaatsers</a>
   <a class="tile" href="/beheer/teksten"><span class="ico" aria-hidden="true">✏️</span>Teksten</a>
 </div>
 <div class="small-links">

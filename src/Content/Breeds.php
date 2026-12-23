@@ -25,8 +25,11 @@ final class Breeds
         return $c;
     }
 
+    /** Alleen voor herplaatsers: een ander ras dan de onze. */
+    public const OTHER = 'anders';
+
     public static function label(?string $breed): string
     {
-        return self::BREEDS[$breed ?? ''] ?? '';
+        return self::BREEDS[$breed ?? ''] ?? ($breed === self::OTHER ? 'Ander ras' : '');
     }
 }

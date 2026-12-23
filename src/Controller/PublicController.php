@@ -5,6 +5,7 @@ namespace Kennel\Controller;
 
 use Kennel\App;
 use Kennel\Content\Breeds;
+use Kennel\Content\InfoPages;
 use Kennel\Http\Response;
 use Kennel\Http\Router;
 use Kennel\Media\MediaStore;
@@ -27,6 +28,14 @@ final class PublicController
         $r->get('/nesten', fn() => $this->litters());
         $r->get('/nesten/{slug}', fn(array $p) => $this->litter($p['slug']));
         $r->get('/over-ons', fn() => $this->about());
+        $r->get('/over-ons/herplaatsers', fn() => $this->rehomes());
+        $r->get('/over-ons/herplaatsers/{slug}', fn(array $p) => $this->dog($p['slug'], true));
+        foreach (InfoPages::SECTIONS as $section => $sec) {
+            $r->get("/$section", fn() => $this->infoSection($section));
+            foreach (array_keys($sec['pages']) as $key) {
+                $r->get("/$section/$key", fn() => $this->info($key));
+            }
+        }
         $r->get('/contact', fn() => $this->contact());
     }
 
@@ -80,11 +89,21 @@ final class PublicController
         return $this->page('dogs', 'Onze honden', 'honden', ['groups' => array_filter($groups), 'chosen' => null], 'Maak kennis met onze dalmatiërs en whippets.');
     }
 
-    private function dog(string $slug): Response
+    /** Pagina van een eigen hond (/honden/…) of van een herplaatser (/over-ons/herplaatsers/…). */
+    private function dog(string $slug, bool $rehome = false): Response
     {
         $dog = $this->app->dogs()->find($slug);
         if (!$dog) {
             return $this->app->notFound();
+        }
+        if ($dog['rehome'] !== $rehome) {
+            return Response::redirect(($dog['rehome'] ? '/over-ons/herplaatsers/' : '/honden/') . $slug, 301);
+        }
+        if ($rehome) {
+            $img = $dog['profile_photo'] ?? ($dog['photos'][0] ?? null);
+            return $this->page('dog', $dog['call_name'], 'over-ons', ['dog' => $dog, 'litters' => []],
+                trim('Herplaatser ' . $dog['call_name'] . ', ' . Breeds::label($dog['breed'])),
+                $img ? MediaStore::url('dogs', $slug, $img, 'l') : null);
         }
         $img = $dog['profile_photo'] ?? ($dog['photos'][0] ?? null);
         $litters = array_values(array_filter($this->app->litters()->all(), fn($l) => $l['mother']['dog'] === $slug || $l['father']['dog'] === $slug));
@@ -144,6 +163,38 @@ final class PublicController
     {
         $site = $this->app->site()->get();
         return $this->page('about', 'Over ons', 'over-ons', [], self::summary($site['about']['text']));
+    }
+
+    private function rehomes(): Response
+    {
+        $site = $this->app->site()->get();
+        $all = $this->app->dogs()->rehomes();
+        return $this->page('rehomes', 'Herplaatsers', 'over-ons', [
+            'looking' => array_values(array_filter($all, fn($d) => !$d['past'])),
+            'placed' => array_values(array_filter($all, fn($d) => $d['past'])),
+        ], self::summary($site['rehome']['text']) ?: 'Honden die via ons een nieuw thuis zoeken.');
+    }
+
+    /** Overzicht van Rasinformatie of Gezondheid: een kaart per pagina. */
+    private function infoSection(string $section): Response
+    {
+        $sec = InfoPages::SECTIONS[$section];
+        $site = $this->app->site()->get();
+        $pages = [];
+        foreach ($sec['pages'] as $key => $page) {
+            // Samenvatting van de lopende tekst, zonder de tussenkoppen.
+            $pages[$key] = $page + ['summary' => self::summary((string) preg_replace('/^##.*$/m', '', $site['info'][$key]))];
+        }
+        return $this->page('info-section', $sec['title'], $section, ['section' => $section, 'sec' => $sec, 'pages' => $pages], $sec['intro']);
+    }
+
+    private function info(string $key): Response
+    {
+        $page = InfoPages::all()[$key];
+        $sec = InfoPages::SECTIONS[$page['section']];
+        $text = $this->app->site()->get()['info'][$key];
+        return $this->page('info', $page['long'], $page['section'], ['key' => $key, 'page' => $page, 'sec' => $sec, 'text' => $text],
+            self::summary($text) ?: $page['long'] . ' – ' . $sec['title']);
     }
 
     private function contact(): Response

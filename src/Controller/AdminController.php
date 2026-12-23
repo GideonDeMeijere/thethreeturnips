@@ -75,9 +75,24 @@ final class AdminController extends AdminBase
             'home' => ['intro' => $this->post('intro')],
             'about' => ['text' => $this->post('about')],
             'contact' => ['phone' => trim($this->post('phone')), 'email' => $email, 'place' => trim($this->post('place')), 'puppy_text' => $this->post('puppy_text')],
-        ]);
+        ] + $this->infoTexts());
         $this->flash('✔ Teksten opgeslagen');
         return Response::redirect('/beheer/teksten');
+    }
+
+    /** Teksten van Rasinformatie, Gezondheid en Herplaatsers; alleen wat in het formulier stond (niets wordt per ongeluk leeggemaakt). */
+    private function infoTexts(): array
+    {
+        $out = [];
+        foreach (array_keys(\Kennel\Content\InfoPages::all()) as $key) {
+            if (isset($_POST["info_$key"])) {
+                $out['info'][$key] = $this->post("info_$key");
+            }
+        }
+        if (isset($_POST['rehome_text'])) {
+            $out['rehome']['text'] = $this->post('rehome_text');
+        }
+        return $out;
     }
 
     /** Hero (replaces the old one) or an extra 'Over ons' photo; JSON when ajax=1. */

@@ -8,31 +8,43 @@ $health = $v['health'] ?? [];
 while (count($health) < 5) { $health[] = ['label' => '', 'value' => '']; }
 // Eigen honden zijn altijd teven: de kennelnaam staat vast achter het vak.
 $regName = DogRepo::ownPart($v['registered_name'] ?? '');
+// Een herplaatser zoekt via ons een nieuw thuis: reu of teef, eigen stamboomnaam, geen nesten.
+$rehome = !empty($v['rehome']);
+$publicUrl = $dog ? ($rehome ? '/over-ons/herplaatsers/' : '/honden/') . $dog['slug'] : '';
 ?>
-<p class="crumbs"><a href="/beheer/honden">← Terug naar de honden</a></p>
-<h1><?= $dog ? e($dog['call_name']) : 'Nieuwe hond' ?></h1>
-<?php if ($dog): ?><p><a href="/honden/<?= e($dog['slug']) ?>" target="_blank" rel="noopener">Bekijk op de website</a></p><?php endif ?>
+<p class="crumbs"><?php if ($rehome): ?><a href="/beheer/herplaatsers">← Terug naar de herplaatsers</a><?php else: ?><a href="/beheer/honden">← Terug naar de honden</a><?php endif ?></p>
+<h1><?= $dog ? e($dog['call_name']) : ($rehome ? 'Nieuwe herplaatser' : 'Nieuwe hond') ?></h1>
+<?php if ($dog): ?><p><a href="<?= e($publicUrl) ?>" target="_blank" rel="noopener">Bekijk op de website</a></p><?php endif ?>
 <form method="post" action="<?= e($action) ?>" class="form" data-autosave="<?= $dog ? 'ja' : 'nieuw' ?>">
   <?= Csrf::field() ?>
+  <?php if ($rehome): ?><input type="hidden" name="rehome" value="1"><?php endif ?>
   <fieldset>
     <legend>Gegevens</legend>
     <label for="call_name">Roepnaam</label>
     <input id="call_name" name="call_name" value="<?= e($v['call_name'] ?? '') ?>" required>
     <label for="registered_name">Stamboomnaam (optioneel)</label>
+    <?php if ($rehome): ?>
+    <input id="registered_name" name="registered_name" value="<?= e($v['registered_name'] ?? '') ?>">
+    <label>Reu of teef</label>
+    <div class="radio-row">
+      <?php foreach (Breeds::SEXES as $k => $label): ?><label><input type="radio" name="sex" value="<?= $k ?>"<?= ($v['sex'] ?? '') === $k ? ' checked' : '' ?>> <?= e($label) ?></label><?php endforeach ?>
+    </div>
+    <?php else: ?>
     <p class="hint">U vult alleen het eerste deel in. „<?= e(DogRepo::KENNEL_SUFFIX) ?>” zet de site er zelf achter.</p>
     <div class="name-row">
       <input id="registered_name" name="registered_name" value="<?= e($regName) ?>">
       <span class="suffix"><?= e(DogRepo::KENNEL_SUFFIX) ?></span>
     </div>
+    <?php endif ?>
     <label>Ras</label>
     <div class="radio-row">
-      <?php foreach (Breeds::choices($v['breed'] ?? null) as $k => $label): ?><label><input type="radio" name="breed" value="<?= $k ?>"<?= ($v['breed'] ?? '') === $k ? ' checked' : '' ?>> <?= e($label) ?></label><?php endforeach ?>
+      <?php foreach (Breeds::choices($v['breed'] ?? null) + ($rehome ? [Breeds::OTHER => 'Ander ras'] : []) as $k => $label): ?><label><input type="radio" name="breed" value="<?= $k ?>"<?= ($v['breed'] ?? '') === $k ? ' checked' : '' ?>> <?= e($label) ?></label><?php endforeach ?>
     </div>
     <label for="born">Geboortedatum (optioneel)</label>
     <input id="born" name="born" type="date" value="<?= e($v['born'] ?? '') ?>">
     <label for="color">Kleur (optioneel)</label>
     <input id="color" name="color" value="<?= e($v['color'] ?? '') ?>">
-    <div class="check"><label><input type="checkbox" name="past" value="1"<?= !empty($v['past']) ? ' checked' : '' ?>> Uit het verleden (overleden of niet meer bij ons)</label></div>
+    <div class="check"><label><input type="checkbox" name="past" value="1"<?= !empty($v['past']) ? ' checked' : '' ?>> <?= $rehome ? 'Heeft een nieuw thuis gevonden' : 'Uit het verleden (overleden of niet meer bij ons)' ?></label></div>
   </fieldset>
   <fieldset>
     <legend>Gezondheid</legend>
@@ -52,7 +64,7 @@ $regName = DogRepo::ownPart($v['registered_name'] ?? '');
   <button class="btn big save" type="submit">Opslaan</button>
 </form>
 
-<?php if ($dog): ?>
+<?php if ($dog && !$rehome): ?>
 <h2 id="nesten">Nesten van <?= e($dog['call_name']) ?></h2>
 <p class="hint">Een gekoppeld nest staat op de pagina van <?= e($dog['call_name']) ?> op de website, en <?= e($dog['call_name']) ?> staat bij dat nest als moeder.</p>
 <?php if ($linked): ?>
@@ -79,8 +91,10 @@ $regName = DogRepo::ownPart($v['registered_name'] ?? '');
   <button class="btn" type="submit">Koppelen</button>
 </form>
 <?php endif ?>
+<?php endif ?>
+<?php if ($dog): ?>
 <h2 id="fotos">Foto's van <?= e($dog['call_name']) ?></h2>
-<p class="help">De <strong>profielfoto</strong> (groene rand) staat op de kaart van <?= e($dog['call_name']) ?> en bovenaan haar pagina. Kiest u er zelf geen, dan neemt de site de eerste foto.</p>
+<p class="help">De <strong>profielfoto</strong> (groene rand) staat op de kaart van <?= e($dog['call_name']) ?> en bovenaan de eigen pagina. Kiest u er zelf geen, dan neemt de site de eerste foto.</p>
 <form method="post" action="/beheer/honden/<?= e($dog['slug']) ?>/foto" enctype="multipart/form-data" class="panel" data-upload="/beheer/honden/<?= e($dog['slug']) ?>/foto">
   <?= Csrf::field() ?>
   <label for="photo">Foto's kiezen (u kunt er meerdere tegelijk kiezen)</label>
@@ -100,6 +114,6 @@ $regName = DogRepo::ownPart($v['registered_name'] ?? '');
   </div>
   <?php endforeach ?>
 </div>
-<h2>Hond verwijderen</h2>
-<p><a class="btn danger" href="/beheer/honden/<?= e($dog['slug']) ?>/verwijder">Deze hond verwijderen…</a></p>
+<h2><?= $rehome ? 'Herplaatser verwijderen' : 'Hond verwijderen' ?></h2>
+<p><a class="btn danger" href="/beheer/honden/<?= e($dog['slug']) ?>/verwijder"><?= $rehome ? 'Deze herplaatser verwijderen…' : 'Deze hond verwijderen…' ?></a></p>
 <?php endif ?>

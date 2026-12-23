@@ -69,6 +69,16 @@ nav.met-streep a:focus-visible{border-bottom-color:transparent}
 .breed-tabs a{font:600 1.05rem var(--font-head);color:var(--head);text-decoration:none;padding:10px 20px;border:2px solid var(--line);border-radius:999px;background:var(--white);border-bottom:2px solid var(--line)}
 .breed-tabs a:hover{border-color:var(--blue)}
 .breed-tabs a.on{background:var(--blue);border-color:var(--blue);color:#fff}
+/* Rasinformatie en Gezondheid: een kaart per pagina */
+.info-lead{max-width:680px;font-size:1.1rem;margin:0 0 28px}
+.info-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:24px}
+.info-card{display:flex;flex-direction:column;background:var(--white);border-radius:var(--radius-lg);padding:28px 28px 26px;text-decoration:none;color:var(--text);box-shadow:var(--shadow);border-top:4px solid var(--red)}
+.info-card h2{margin:0 0 10px;font-size:1.35rem}
+.info-card p{margin:0 0 18px;line-height:1.6;flex:1}
+.info-card .more{font:600 .98rem var(--font-head);color:var(--blue)}
+.info-card:hover .more{text-decoration:underline}
+.rehome-intro{max-width:760px;margin-bottom:8px}
+.rehome-cta{margin-top:2rem}
 
 /* Buttons */
 .btn{display:inline-block;background:var(--blue);color:#fff;text-decoration:none;font:500 1rem var(--font-body);padding:13px 28px;border-radius:999px;margin-top:8px;border:0;cursor:pointer}
@@ -236,9 +246,13 @@ h3.year{font-size:1.3rem;color:var(--red);margin:1.2em 0 .7em}
   .logo{gap:12px}
   .logo img{width:54px;height:54px}
   .logo b{font-size:1.12rem}
-  /* Het hoofdmenu past dan op één regel. */
-  nav{gap:4px 8px;justify-content:space-between;width:100%}
-  nav a{font-size:.86rem}
+  /* Het hoofdmenu in twee nette rijen, de woorden onder elkaar uitgelijnd. */
+  .site-header nav{display:grid;grid-template-columns:repeat(4,auto);gap:2px 8px;justify-content:space-between;width:100%}
+  .site-header nav a{font-size:.82rem}
+}
+@media (max-width:374px){
+  .site-header nav{grid-template-columns:repeat(3,auto)}
+  .site-header nav a{font-size:.86rem}
 }
 @media (max-width:380px){nav{gap:4px 4px}nav a{font-size:.8rem}}
 /* Meerdere actuele nesten: naast elkaar in een slider (vegen, pijlen of de naam aanklikken). */
@@ -296,8 +310,8 @@ h3.year{font-size:1.3rem;color:var(--red);margin:1.2em 0 .7em}
   .spots-sm path:nth-child(1){animation-delay:0.25s}.spots-sm path:nth-child(2){animation-delay:0.32s}.spots-sm path:nth-child(3){animation-delay:0.39s}.spots-sm path:nth-child(4){animation-delay:0.46s}.spots-sm path:nth-child(5){animation-delay:0.53s}.spots-sm path:nth-child(6){animation-delay:0.60s}.spots-sm path:nth-child(7){animation-delay:0.67s}
 
   /* Tegels: iets omhoog bij aanwijzen, en het icoon kwispelt kort */
-  .jump{transition:transform .25s cubic-bezier(.2,.7,.2,1),box-shadow .25s}
-  .jump:hover{transform:translateY(-3px);box-shadow:var(--shadow-hover)}
+  .jump,.info-card{transition:transform .25s cubic-bezier(.2,.7,.2,1),box-shadow .25s}
+  .jump:hover,.info-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-hover)}
   .jump:hover .jump-icon{animation:kwispel .6s ease-in-out}
   @keyframes kwispel{25%{transform:rotate(-8deg)}55%{transform:rotate(6deg)}80%{transform:rotate(-2deg)}}
   .jump h3{transition:color .2s}
