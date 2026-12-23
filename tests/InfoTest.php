@@ -167,3 +167,23 @@ function test_contact_address_has_street_postcode_and_place_on_separate_lines()
     assert_true(str_contains($app->handle('GET', '/contact')->body, '<span class="lbl">Plaats</span>Hoorn'));
     assert_same('B-1000', \Kennel\Content\SiteRepo::postcode(' B-1000 '));
 }
+
+function test_new_dog_rehome_and_litter_start_with_hd_a_and_baer_hearing()
+{
+    $app = admin_app();
+    admin_login();
+    $_GET = ['soort' => 'herplaatser'];
+    $rehome = $app->handle('GET', '/beheer/honden/nieuw')->body;
+    $_GET = [];
+    foreach (['health' => $app->handle('GET', '/beheer/honden/nieuw')->body, 'health ' => $rehome, 'father_health' => $app->handle('GET', '/beheer/nesten/nieuw')->body] as $prefix => $page) {
+        $prefix = trim($prefix);
+        assert_same(2, substr_count($page, 'name="' . $prefix . '_label[]" value="') - 1, "$prefix: twee regels (plus de lege voor + Regel toevoegen)");
+        assert_true(str_contains($page, 'name="' . $prefix . '_label[]" value="HD" aria-label="Onderzoek" placeholder="Bijv. ED"><input name="' . $prefix . '_value[]" value="A"'));
+        assert_true(str_contains($page, 'value="Gehoor (BAER)" aria-label="Onderzoek" placeholder="Bijv. ED"><input name="' . $prefix . '_value[]" value="Tweezijdig horend"'));
+        assert_true(!str_contains($page, 'value="ED"') && !str_contains($page, 'value="DNA"'), 'de rest is weg');
+        assert_true(str_contains($page, '+ Regel toevoegen') && str_contains($page, '/assets/js/health-rows.js'));
+    }
+    // Een bestaand nest zonder gegevens van de vader krijgt geen uitslagen ingevuld.
+    $l = $app->litters()->create(['breed' => 'dalmatier', 'status' => 'geboren', 'born' => '2026-01-01']);
+    assert_true(!str_contains($app->handle('GET', '/beheer/nesten/' . $l['slug'])->body, 'value="Tweezijdig horend"'));
+}

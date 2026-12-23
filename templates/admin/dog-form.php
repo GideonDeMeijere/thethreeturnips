@@ -5,7 +5,6 @@ use Kennel\Content\DogRepo;
 use Kennel\Media\MediaStore;
 $action = $dog ? '/beheer/honden/' . $dog['slug'] : '/beheer/honden/nieuw';
 $health = $v['health'] ?? [];
-while (count($health) < 5) { $health[] = ['label' => '', 'value' => '']; }
 // Eigen honden zijn altijd teven: de kennelnaam staat vast achter het vak.
 $regName = DogRepo::ownPart($v['registered_name'] ?? '');
 // Een herplaatser zoekt via ons een nieuw thuis: reu of teef, eigen stamboomnaam, geen nesten.
@@ -48,13 +47,8 @@ $publicUrl = $dog ? ($rehome ? '/over-ons/herplaatsers/' : '/honden/') . $dog['s
   </fieldset>
   <fieldset>
     <legend>Gezondheid</legend>
-    <p class="hint">Links wat er getest is, rechts de uitslag. Lege regels worden niet getoond.</p>
-    <?php foreach ($health as $h): ?>
-    <div class="health-row">
-      <input name="health_label[]" value="<?= e($h['label']) ?>" aria-label="Onderzoek" placeholder="Bijv. HD">
-      <input name="health_value[]" value="<?= e($h['value']) ?>" aria-label="Uitslag" placeholder="Bijv. A">
-    </div>
-    <?php endforeach ?>
+    <p class="hint">Links wat er getest is, rechts de uitslag. Maak beide vakjes leeg om een regel weg te halen.</p>
+    <?= $view->partial('admin/_health-rows', ['prefix' => 'health', 'rows' => $health]) ?>
   </fieldset>
   <fieldset>
     <legend id="omschrijving"><?= $dog ? 'Omschrijving van ' . e($dog['call_name']) : 'Omschrijving' ?></legend>

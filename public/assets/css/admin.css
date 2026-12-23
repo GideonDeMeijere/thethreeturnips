@@ -139,3 +139,4 @@ label.check input{width:26px;height:26px;margin:0;flex:none}
 .install-config{width:100%;font:.9rem/1.5 ui-monospace,Consolas,monospace}
 .form:has(input[name=storage][value=bestanden]:checked) .db-fields{display:none}
 input.short{max-width:12em}
+.health-rows .add-row{margin-top:4px}

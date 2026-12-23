@@ -4,8 +4,8 @@ use Kennel\Content\Breeds;
 $action = $litter ? '/beheer/nesten/' . $litter['slug'] : '/beheer/nesten/nieuw';
 $mother = ($v['mother'] ?? []) + ['dog' => null, 'name' => ''];
 $father = ($v['father'] ?? []) + ['name' => '', 'registered_name' => '', 'health' => []];
-$fHealth = $father['health'] ?: array_map(fn($l) => ['label' => $l, 'value' => ''], ['HD', 'ED', 'Gehoor (BAER)', 'Ogen', 'DNA']);
-while (count($fHealth) < 5) { $fHealth[] = ['label' => '', 'value' => '']; }
+// Een nieuw nest begint met de standaarduitslagen; een bestaand nest toont wat er is ingevuld.
+$fHealth = $father['health'] ?: ($litter ? [] : \Kennel\Controller\AdminDogsController::HEALTH_DEFAULTS);
 ?>
 <p class="crumbs"><a href="/beheer/nesten">← Terug naar de nesten</a></p>
 <h1><?= e($title) ?></h1>
@@ -66,13 +66,8 @@ while (count($fHealth) < 5) { $fHealth[] = ['label' => '', 'value' => '']; }
     <label for="father_registered">Stamboomnaam (optioneel)</label>
     <input id="father_registered" name="father_registered" value="<?= e($father['registered_name']) ?>" placeholder="Bijv. Max van de Molen">
     <label>Gezondheid van de vader</label>
-    <p class="hint">Links wat er getest is, rechts de uitslag. Laat de uitslag leeg als iets niet getest is; die regel wordt dan niet getoond.</p>
-    <?php foreach ($fHealth as $h): ?>
-    <div class="health-row">
-      <input name="father_health_label[]" value="<?= e($h['label']) ?>" aria-label="Onderzoek" placeholder="Bijv. HD">
-      <input name="father_health_value[]" value="<?= e($h['value']) ?>" aria-label="Uitslag" placeholder="Uitslag">
-    </div>
-    <?php endforeach ?>
+    <p class="hint">Links wat er getest is, rechts de uitslag. Maak beide vakjes leeg om een regel weg te halen.</p>
+    <?= $view->partial('admin/_health-rows', ['prefix' => 'father_health', 'rows' => $fHealth]) ?>
   </fieldset>
   <fieldset>
     <legend>Omschrijving van het nest</legend>

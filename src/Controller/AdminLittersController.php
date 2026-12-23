@@ -41,7 +41,7 @@ final class AdminLittersController extends AdminBase
     {
         $dogs = $this->app->dogs()->all();
         return $this->render('admin/litter-form', ['litter' => $litter, 'v' => $v, 'errors' => $errors,
-            'mothers' => array_values(array_filter($dogs, fn($d) => $d['sex'] === 'teef')), 'scripts' => ['/assets/js/litter-form.js']],
+            'mothers' => array_values(array_filter($dogs, fn($d) => $d['sex'] === 'teef')), 'scripts' => ['/assets/js/litter-form.js', '/assets/js/health-rows.js']],
             $litter ? PublicController::litterTitle($litter) : 'Nieuw nest', $status);
     }
 

@@ -11,11 +11,8 @@ use Kennel\Media\MediaStore;
 
 final class AdminDogsController extends AdminBase
 {
-    public const HEALTH_DEFAULTS = [
-        'dalmatier' => ['Gehoor (BAER)', 'HD', 'ED', 'DNA'],
-        'whippet' => ['HD', 'ED', 'Ogen', 'DNA'],
-        'basset' => ['HD', 'ED', 'Ogen'],
-    ];
+    /** Gezondheid bij een nieuwe hond of een nieuw nest (vader); meer regels kunnen erbij met "+ Regel toevoegen". */
+    public const HEALTH_DEFAULTS = [['label' => 'HD', 'value' => 'A'], ['label' => 'Gehoor (BAER)', 'value' => 'Tweezijdig horend']];
 
     public function register(Router $r): void
     {
@@ -62,7 +59,7 @@ final class AdminDogsController extends AdminBase
             }
         }
         return $this->render('admin/dog-form', ['dog' => $dog, 'v' => $values, 'errors' => $errors, 'linked' => $linked, 'others' => $others, 'dogNames' => $names,
-            'scripts' => empty($values['rehome']) ? ['/assets/js/dog-form.js'] : []],
+            'scripts' => empty($values['rehome']) ? ['/assets/js/dog-form.js', '/assets/js/health-rows.js'] : ['/assets/js/health-rows.js']],
             $dog ? $dog['call_name'] : 'Nieuwe hond', $status);
     }
 
@@ -234,6 +231,6 @@ final class AdminDogsController extends AdminBase
     {
         $breed = isset(Breeds::BREEDS[$breed]) ? $breed : 'dalmatier';
         return DogRepo::normalize(['breed' => $breed, 'sex' => $rehome ? '' : 'teef', 'rehome' => $rehome,
-            'health' => array_map(fn($l) => ['label' => $l, 'value' => ' '], self::HEALTH_DEFAULTS[$breed])]);
+            'health' => self::HEALTH_DEFAULTS]);
     }
 }
