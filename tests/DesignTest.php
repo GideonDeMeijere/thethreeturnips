@@ -204,8 +204,7 @@ function test_design_header_lockup_and_gliding_menu_line()
 function test_design_welcome_spots_buttons_and_tiles()
 {
     $b = public_app()->handle('GET', '/')->body;
-    assert_true(str_contains($b, '<svg class="spots spots-lg" viewBox="0 0 460 460" aria-hidden="true" focusable="false">'), 'grote vlekken bij het logo');
-    assert_true(str_contains($b, '<svg class="spots spots-sm" viewBox="0 0 150 80" aria-hidden="true" focusable="false">'), 'kleine vlekken voor de telefoon');
+    assert_true(!str_contains($b, 'class="spots'), 'geen stippen meer op de voorpagina');
     assert_true(str_contains($b, '<a class="btn" href="/nesten">Bekijk de nesten</a>'), 'hoofdknop');
     assert_true(str_contains($b, '<a class="btn ghost" href="/over-ons">Over ons</a>'), 'tweede knop');
     assert_same(4, substr_count($b, '<a class="jump" href="'), 'vier tegels');
@@ -214,6 +213,5 @@ function test_design_welcome_spots_buttons_and_tiles()
     }
     $css = (string) file_get_contents(__DIR__ . '/../public/assets/css/site.css');
     $motion = substr($css, (int) strpos($css, '@media (prefers-reduced-motion:no-preference){'));
-    assert_true(str_contains($motion, '@keyframes vlek'), 'vlekken verschijnen in het bewegingsblok');
     assert_true(str_contains($motion, '@keyframes kwispel'), 'icoon kwispelt in het bewegingsblok');
 }

@@ -14,7 +14,6 @@ $cards = [
 <section class="welcome">
   <div class="wrap welcome-in">
     <div class="welcome-txt">
-      <?= $view->partial('public/_spots', ['size' => 'sm']) ?>
       <h1>Welkom</h1><div class="bar"></div>
       <p class="sub">Dalmatiërs en whippets. Kennel sinds 1966.</p>
       <div class="prose"><?= Markup::toHtml($site['home']['intro']) ?></div>
@@ -24,7 +23,6 @@ $cards = [
       </div>
     </div>
     <div class="welcome-art">
-      <?= $view->partial('public/_spots', ['size' => 'lg']) ?>
       <img class="welcome-logo" src="/assets/img/logo-1966.webp" alt="Logo van Kennel Of The Three Turnip's: een whippet en een dalmatiër, opgericht 22 november 1966" width="1000" height="1000" fetchpriority="high">
     </div>
   </div>
