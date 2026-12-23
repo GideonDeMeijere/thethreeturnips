@@ -105,3 +105,8 @@ voorbeeldinhoud. Gebruik de testsite alleen voor testgegevens, niet voor de echt
 ## Standaardinhoud
 
 De map `seed/` bevat de inhoud van de testsite (honden, nesten, teksten en foto's), vastgelegd op 17 december 2026. Een lege testsite begint daarmee, en `php bin/seed-demo.php` zet hem in een lege datamap van de echte site. Bestaande inhoud wordt nooit overschreven.
+
+**In MySQL:** dezelfde inhoud staat als SQL in `seed/kennel-mysql.sql` (de tabellen `kennel_documents` en `kennel_users`, zonder beheeraccount). Gecontroleerd op 23 december 2026: gelijk aan de testsite.
+- Via de installatiepagina gaat het vanzelf: kies MySQL en "Beginnen met de huidige inhoud".
+- Zelf importeren kan ook, bijvoorbeeld in phpMyAdmin: importeer `seed/kennel-mysql.sql` in de lege database en zet de map `seed/media` als `data/media` op de server. Open daarna de installatiepagina en kies MySQL met dezelfde database; de inhoud blijft staan en u kiest het beheeraccount.
+- Opnieuw maken na een wijziging in `seed/`: `php bin/export-sql.php --seed > seed/kennel-mysql.sql`. Zonder `--seed` maakt het script een SQL-bestand van de inhoud van de site zelf.

@@ -205,3 +205,42 @@ function test_dbstore_concurrent_updates()
     assert_same(120, count($ids), 'geen wijziging kwijt');
     assert_same(120, count(array_unique($ids)));
 }
+
+// seed/kennel-mysql.sql: de inhoud van de testsite als SQL, altijd gelijk aan seed/content.
+function test_sql_export_of_test_site_content_is_current_and_complete()
+{
+    $docs = (new Kennel\Store\JsonStore(Kennel\Seed::dir()))->all();
+    $sql = Kennel\Store\SqlExport::sql($docs, 'kennel_', '2026-12-23 00:00:00');
+    assert_same($sql, (string) file_get_contents(Kennel\Seed::dir() . '/kennel-mysql.sql'), 'maak opnieuw: php bin/export-sql.php --seed > seed/kennel-mysql.sql');
+    preg_match_all('/VALUES \(CONVERT\(0x([0-9a-f]+) USING utf8mb4\), CONVERT\(0x([0-9a-f]+) USING utf8mb4\)/', $sql, $m, PREG_SET_ORDER);
+    assert_same(count($docs), count($m), 'elk document een regel');
+    foreach ($m as [, $path, $data]) {
+        assert_same($docs[hex2bin($path)], json_decode(hex2bin($data), true), hex2bin($path));
+    }
+    assert_true(!str_contains($sql, 'kennel_users` ('. 'username) VALUES') && !str_contains($sql, 'INSERT INTO `kennel_users`'), 'geen beheeraccount in de export');
+    assert_throws(InvalidArgumentException::class, fn() => Kennel\Store\SqlExport::sql([], 'x`; DROP'));
+}
+
+// Alleen met een echte MySQL/MariaDB (KENNEL_TEST_MYSQL_DSN): het bestand importeren en de site ervan laten draaien.
+function test_sql_export_imports_into_mysql()
+{
+    $db = db_test_settings();
+    if (!str_starts_with($db['dsn'], 'mysql:')) {
+        return;
+    }
+    $pdo = new PDO($db['dsn'], $db['user'], $db['pass'], [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+    $docs = (new Kennel\Store\JsonStore(Kennel\Seed::dir()))->all();
+    foreach (array_filter(explode(";\n", Kennel\Store\SqlExport::sql($docs, $db['prefix']))) as $stmt) {
+        if (!str_starts_with(trim($stmt), '--')) {
+            $pdo->exec($stmt);
+        } else {
+            $pdo->exec(preg_replace('/^(--[^\n]*\n)+/', '', $stmt) ?: 'DO 0');
+        }
+    }
+    $app = new App(['data_dir' => tmp_dir(), 'db' => $db, 'base_url' => 'https://x.nl', 'force_https' => false]);
+    $got = $app->store()->all();
+    ksort($docs);
+    ksort($got);
+    assert_same($docs, $got);
+    assert_same(200, $app->handle('GET', '/honden')->status);
+}

@@ -49,12 +49,31 @@ final class DbStore implements Store
         $d = $this->table('documents');
         $u = $this->table('users');
         if ($this->isMysql()) {
-            $this->pdo()->exec("CREATE TABLE IF NOT EXISTS `$d` (path VARCHAR(191) NOT NULL PRIMARY KEY, data MEDIUMTEXT NOT NULL, updated_at DATETIME NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin");
-            $this->pdo()->exec("CREATE TABLE IF NOT EXISTS `$u` (username VARCHAR(40) NOT NULL PRIMARY KEY, password_hash VARCHAR(255) NOT NULL, updated_at DATETIME NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin");
+            foreach (self::mysqlSchema((string) ($this->db['prefix'] ?? 'kennel_')) as $sql) {
+                $this->pdo()->exec($sql);
+            }
         } else {
             $this->pdo()->exec("CREATE TABLE IF NOT EXISTS \"$d\" (path TEXT NOT NULL PRIMARY KEY, data TEXT NOT NULL, updated_at TEXT NOT NULL)");
             $this->pdo()->exec("CREATE TABLE IF NOT EXISTS \"$u\" (username TEXT NOT NULL PRIMARY KEY, password_hash TEXT NOT NULL, updated_at TEXT NOT NULL)");
         }
+    }
+
+    /** @return string[] CREATE TABLE-opdrachten voor MySQL (ook gebruikt door bin/export-sql.php) */
+    public static function mysqlSchema(string $prefix = 'kennel_'): array
+    {
+        if (!preg_match('/^[a-z][a-z0-9_]{0,20}$/', $prefix)) {
+            throw new InvalidArgumentException('Ongeldig voorvoegsel voor de tabellen');
+        }
+        return [
+            "CREATE TABLE IF NOT EXISTS `{$prefix}documents` (path VARCHAR(191) NOT NULL PRIMARY KEY, data MEDIUMTEXT NOT NULL, updated_at DATETIME NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin",
+            "CREATE TABLE IF NOT EXISTS `{$prefix}users` (username VARCHAR(40) NOT NULL PRIMARY KEY, password_hash VARCHAR(255) NOT NULL, updated_at DATETIME NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin",
+        ];
+    }
+
+    /** Hetzelfde JSON-formaat als write(), zodat een SQL-export precies gelijk is. */
+    public static function encode(array $data): string
+    {
+        return json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
     }
 
     public function read(string $rel, array $default = []): array
@@ -70,7 +89,7 @@ final class DbStore implements Store
     public function write(string $rel, array $data): void
     {
         $this->check($rel);
-        $json = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+        $json = self::encode($data);
         $t = $this->q('documents');
         $sql = $this->isMysql()
             ? "INSERT INTO $t (path, data, updated_at) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE data = VALUES(data), updated_at = VALUES(updated_at)"
