@@ -1,5 +1,5 @@
 // "Foto's toevoegen": uploads photos one by one with a progress bar.
-import { resizeImage } from './resize.js';
+import { resizeImage, toBase64 } from './resize.js';
 import { photoDate } from './exif.js';
 
 const form = document.getElementById('uploader');
@@ -66,7 +66,8 @@ function init(form) {
     fd.append('csrf', csrf);
     fd.append('litter', litter.value);
     fd.append('date', day);
-    fd.append('photo', blob, name.replace(/\.[^.]+$/, '') + '.jpg');
+    fd.append('photo_data', await toBase64(blob));
+    fd.append('photo_name', name.replace(/\.[^.]+$/, '') + '.jpg');
     let res;
     try {
       res = await fetch(form.action, { method: 'POST', body: fd, credentials: 'same-origin', headers: { Accept: 'application/json' } });

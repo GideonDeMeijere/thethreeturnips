@@ -1,5 +1,5 @@
 // Forms with data-upload="<url>": shrink each chosen photo in the browser, send them one by one, then reload.
-import { resizeImage } from './resize.js';
+import { resizeImage, toBase64 } from './resize.js';
 import { saveChanges } from './keep-changes.js';
 
 for (const form of document.querySelectorAll('form[data-upload]')) {
@@ -25,7 +25,8 @@ for (const form of document.querySelectorAll('form[data-upload]')) {
         const fd = new FormData();
         fd.append('csrf', csrf);
         fd.append('ajax', '1');
-        fd.append('photo', blob, files[i].name.replace(/\.[^.]+$/, '') + '.jpg');
+        fd.append('photo_data', await toBase64(blob));
+        fd.append('photo_name', files[i].name.replace(/\.[^.]+$/, '') + '.jpg');
         const res = await fetch(form.dataset.upload, { method: 'POST', body: fd, credentials: 'same-origin' });
         if (res.status === 401) { status.textContent = 'U bent uitgelogd. Log opnieuw in.'; location.href = '/beheer/inloggen'; return; }
         const data = await res.json().catch(() => ({}));

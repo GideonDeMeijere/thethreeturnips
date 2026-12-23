@@ -91,6 +91,12 @@ abstract class AdminBase
     /** @return array<int, array{name:string, tmp:string, error:int}> */
     protected function files(string $field): array
     {
+        // De beheerpagina stuurt de (al verkleinde) foto als tekst mee: dan is de tijdelijke
+        // uploadmap van de hosting niet nodig (die gaf op sommige servers "uploaden mislukt").
+        $data = $_POST[$field . '_data'] ?? null;
+        if (is_string($data) && $data !== '') {
+            return [$this->textUpload($data, $this->post($field . '_name', 'foto.jpg'))];
+        }
         $f = $_FILES[$field] ?? null;
         if (!is_array($f) || !isset($f['tmp_name'])) {
             return [];
@@ -106,12 +112,42 @@ abstract class AdminBase
         return $out;
     }
 
+    /** Grootste foto die als tekst mag binnenkomen (na het verkleinen in de browser is een foto meestal < 2 MB). */
+    public const MAX_TEXT_UPLOAD = 15 * 1024 * 1024;
+
+    /** @return array{name:string, tmp:string, error:int, own?:bool} */
+    private function textUpload(string $data, string $name): array
+    {
+        $data = (string) preg_replace('#^data:[a-z/+.-]+;base64,#i', '', $data);
+        $bytes = strlen($data) * 3 / 4 > self::MAX_TEXT_UPLOAD ? false : base64_decode($data, true);
+        if ($bytes === false || $bytes === '') {
+            return ['name' => $name, 'tmp' => '', 'error' => strlen($data) * 3 / 4 > self::MAX_TEXT_UPLOAD ? UPLOAD_ERR_INI_SIZE : UPLOAD_ERR_PARTIAL];
+        }
+        // Tijdelijk bestand in onze eigen gegevensmap: daar kan de website altijd schrijven.
+        $dir = $this->app->dataDir() . '/tmp';
+        if (!is_dir($dir)) {
+            @mkdir($dir, 0775, true);
+        }
+        $tmp = $dir . '/up-' . bin2hex(random_bytes(8));
+        if (@file_put_contents($tmp, $bytes) === false) {
+            error_log('Upload: kan niet schrijven in ' . $dir);
+            return ['name' => $name, 'tmp' => '', 'error' => UPLOAD_ERR_CANT_WRITE];
+        }
+        return ['name' => $name, 'tmp' => $tmp, 'error' => UPLOAD_ERR_OK, 'own' => true];
+    }
+
     protected static function uploadError(array $file): ?string
     {
+        if ($file['error'] !== UPLOAD_ERR_OK) {
+            // Voor de beheerder: in het foutlogboek van de hosting staat waarom.
+            error_log('Upload mislukt, PHP-foutcode ' . $file['error'] . ' (' . $file['name'] . ')');
+        }
         return match (true) {
             in_array($file['error'], [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true) => 'Deze foto is te groot.',
+            in_array($file['error'], [UPLOAD_ERR_NO_TMP_DIR, UPLOAD_ERR_CANT_WRITE], true) => 'De website kan de foto niet tijdelijk opslaan (instelling van de hosting). Probeer het nog eens of vraag de beheerder van de hosting.',
+            $file['error'] === UPLOAD_ERR_PARTIAL => 'De foto is maar half aangekomen. Probeer het nog eens.',
             $file['error'] !== UPLOAD_ERR_OK => 'Het uploaden is mislukt. Probeer het nog eens.',
-            !(is_uploaded_file($file['tmp']) || (defined('KENNEL_TESTING') && is_file($file['tmp']))) => 'Het uploaden is mislukt. Probeer het nog eens.',
+            !(!empty($file['own']) || is_uploaded_file($file['tmp']) || (defined('KENNEL_TESTING') && is_file($file['tmp']))) => 'Het uploaden is mislukt. Probeer het nog eens.',
             default => null,
         };
     }
@@ -133,6 +169,10 @@ abstract class AdminBase
                 $ids[] = $this->app->media()->store($kind, $slug, $f['tmp']);
             } catch (ImageRejected $e) {
                 $errors[] = $f['name'] . ': ' . $e->getMessage();
+            } finally {
+                if (!empty($f['own']) && is_file($f['tmp'])) {
+                    @unlink($f['tmp']);
+                }
             }
         }
         return [$ids, $errors];

@@ -220,3 +220,22 @@ function test_member_of_the_dutch_whippet_club_and_breeds_whippets_there()
     $app->site()->save(['contact' => ['puppy_text' => 'Eigen tekst over de NCDH.']]);
     assert_same('Eigen tekst over de NCDH.', $app->site()->get()['contact']['puppy_text']);
 }
+
+function test_photo_upload_as_text_needs_no_server_tmp_dir()
+{
+    $app = admin_app();
+    admin_login();
+    $dog = $app->dogs()->create(['call_name' => 'Pien', 'breed' => 'whippet', 'sex' => 'teef']);
+    $img = imagecreatetruecolor(800, 600);
+    imagefill($img, 0, 0, imagecolorallocate($img, 200, 120, 40));
+    ob_start(); imagejpeg($img, null, 85); $jpg = ob_get_clean();
+    $_FILES = [];
+    $r = admin_post($app, '/beheer/honden/' . $dog['slug'] . '/foto', ['ajax' => '1', 'photo_data' => base64_encode($jpg), 'photo_name' => 'pien.jpg']);
+    assert_true(str_contains($r->body, '"ok":true'), $r->status . ' ' . $r->body);
+    assert_same(1, count($app->dogs()->find($dog['slug'])['photos']));
+    assert_same([], glob($app->dataDir() . '/tmp/up-*') ?: [], 'tijdelijk bestand opgeruimd');
+    // Geen foto maar onzin: nette foutmelding, niets opgeslagen.
+    $r = admin_post($app, '/beheer/honden/' . $dog['slug'] . '/foto', ['ajax' => '1', 'photo_data' => base64_encode('geen foto'), 'photo_name' => 'x.jpg']);
+    assert_true(str_contains($r->body, '"ok":false') || $r->status >= 400);
+    assert_same(1, count($app->dogs()->find($dog['slug'])['photos']));
+}

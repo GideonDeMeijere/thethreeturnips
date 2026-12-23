@@ -42,3 +42,13 @@ export async function resizeImage(file, max = 2400) {
   if (!blob) throw new Error(READ_ERROR);
   return blob;
 }
+
+// De foto als tekst (base64), zodat de server geen tijdelijke uploadmap nodig heeft.
+export function toBase64(blob) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(String(r.result).replace(/^data:[^,]*,/, ''));
+    r.onerror = () => reject(new Error('Deze foto kan niet gelezen worden.'));
+    r.readAsDataURL(blob);
+  });
+}
