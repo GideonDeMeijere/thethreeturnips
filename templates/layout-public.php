@@ -1,7 +1,7 @@
 <?php
 use Kennel\View\Markup;
 $base = rtrim((string) ($app->config['base_url'] ?? ''), '/');
-$menu = ['home' => ['/', 'Home'], 'honden' => ['/honden', 'Onze honden'], 'nesten' => ['/nesten', 'Nesten'], 'rasinformatie' => ['/rasinformatie', 'Rasinformatie'], 'gezondheid' => ['/gezondheid', 'Gezondheid'], 'over-ons' => ['/over-ons', 'Over ons'], 'contact' => ['/contact', 'Contact']];
+$menu = ['home' => ['/', 'Home'], 'honden' => ['/honden', 'Onze honden'], 'nesten' => ['/nesten', 'Nesten'], 'rasinformatie' => ['/rasinformatie', 'Rasinformatie'], 'over-ons' => ['/over-ons', 'Over ons'], 'contact' => ['/contact', 'Contact']];
 // Submenu's (bij aanwijzen); op de telefoon staan dezelfde pagina's als knoppen op de pagina zelf.
 $subs = ['honden' => [], 'over-ons' => ['/over-ons/herplaatsers' => 'Herplaatsers']];
 foreach (\Kennel\Content\Breeds::PAGES as $page => $breed) { $subs['honden']["/honden/$page"] = \Kennel\Content\Breeds::PLURAL[$breed]; }

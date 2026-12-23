@@ -253,11 +253,7 @@ h3.year{font-size:1.3rem;color:var(--red);margin:1.2em 0 .7em}
   .logo img{width:54px;height:54px}
   .logo b{font-size:1.12rem}
   /* Het hoofdmenu in twee nette rijen, de woorden onder elkaar uitgelijnd. */
-  .site-header nav{display:grid;grid-template-columns:repeat(4,auto);gap:2px 8px;justify-content:space-between;width:100%}
-  .site-header nav a{font-size:.82rem}
-}
-@media (max-width:374px){
-  .site-header nav{grid-template-columns:repeat(3,auto)}
+  .site-header nav{display:grid;grid-template-columns:repeat(3,auto);gap:2px 10px;justify-content:space-between;width:100%}
   .site-header nav a{font-size:.86rem}
 }
 @media (max-width:380px){nav{gap:4px 4px}nav a{font-size:.8rem}}

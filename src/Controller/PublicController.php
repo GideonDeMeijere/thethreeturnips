@@ -31,7 +31,7 @@ final class PublicController
         $r->get('/over-ons/herplaatsers', fn() => $this->rehomes());
         $r->get('/over-ons/herplaatsers/{slug}', fn(array $p) => $this->dog($p['slug'], true));
         foreach (InfoPages::nodes() as $url => $node) {
-            $r->get($url, fn() => isset($node['pages']) ? $this->infoSection($url) : $this->info($url));
+            $r->get($url, fn() => isset($node['key']) ? $this->info($url) : $this->infoSection($url));
         }
         foreach (InfoPages::MOVED as $from => $to) {
             $r->get($from, fn() => Response::redirect($to, 301));

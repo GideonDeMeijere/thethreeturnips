@@ -12,7 +12,7 @@ final class SiteRepo
         'home' => ['intro' => '', 'hero' => null],
         'about' => ['text' => '', 'photos' => []],
         'contact' => ['phone' => '', 'email' => '', 'place' => '', 'puppy_text' => ''],
-        // Rasinformatie en gezondheid: één tekst per pagina (zie InfoPages).
+        // Rasinformatie, met de gezondheid per ras: één tekst per pagina (zie InfoPages).
         'info' => ['dalmatier' => '', 'whippet' => '', 'hd' => '', 'doofheid' => '', 'gezondheid_whippet' => ''],
         'rehome' => ['text' => ''],
     ];

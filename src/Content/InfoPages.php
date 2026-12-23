@@ -4,8 +4,8 @@ declare(strict_types=1);
 namespace Kennel\Content;
 
 /**
- * De informatiepagina's als boom: Rasinformatie (per ras) en Gezondheid (per ras; bij de dalmatiër HD en doofheid).
- * Een onderdeel met 'pages' is een overzicht met kaarten; een pagina met 'key' heeft één tekst in site.json
+ * De informatiepagina's als boom: Rasinformatie, per ras, met daaronder de gezondheid (bij de dalmatiër HD en doofheid).
+ * Een onderdeel met alleen 'pages' is een overzicht met kaarten; een pagina met 'key' heeft één tekst in site.json
  * (info.<key>), aan te passen bij Beheer › Teksten.
  */
 final class InfoPages
@@ -13,31 +13,32 @@ final class InfoPages
     public const SECTIONS = [
         'rasinformatie' => [
             'title' => 'Rasinformatie',
-            'intro' => 'Wat voor honden zijn de dalmatiër en de whippet? Lees hier meer over hun karakter, verzorging en beweging.',
+            'intro' => 'Wat voor honden zijn de dalmatiër en de whippet? Lees hier meer over hun karakter, verzorging, beweging en gezondheid.',
             'pages' => [
-                'dalmatier' => ['title' => 'Dalmatiër', 'key' => 'dalmatier', 'file' => 'rasinfo-dalmatier'],
-                'whippet' => ['title' => 'Whippet', 'key' => 'whippet', 'file' => 'rasinfo-whippet'],
-            ],
-        ],
-        'gezondheid' => [
-            'title' => 'Gezondheid',
-            'intro' => 'Een gezonde hond begint bij verantwoord fokken. Hier leest u per ras meer over de onderzoeken die bij onze honden en pups horen.',
-            'pages' => [
-                'dalmatier' => [
-                    'title' => 'Dalmatiër', 'long' => 'Gezondheid van de dalmatiër',
-                    'intro' => 'Bij de dalmatiër letten we vooral op de heupen (HD) en het gehoor (doofheid).',
+                // Een ras is een pagina met tekst, met de gezondheidspagina's eronder.
+                'dalmatier' => ['title' => 'Dalmatiër', 'tab' => 'Over de dalmatiër', 'key' => 'dalmatier', 'file' => 'rasinfo-dalmatier',
                     'pages' => [
                         'hd' => ['title' => 'HD', 'long' => 'HD (heupdysplasie)', 'key' => 'hd', 'file' => 'gezondheid-hd'],
                         'doofheid' => ['title' => 'Doofheid', 'key' => 'doofheid', 'file' => 'gezondheid-doofheid'],
-                    ],
-                ],
-                'whippet' => ['title' => 'Whippet', 'long' => 'Gezondheid van de whippet', 'key' => 'gezondheid_whippet', 'file' => 'gezondheid-whippet'],
+                    ]],
+                'whippet' => ['title' => 'Whippet', 'tab' => 'Over de whippet', 'key' => 'whippet', 'file' => 'rasinfo-whippet',
+                    'pages' => [
+                        'gezondheid' => ['title' => 'Gezondheid', 'long' => 'Gezondheid van de whippet', 'key' => 'gezondheid_whippet', 'file' => 'gezondheid-whippet'],
+                    ]],
             ],
         ],
     ];
 
-    /** Oude adressen die nu ergens anders staan. */
-    public const MOVED = ['/gezondheid/hd' => '/gezondheid/dalmatier/hd', '/gezondheid/doofheid' => '/gezondheid/dalmatier/doofheid'];
+    /** Oude adressen die nu ergens anders staan (Gezondheid was eerst een eigen menukop). */
+    public const MOVED = [
+        '/gezondheid' => '/rasinformatie',
+        '/gezondheid/dalmatier' => '/rasinformatie/dalmatier',
+        '/gezondheid/hd' => '/rasinformatie/dalmatier/hd',
+        '/gezondheid/doofheid' => '/rasinformatie/dalmatier/doofheid',
+        '/gezondheid/dalmatier/hd' => '/rasinformatie/dalmatier/hd',
+        '/gezondheid/dalmatier/doofheid' => '/rasinformatie/dalmatier/doofheid',
+        '/gezondheid/whippet' => '/rasinformatie/whippet/gezondheid',
+    ];
 
     /**
      * Alle pagina's en overzichten op adres, met het kruimelpad (adres => titel, zonder de pagina zelf),
@@ -65,7 +66,7 @@ final class InfoPages
     {
         $nodes = self::nodes();
         $group = isset($nodes[$url]['pages']) ? $url : $nodes[$url]['parent'];
-        $tabs = [$group => 'Overzicht'];
+        $tabs = [$group => $nodes[$group]['tab'] ?? 'Overzicht'];
         foreach (array_keys($nodes[$group]['pages']) as $slug) {
             $tabs["$group/$slug"] = $nodes["$group/$slug"]['title'];
         }
