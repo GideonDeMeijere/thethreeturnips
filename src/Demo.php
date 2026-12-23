@@ -24,11 +24,11 @@ final class Demo
             'contact' => ['phone' => '06-12345678', 'email' => 'info@example.nl', 'place' => SiteRepo::PLACE, 'puppy_text' => SiteRepo::puppyText()],
         ]);
         $dogs = [
-            ['call_name' => 'Zoë', 'registered_name' => 'Zoë Of the Three Turnip\'s', 'breed' => 'dalmatier', 'sex' => 'teef', 'born' => '2021-03-14', 'color' => 'Zwart-wit',
+            ['call_name' => 'Zoë', 'registered_name' => 'Zoë Of The Three Turnip\'s', 'breed' => 'dalmatier', 'sex' => 'teef', 'born' => '2021-03-14', 'color' => 'Zwart-wit',
                 'health' => [['label' => 'Gehoor (BAER)', 'value' => 'Tweezijdig horend'], ['label' => 'HD', 'value' => 'A'], ['label' => 'ED', 'value' => 'Vrij']], 'text' => 'Lieve, vrolijke moederhond.'],
-            ['call_name' => 'Fleur', 'registered_name' => 'Fleur Of the Three Turnip\'s', 'breed' => 'whippet', 'sex' => 'teef', 'born' => '2022-05-20', 'color' => 'Fawn',
+            ['call_name' => 'Fleur', 'registered_name' => 'Fleur Of The Three Turnip\'s', 'breed' => 'whippet', 'sex' => 'teef', 'born' => '2022-05-20', 'color' => 'Fawn',
                 'health' => [['label' => 'Ogen', 'value' => 'Vrij']], 'text' => 'Snel buiten, rustig binnen.'],
-            ['call_name' => 'Saar', 'registered_name' => 'Saar Of the Three Turnip\'s', 'breed' => 'whippet', 'sex' => 'teef', 'born' => '2020-01-09', 'color' => 'Brindle', 'health' => [], 'text' => ''],
+            ['call_name' => 'Saar', 'registered_name' => 'Saar Of The Three Turnip\'s', 'breed' => 'whippet', 'sex' => 'teef', 'born' => '2020-01-09', 'color' => 'Brindle', 'health' => [], 'text' => ''],
         ];
         foreach ($dogs as $i => $d) {
             $dog = $app->dogs()->create($d);

@@ -187,3 +187,21 @@ function test_new_dog_rehome_and_litter_start_with_hd_a_and_baer_hearing()
     $l = $app->litters()->create(['breed' => 'dalmatier', 'status' => 'geboren', 'born' => '2026-01-01']);
     assert_true(!str_contains($app->handle('GET', '/beheer/nesten/' . $l['slug'])->body, 'value="Tweezijdig horend"'));
 }
+
+function test_kennel_name_is_spelled_of_the_three_turnips_everywhere()
+{
+    $app = public_app();
+    // Eerder opgeslagen teksten met de oude schrijfwijze.
+    $app->store()->write('content/site.json', ['about' => ['text' => 'Bud of the Three Turnip\'s en Lady Sharon Of the Three Turnip’s', 'photos' => []]]);
+    $app->dogs()->create(['call_name' => 'Saar', 'registered_name' => 'Saar of the Three Turnip\'s', 'breed' => 'dalmatier', 'sex' => 'teef', 'text' => 'Dochter van Bud of the Three Turnip\'s']);
+    $about = $app->handle('GET', '/over-ons')->body;
+    assert_true(str_contains($about, 'Bud Of The Three Turnip&#039;s') && str_contains($about, 'Sharon Of The Three Turnip’s'));
+    $saar = $app->dogs()->find('saar');
+    assert_same('Saar Of The Three Turnip\'s', $saar['registered_name']);
+    assert_same('Dochter van Bud Of The Three Turnip\'s', $saar['text']);
+    foreach (['/', '/honden/saar', '/over-ons', '/contact', '/rasinformatie/dalmatier'] as $u) {
+        $b = $app->handle('GET', $u)->body;
+        assert_true(!preg_match("/of the Three Turnip/i", str_replace('Of The Three Turnip', '', $b)), "oude schrijfwijze op $u");
+    }
+    assert_same('thethreeturnips.nl', \Kennel\Content\DogRepo::spellKennel('thethreeturnips.nl'));
+}

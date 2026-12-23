@@ -270,7 +270,7 @@ final class LitterRepo
                     $health[] = ['label' => $label, 'value' => $value];
                 }
             }
-            return $parent($p) + ['registered_name' => trim((string) ($p['registered_name'] ?? '')), 'health' => $health];
+            return $parent($p) + ['registered_name' => DogRepo::spellKennel(trim((string) ($p['registered_name'] ?? ''))), 'health' => $health];
         };
         $born = trim((string) ($in['born'] ?? ''));
         $exp = trim((string) ($in['expected'] ?? ''));
@@ -281,7 +281,7 @@ final class LitterRepo
             }
         }
         return [
-            'name' => trim((string) ($in['name'] ?? '')),
+            'name' => DogRepo::spellKennel(trim((string) ($in['name'] ?? ''))),
             'breed' => (string) ($in['breed'] ?? ''),
             'mother' => $parent($in['mother'] ?? []),
             'father' => $father($in['father'] ?? []),
@@ -290,7 +290,7 @@ final class LitterRepo
             'males' => max(0, min(20, (int) ($in['males'] ?? 0))),
             'females' => max(0, min(20, (int) ($in['females'] ?? 0))),
             'status' => isset(Breeds::STATUSES[$in['status'] ?? '']) ? $in['status'] : 'geboren',
-            'text' => trim((string) ($in['text'] ?? '')),
+            'text' => DogRepo::spellKennel(trim((string) ($in['text'] ?? ''))),
             'cover' => $in['cover'] ?? null,
             'hidden' => !empty($in['hidden']),
             'current' => !empty($in['current']),

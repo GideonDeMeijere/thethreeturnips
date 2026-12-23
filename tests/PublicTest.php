@@ -35,7 +35,7 @@ function test_public_home()
     assert_same(200, $r->status);
     assert_true(str_contains($r->body, 'Sterrennest'), 'current litter on home');
     assert_true(str_contains($r->body, 'Welkom bij ons'));
-    assert_true(str_contains($r->body, '<title>Home – Kennel Of the Three Turnip&#039;s</title>'));
+    assert_true(str_contains($r->body, '<title>Home – Kennel Of The Three Turnip&#039;s</title>'));
     foreach (['Home', 'Onze honden', 'Nesten', 'Over ons', 'Contact'] as $m) {
         assert_true(str_contains($r->body, ">$m</a>"), "menu $m");
     }

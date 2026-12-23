@@ -193,7 +193,7 @@ function test_design_motion_respects_reduced_motion()
 function test_design_header_lockup_and_gliding_menu_line()
 {
     $html = public_app()->handle('GET', '/')->body;
-    assert_true(str_contains($html, '<span class="logo-pre">Kennel</span><b>Of the Three Turnip&#039;s</b>') || str_contains($html, "<span class=\"logo-pre\">Kennel</span><b>Of the Three Turnip's</b>"), 'naam als één regel');
+    assert_true(str_contains($html, '<span class="logo-pre">Kennel</span><b>Of The Three Turnip&#039;s</b>') || str_contains($html, "<span class=\"logo-pre\">Kennel</span><b>Of The Three Turnip's</b>"), 'naam als één regel');
     assert_true(str_contains($html, '<script src="/assets/js/nav.js"></script>'), 'menu-streep script');
     $css = (string) file_get_contents(__DIR__ . '/../public/assets/css/site.css');
     assert_true(str_contains($css, 'view-transition-name:menu-streep'), 'streep schuift mee tussen pagina\'s');

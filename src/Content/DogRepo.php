@@ -114,13 +114,19 @@ final class DogRepo
     }
 
     /** Al onze teven dragen de kennelnaam achter hun stamboomnaam. */
-    public const KENNEL_SUFFIX = 'Of the Three Turnip\'s';
+    public const KENNEL_SUFFIX = 'Of The Three Turnip\'s';
+
+    /** De kennelnaam overal in de juiste schrijfwijze, ook in teksten die al eerder zijn opgeslagen ("Of the Three Turnip's" wordt "Of The Three Turnip's"). */
+    public static function spellKennel(string $text): string
+    {
+        return (string) preg_replace("/\\bof\\s+the\\s+three\\s+turnip(['’])s\\b/iu", 'Of The Three Turnip$1s', $text);
+    }
 
     /** Het eerste deel van een stamboomnaam, zonder de kennelnaam (ook als die anders gespeld is). */
     public static function ownPart(string $name): string
     {
         // Overal weghalen, ook als hij niet aan het eind staat; anders komt hij er twee keer in.
-        // Oude ("Of The Three Turnips") en nieuwe schrijfwijze ("Of the Three Turnip's", ook met ’).
+        // Oude ("Of The Three Turnips") en nieuwe schrijfwijze ("Of The Three Turnip's", ook met ’).
         $own = preg_replace("/\\s*\\bof\\s+the\\s+three\\s*turnip['’]?s\\b/iu", '', trim($name));
         return trim((string) preg_replace('/\s{2,}/u', ' ', (string) $own));
     }
@@ -150,13 +156,13 @@ final class DogRepo
         return [
             'call_name' => trim((string) ($in['call_name'] ?? '')),
             // Onze teven dragen altijd de kennelnaam in de huidige schrijfwijze (ook oude bestanden); herplaatsers niet.
-            'registered_name' => ($in['sex'] ?? '') === 'teef' && !$rehome ? self::registeredName((string) ($in['registered_name'] ?? ''), 'teef') : trim((string) ($in['registered_name'] ?? '')),
+            'registered_name' => ($in['sex'] ?? '') === 'teef' && !$rehome ? self::registeredName((string) ($in['registered_name'] ?? ''), 'teef') : self::spellKennel(trim((string) ($in['registered_name'] ?? ''))),
             'breed' => (string) ($in['breed'] ?? ''),
             'sex' => (string) ($in['sex'] ?? ''),
             'born' => Dates::isValid($born) ? $born : null,
             'color' => trim((string) ($in['color'] ?? '')),
             'health' => $health,
-            'text' => trim((string) ($in['text'] ?? '')),
+            'text' => self::spellKennel(trim((string) ($in['text'] ?? ''))),
             'profile_photo' => $in['profile_photo'] ?? null,
             'photos' => array_values($in['photos'] ?? []),
             // Bij een herplaatser: heeft een nieuw thuis gevonden.

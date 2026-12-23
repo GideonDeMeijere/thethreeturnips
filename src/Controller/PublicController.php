@@ -47,7 +47,7 @@ final class PublicController
             'site' => $site,
             'title' => $title,
             'active' => $active,
-            'description' => $description !== '' ? $description : 'Kennel Of the Three Turnip\'s – fokker van dalmatiërs en whippets.',
+            'description' => $description !== '' ? $description : 'Kennel Of The Three Turnip\'s – fokker van dalmatiërs en whippets.',
             'ogImage' => $ogImage ?? '/assets/img/logo-delen.jpg',
         ];
         return Response::html($this->app->view()->render("public/$tpl", $vars, 'layout-public'));
@@ -206,7 +206,7 @@ final class PublicController
 
     private function contact(): Response
     {
-        return $this->page('contact', 'Contact', 'contact', [], 'Contactgegevens van Kennel Of the Three Turnip\'s.');
+        return $this->page('contact', 'Contact', 'contact', [], 'Contactgegevens van Kennel Of The Three Turnip\'s.');
     }
 
     public static function litterTitle(array $l): string

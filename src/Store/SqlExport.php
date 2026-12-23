@@ -19,7 +19,7 @@ final class SqlExport
         }
         ksort($docs);
         $out = [
-            "-- Kennel Of the Three Turnip's: inhoud voor MySQL/MariaDB",
+            "-- Kennel Of The Three Turnip's: inhoud voor MySQL/MariaDB",
             '-- Importeer in een lege database (bijv. via phpMyAdmin). Bestaande documenten met hetzelfde pad worden bijgewerkt.',
             '-- Het beheeraccount staat hier niet in: dat maakt de installatiepagina of php bin/set-password.php.',
             '-- De foto\'s horen in de map data/media (zie seed/media).',

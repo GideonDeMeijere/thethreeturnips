@@ -1,4 +1,4 @@
-# Kennel Of the Three Turnip's
+# Kennel Of The Three Turnip's
 # Alleen nodig als de HELE map in de webroot staat (bijvoorbeeld na uploaden via FTP).
 # Dan gaat elk verzoek naar de map public/; alles daarbuiten (config, data, src, .git, ...) is niet bereikbaar.
 # Staat de webroot al op public/, dan doet dit bestand niets.

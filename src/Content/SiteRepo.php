@@ -55,6 +55,8 @@ final class SiteRepo
         if (!is_string($raw['rehome']['text'] ?? null)) {
             $site['rehome']['text'] = self::textFile('herplaatsers');
         }
+        // Kennelnaam in de juiste schrijfwijze, ook in eerder opgeslagen teksten.
+        array_walk_recursive($site, function (&$v) { if (is_string($v)) { $v = DogRepo::spellKennel($v); } });
         return $site;
     }
 

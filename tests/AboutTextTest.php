@@ -40,7 +40,7 @@ function test_puppy_text_on_contact_page()
     assert_true(str_contains($html, '<h3>Over het ras &amp; gezondheid</h3>'), 'tussenkop');
     assert_true(str_contains($html, '<li><strong>Kennismaking staat voorop:</strong>'), 'opsomming');
     assert_true(str_contains($html, 'DIN-Fonds'));
-    assert_true(!str_contains($html, 'Of The Three'), 'spelling kennelnaam');
+    assert_true(str_contains($html, 'Of The Three Turnip&#039;s') && !str_contains($html, 'Of the Three Turnip'), 'spelling kennelnaam');
     $app->site()->save(['contact' => ['puppy_text' => 'Eigen tekst.']]);
     assert_same('Eigen tekst.', $app->site()->get()['contact']['puppy_text']);
 }
