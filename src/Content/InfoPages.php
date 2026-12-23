@@ -15,13 +15,17 @@ final class InfoPages
             'title' => 'Rasinformatie',
             'intro' => 'Wat voor honden zijn de dalmatiër en de whippet? Lees hier meer over hun karakter, verzorging, beweging en gezondheid.',
             'pages' => [
-                // Een ras is een pagina met tekst, met de gezondheidspagina's eronder.
-                'dalmatier' => ['title' => 'Dalmatiër', 'tab' => 'Over de dalmatiër', 'key' => 'dalmatier', 'file' => 'rasinfo-dalmatier',
+                // Per ras: de rasinformatie (de pagina zelf) en de gezondheid eronder.
+                'dalmatier' => ['title' => 'Dalmatiër', 'tab' => 'Rasinformatie', 'key' => 'dalmatier', 'file' => 'rasinfo-dalmatier',
                     'pages' => [
-                        'hd' => ['title' => 'HD', 'long' => 'HD (heupdysplasie)', 'key' => 'hd', 'file' => 'gezondheid-hd'],
-                        'doofheid' => ['title' => 'Doofheid', 'key' => 'doofheid', 'file' => 'gezondheid-doofheid'],
+                        'gezondheid' => ['title' => 'Gezondheid', 'long' => 'Gezondheid van de dalmatiër',
+                            'intro' => 'Bij de dalmatiër letten we vooral op de heupen (HD) en het gehoor (doofheid).',
+                            'pages' => [
+                                'hd' => ['title' => 'HD', 'long' => 'HD (heupdysplasie)', 'key' => 'hd', 'file' => 'gezondheid-hd'],
+                                'doofheid' => ['title' => 'Doofheid', 'key' => 'doofheid', 'file' => 'gezondheid-doofheid'],
+                            ]],
                     ]],
-                'whippet' => ['title' => 'Whippet', 'tab' => 'Over de whippet', 'key' => 'whippet', 'file' => 'rasinfo-whippet',
+                'whippet' => ['title' => 'Whippet', 'tab' => 'Rasinformatie', 'key' => 'whippet', 'file' => 'rasinfo-whippet',
                     'pages' => [
                         'gezondheid' => ['title' => 'Gezondheid', 'long' => 'Gezondheid van de whippet', 'key' => 'gezondheid_whippet', 'file' => 'gezondheid-whippet'],
                     ]],
@@ -32,12 +36,14 @@ final class InfoPages
     /** Oude adressen die nu ergens anders staan (Gezondheid was eerst een eigen menukop). */
     public const MOVED = [
         '/gezondheid' => '/rasinformatie',
-        '/gezondheid/dalmatier' => '/rasinformatie/dalmatier',
-        '/gezondheid/hd' => '/rasinformatie/dalmatier/hd',
-        '/gezondheid/doofheid' => '/rasinformatie/dalmatier/doofheid',
-        '/gezondheid/dalmatier/hd' => '/rasinformatie/dalmatier/hd',
-        '/gezondheid/dalmatier/doofheid' => '/rasinformatie/dalmatier/doofheid',
+        '/gezondheid/dalmatier' => '/rasinformatie/dalmatier/gezondheid',
+        '/gezondheid/hd' => '/rasinformatie/dalmatier/gezondheid/hd',
+        '/gezondheid/doofheid' => '/rasinformatie/dalmatier/gezondheid/doofheid',
+        '/gezondheid/dalmatier/hd' => '/rasinformatie/dalmatier/gezondheid/hd',
+        '/gezondheid/dalmatier/doofheid' => '/rasinformatie/dalmatier/gezondheid/doofheid',
         '/gezondheid/whippet' => '/rasinformatie/whippet/gezondheid',
+        '/rasinformatie/dalmatier/hd' => '/rasinformatie/dalmatier/gezondheid/hd',
+        '/rasinformatie/dalmatier/doofheid' => '/rasinformatie/dalmatier/gezondheid/doofheid',
     ];
 
     /**

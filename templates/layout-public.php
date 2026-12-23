@@ -6,8 +6,9 @@ $menu = ['home' => ['/', 'Home'], 'honden' => ['/honden', 'Onze honden'], 'neste
 $subs = ['honden' => [], 'over-ons' => ['/over-ons/herplaatsers' => 'Herplaatsers']];
 foreach (\Kennel\Content\Breeds::PAGES as $page => $breed) { $subs['honden']["/honden/$page"] = \Kennel\Content\Breeds::PLURAL[$breed]; }
 // Informatiepagina's; een diepere laag (HD en Doofheid onder Dalmatiër) klapt opzij uit.
+// Per ras klapt opzij uit: Rasinformatie (de pagina van het ras zelf) en Gezondheid.
 foreach (\Kennel\Content\InfoPages::nodes() as $u => $n) {
-    if ($n['depth'] === 1) { $subs[explode('/', $u)[1]][$u] = [$n['title'], []]; }
+    if ($n['depth'] === 1) { $subs[explode('/', $u)[1]][$u] = [$n['title'], isset($n['pages']) ? [$u => $n['tab'] ?? $n['title']] : []]; }
     if ($n['depth'] === 2) { $subs[explode('/', $u)[1]][$n['parent']][1][$u] = $n['title']; }
 }
 $c = $site['contact'] ?? [];
