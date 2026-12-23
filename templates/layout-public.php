@@ -65,7 +65,7 @@ $c = $site['contact'] ?? [];
       <h2>Lid van</h2>
       <div class="clubs">
         <a class="club" href="https://www.ncdh.nl/" rel="noopener"><img src="/assets/img/ncdh-logo.png" alt="" width="90" height="92" loading="lazy"><span>Nederlandse Club voor Dalmatische Honden</span></a>
-        <a class="club" href="https://nederlandsewhippetclub.nl/" rel="noopener"><span class="club-mark" aria-hidden="true">NWC</span><span>Nederlandse Whippet Club</span></a>
+        <a class="club" href="https://nederlandsewhippetclub.nl/" rel="noopener"><img class="club-square" src="/assets/img/nwc-logo.png" alt="" width="64" height="64" loading="lazy"><span>Nederlandse Whippet Club</span></a>
       </div>
     </div>
   </div>
