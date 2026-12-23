@@ -13,7 +13,7 @@ final class SiteRepo
         'about' => ['text' => '', 'photos' => []],
         'contact' => ['phone' => '', 'email' => '', 'place' => '', 'puppy_text' => ''],
         // Rasinformatie en gezondheid: één tekst per pagina (zie InfoPages).
-        'info' => ['dalmatier' => '', 'whippet' => '', 'hd' => '', 'doofheid' => ''],
+        'info' => ['dalmatier' => '', 'whippet' => '', 'hd' => '', 'doofheid' => '', 'gezondheid_whippet' => ''],
         'rehome' => ['text' => ''],
     ];
 
@@ -47,7 +47,7 @@ final class SiteRepo
             $site['contact']['place'] = self::PLACE;
         }
         // Nog nooit opgeslagen: de beginteksten uit src/Content/*.txt (een bewust leeg gemaakte tekst blijft leeg).
-        foreach (InfoPages::all() as $key => $page) {
+        foreach (InfoPages::texts() as $key => $page) {
             if (!is_string($raw['info'][$key] ?? null)) {
                 $site['info'][$key] = self::textFile($page['file']);
             }

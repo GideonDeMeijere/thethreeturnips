@@ -20,7 +20,13 @@ final class AdminDogsController extends AdminBase
     public function register(Router $r): void
     {
         $r->get('/beheer/honden', $this->guard(fn() => $this->index()));
-        $r->get('/beheer/herplaatsers', $this->guard(fn() => $this->render('admin/rehomes', ['dogs' => $this->app->dogs()->rehomes()], 'Herplaatsers')));
+        $r->get('/beheer/herplaatsers', $this->guard(fn() => $this->render('admin/rehomes',
+            ['dogs' => $this->app->dogs()->rehomes(), 'text' => $this->app->site()->get()['rehome']['text']], 'Herplaatsers')));
+        $r->post('/beheer/herplaatsers/tekst', $this->guard(function () {
+            $this->app->site()->save(['rehome' => ['text' => $this->post('rehome_text')]]);
+            $this->flash('✔ Tekst opgeslagen');
+            return Response::redirect('/beheer/herplaatsers');
+        }));
         $r->get('/beheer/honden/nieuw', $this->guard(fn() => $this->form(null, self::blank($_GET['ras'] ?? 'dalmatier', ($_GET['soort'] ?? '') === 'herplaatser'))));
         $r->post('/beheer/honden/nieuw', $this->guard(fn() => $this->create()));
         $r->get('/beheer/honden/{slug}', $this->guard(fn(array $p) => $this->edit($p['slug'])));

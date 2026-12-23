@@ -5,7 +5,11 @@ $menu = ['home' => ['/', 'Home'], 'honden' => ['/honden', 'Onze honden'], 'neste
 // Submenu's (bij aanwijzen); op de telefoon staan dezelfde pagina's als knoppen op de pagina zelf.
 $subs = ['honden' => [], 'over-ons' => ['/over-ons/herplaatsers' => 'Herplaatsers']];
 foreach (\Kennel\Content\Breeds::PAGES as $page => $breed) { $subs['honden']["/honden/$page"] = \Kennel\Content\Breeds::PLURAL[$breed]; }
-foreach (\Kennel\Content\InfoPages::SECTIONS as $section => $sec) { foreach ($sec['pages'] as $key => $p) { $subs[$section]["/$section/$key"] = $p['long'] ?? $p['title']; } }
+// Informatiepagina's; een diepere laag (HD en Doofheid onder Dalmatiër) klapt opzij uit.
+foreach (\Kennel\Content\InfoPages::nodes() as $u => $n) {
+    if ($n['depth'] === 1) { $subs[explode('/', $u)[1]][$u] = [$n['title'], []]; }
+    if ($n['depth'] === 2) { $subs[explode('/', $u)[1]][$n['parent']][1][$u] = $n['title']; }
+}
 $c = $site['contact'] ?? [];
 ?><!doctype html>
 <html lang="nl">
@@ -31,7 +35,7 @@ $c = $site['contact'] ?? [];
     <a class="logo" href="/" aria-label="Kennel Of the Three Turnip's, naar de voorpagina"><img src="/assets/img/logo-160.png" alt="" width="64" height="64"><span class="logo-txt" aria-hidden="true"><span class="logo-pre">Kennel</span><b>Of the Three Turnip's</b><span class="logo-tag">Dalmatiërs &amp; Whippets</span></span></a>
     <nav aria-label="Hoofdmenu">
       <?php foreach ($menu as $key => [$href, $label]): $link = '<a href="' . $href . '"' . ($active === $key ? ' class="on" aria-current="page"' : '') . '>' . e($label) . '</a>'; ?>
-      <?php if (isset($subs[$key])): ?><div class="has-sub"><?= $link ?><div class="sub"><?php foreach ($subs[$key] as $subHref => $subLabel): ?><a href="<?= e($subHref) ?>"><?= e($subLabel) ?></a><?php endforeach ?></div></div>
+      <?php if (isset($subs[$key])): ?><div class="has-sub"><?= $link ?><div class="sub"><?php foreach ($subs[$key] as $subHref => $subLabel): [$subText, $deeper] = is_array($subLabel) ? $subLabel : [$subLabel, []]; ?><?php if ($deeper): ?><div class="has-sub2"><a href="<?= e($subHref) ?>"><?= e($subText) ?></a><div class="sub2"><?php foreach ($deeper as $h2 => $t2): ?><a href="<?= e($h2) ?>"><?= e($t2) ?></a><?php endforeach ?></div></div><?php else: ?><a href="<?= e($subHref) ?>"><?= e($subText) ?></a><?php endif ?><?php endforeach ?></div></div>
       <?php else: ?><?= $link ?><?php endif ?>
       <?php endforeach ?>
     </nav>

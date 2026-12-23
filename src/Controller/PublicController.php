@@ -30,11 +30,11 @@ final class PublicController
         $r->get('/over-ons', fn() => $this->about());
         $r->get('/over-ons/herplaatsers', fn() => $this->rehomes());
         $r->get('/over-ons/herplaatsers/{slug}', fn(array $p) => $this->dog($p['slug'], true));
-        foreach (InfoPages::SECTIONS as $section => $sec) {
-            $r->get("/$section", fn() => $this->infoSection($section));
-            foreach (array_keys($sec['pages']) as $key) {
-                $r->get("/$section/$key", fn() => $this->info($key));
-            }
+        foreach (InfoPages::nodes() as $url => $node) {
+            $r->get($url, fn() => isset($node['pages']) ? $this->infoSection($url) : $this->info($url));
+        }
+        foreach (InfoPages::MOVED as $from => $to) {
+            $r->get($from, fn() => Response::redirect($to, 301));
         }
         $r->get('/contact', fn() => $this->contact());
     }
@@ -175,26 +175,33 @@ final class PublicController
         ], self::summary($site['rehome']['text']) ?: 'Honden die via ons een nieuw thuis zoeken.');
     }
 
-    /** Overzicht van Rasinformatie of Gezondheid: een kaart per pagina. */
-    private function infoSection(string $section): Response
+    /** Overzicht (Rasinformatie, Gezondheid, Gezondheid › Dalmatiër): een kaart per pagina. */
+    private function infoSection(string $url): Response
     {
-        $sec = InfoPages::SECTIONS[$section];
+        $node = InfoPages::nodes()[$url];
         $site = $this->app->site()->get();
-        $pages = [];
-        foreach ($sec['pages'] as $key => $page) {
-            // Samenvatting van de lopende tekst, zonder de tussenkoppen.
-            $pages[$key] = $page + ['summary' => self::summary((string) preg_replace('/^##.*$/m', '', $site['info'][$key]))];
+        $cards = [];
+        foreach (array_keys($node['pages']) as $slug) {
+            $child = InfoPages::nodes()["$url/$slug"];
+            // Samenvatting van de lopende tekst, zonder de tussenkoppen; bij een overzicht zijn eigen inleiding.
+            $summary = isset($child['key']) ? self::summary((string) preg_replace('/^##.*$/m', '', $site['info'][$child['key']])) : ($child['intro'] ?? '');
+            $cards[] = ['url' => $child['url'], 'title' => $child['long'], 'summary' => $summary];
         }
-        return $this->page('info-section', $sec['title'], $section, ['section' => $section, 'sec' => $sec, 'pages' => $pages], $sec['intro']);
+        return $this->page('info-section', $node['long'], self::infoMenu($url), ['node' => $node, 'cards' => $cards, 'tabs' => InfoPages::tabs($url)], $node['intro'] ?? '');
     }
 
-    private function info(string $key): Response
+    private function info(string $url): Response
     {
-        $page = InfoPages::all()[$key];
-        $sec = InfoPages::SECTIONS[$page['section']];
-        $text = $this->app->site()->get()['info'][$key];
-        return $this->page('info', $page['long'], $page['section'], ['key' => $key, 'page' => $page, 'sec' => $sec, 'text' => $text],
-            self::summary($text) ?: $page['long'] . ' – ' . $sec['title']);
+        $node = InfoPages::nodes()[$url];
+        $text = $this->app->site()->get()['info'][$node['key']];
+        return $this->page('info', $node['long'], self::infoMenu($url), ['node' => $node, 'text' => $text, 'tabs' => InfoPages::tabs($url)],
+            self::summary($text) ?: $node['long'] . ' – ' . reset($node['trail']));
+    }
+
+    /** Menu-item van een informatiepagina: het eerste deel van het adres. */
+    private static function infoMenu(string $url): string
+    {
+        return explode('/', $url)[1];
     }
 
     private function contact(): Response

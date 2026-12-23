@@ -65,6 +65,12 @@ nav.met-streep a:focus-visible{border-bottom-color:transparent}
 .has-sub:hover .sub,.has-sub:focus-within .sub{display:block}
 .has-sub .sub a{display:block;padding:9px 16px;border:0}
 .has-sub .sub a:hover{background:var(--bg)}
+/* Tweede laag (HD en Doofheid onder Dalmatiër): klapt rechts uit bij aanwijzen of met de Tab-toets. */
+.has-sub2{position:relative}
+.has-sub2>a::after{content:"›";float:right;margin-left:14px;color:var(--muted)}
+.has-sub .sub .sub2{display:none;position:absolute;left:100%;top:-8px;background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);padding:8px 0;min-width:150px}
+.has-sub2:hover>.sub2,.has-sub2:focus-within>.sub2{display:block}
+.has-sub2:hover>a{background:var(--bg)}
 .breed-tabs{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 28px}
 .breed-tabs a{font:600 1.05rem var(--font-head);color:var(--head);text-decoration:none;padding:10px 20px;border:2px solid var(--line);border-radius:999px;background:var(--white);border-bottom:2px solid var(--line)}
 .breed-tabs a:hover{border-color:var(--blue)}

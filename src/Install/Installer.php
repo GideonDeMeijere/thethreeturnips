@@ -244,7 +244,7 @@ final class Installer
                     'home' => ['intro' => '', 'hero' => null],
                     'about' => ['text' => '', 'photos' => []],
                     'contact' => ['phone' => '', 'email' => '', 'place' => '', 'puppy_text' => ''],
-                    'info' => array_fill_keys(array_keys(\Kennel\Content\InfoPages::all()), ''),
+                    'info' => array_fill_keys(array_keys(\Kennel\Content\InfoPages::texts()), ''),
                     'rehome' => ['text' => ''],
                 ]);
             } else {

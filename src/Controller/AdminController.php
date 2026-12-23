@@ -84,7 +84,7 @@ final class AdminController extends AdminBase
     private function infoTexts(): array
     {
         $out = [];
-        foreach (array_keys(\Kennel\Content\InfoPages::all()) as $key) {
+        foreach (array_keys(\Kennel\Content\InfoPages::texts()) as $key) {
             if (isset($_POST["info_$key"])) {
                 $out['info'][$key] = $this->post("info_$key");
             }

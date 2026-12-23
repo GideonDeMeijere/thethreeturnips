@@ -10,26 +10,34 @@ function test_info_pages_show_the_texts_from_the_word_file()
     foreach (['Rasinformatie', 'Gezondheid'] as $m) {
         assert_true(str_contains($home, ">$m</a>"), "menu $m");
     }
-    foreach (['/rasinformatie/dalmatier', '/rasinformatie/whippet', '/gezondheid/hd', '/gezondheid/doofheid', '/over-ons/herplaatsers'] as $href) {
+    foreach (['/rasinformatie/dalmatier', '/rasinformatie/whippet', '/gezondheid/dalmatier', '/gezondheid/dalmatier/hd', '/gezondheid/dalmatier/doofheid', '/gezondheid/whippet', '/over-ons/herplaatsers'] as $href) {
         assert_true(str_contains($home, 'href="' . $href . '"'), "submenu $href");
     }
-    $hd = $app->handle('GET', '/gezondheid/hd');
+    $hd = $app->handle('GET', '/gezondheid/dalmatier/hd');
     assert_same(200, $hd->status);
     assert_true(str_contains($hd->body, '<h1>HD (heupdysplasie)</h1>'));
     assert_true(str_contains($hd->body, '<h3>Het beoordelingspanel</h3>'), 'tussenkoppen');
     assert_true(str_contains($hd->body, 'Norbergwaarde'));
-    $doof = $app->handle('GET', '/gezondheid/doofheid')->body;
+    $doof = $app->handle('GET', '/gezondheid/dalmatier/doofheid')->body;
+    assert_true(str_contains($hd->body, '<a href="/gezondheid">Gezondheid</a> › <a href="/gezondheid/dalmatier">Dalmatiër</a> › HD'), 'kruimelpad');
     assert_true(str_contains($doof, 'Cochleaire doofheid bij Dalmatische Honden'));
     assert_true(str_contains($doof, 'BAER'));
     $dal = $app->handle('GET', '/rasinformatie/dalmatier')->body;
     assert_true(str_contains($dal, 'Oost-Indisch doof'));
-    assert_true(str_contains($dal, 'href="/gezondheid/doofheid"'), 'link naar de doofheidspagina');
+    assert_true(str_contains($dal, 'href="/gezondheid/dalmatier/doofheid"'), 'link naar de doofheidspagina');
     // Whippet heeft nog geen tekst.
-    assert_true(str_contains($app->handle('GET', '/rasinformatie/whippet')->body, 'Hier komt binnenkort meer informatie over de whippet.'));
+    assert_true(str_contains($app->handle('GET', '/rasinformatie/whippet')->body, 'Hier komt binnenkort meer informatie.'));
     // Overzichten met een kaart per pagina, samenvatting zonder tussenkop.
     $g = $app->handle('GET', '/gezondheid')->body;
-    assert_true(str_contains($g, '<h2>Doofheid</h2>') && str_contains($g, 'href="/gezondheid/hd"'));
-    assert_true(!str_contains($g, 'Wat is HD oftewel'), 'kop niet in samenvatting');
+    assert_true(str_contains($g, '<h2>Gezondheid van de dalmatiër</h2>') && str_contains($g, 'href="/gezondheid/whippet"'));
+    $gd = $app->handle('GET', '/gezondheid/dalmatier')->body;
+    assert_true(str_contains($gd, '<h2>Doofheid</h2>') && str_contains($gd, 'href="/gezondheid/dalmatier/hd"'));
+    assert_true(!str_contains($gd, 'Wat is HD oftewel'), 'kop niet in samenvatting');
+    assert_true(str_contains($app->handle('GET', '/gezondheid/whippet')->body, 'Hier komt binnenkort meer informatie.'));
+    // Oude adressen sturen door.
+    $old = $app->handle('GET', '/gezondheid/hd');
+    assert_same(301, $old->status);
+    assert_same('/gezondheid/dalmatier/hd', header_value($old, 'Location'));
     assert_same(200, $app->handle('GET', '/rasinformatie')->status);
     assert_same(404, $app->handle('GET', '/gezondheid/iets')->status);
 }
@@ -39,8 +47,11 @@ function test_info_texts_are_editable_and_can_be_emptied()
     $app = admin_app();
     admin_login();
     $page = $app->handle('GET', '/beheer/teksten')->body;
-    assert_true(str_contains($page, 'name="info_hd"') && str_contains($page, 'name="info_whippet"') && str_contains($page, 'name="rehome_text"'));
-    admin_post($app, '/beheer/teksten', ['intro' => 'Hoi', 'about' => 'Wij', 'info_whippet' => "## Karakter\nSnel en lief.", 'info_hd' => '', 'rehome_text' => 'Zoekt een thuis']);
+    assert_true(str_contains($page, 'name="info_hd"') && str_contains($page, 'name="info_whippet"') && str_contains($page, 'name="info_gezondheid_whippet"') && str_contains($page, 'Dalmatiër › HD (heupdysplasie)'));
+    admin_post($app, '/beheer/teksten', ['intro' => 'Hoi', 'about' => 'Wij', 'info_whippet' => "## Karakter\nSnel en lief.", 'info_hd' => '']);
+    admin_post($app, '/beheer/herplaatsers/tekst', ['rehome_text' => 'Zoekt een thuis']);
+    assert_true(str_contains($app->handle('GET', '/beheer/herplaatsers')->body, 'Zoekt een thuis</textarea>'));
+    assert_same(400, admin_post($app, '/beheer/herplaatsers/tekst', ['rehome_text' => 'x'], false)->status, 'zonder csrf');
     $site = $app->site()->get();
     assert_same("## Karakter\nSnel en lief.", $site['info']['whippet']);
     assert_same('', $site['info']['hd'], 'bewust leeg blijft leeg');
@@ -117,6 +128,6 @@ function test_rehome_dogs_work_like_dogs_under_about_us()
 function test_empty_install_has_empty_info_pages()
 {
     $app = public_app();
-    $app->store()->write('content/site.json', ['info' => ['dalmatier' => '', 'whippet' => '', 'hd' => '', 'doofheid' => ''], 'rehome' => ['text' => '']]);
-    assert_true(str_contains($app->handle('GET', '/gezondheid/hd')->body, 'Hier komt binnenkort meer informatie'));
+    $app->store()->write('content/site.json', ['info' => ['dalmatier' => '', 'whippet' => '', 'hd' => '', 'doofheid' => '', 'gezondheid_whippet' => ''], 'rehome' => ['text' => '']]);
+    assert_true(str_contains($app->handle('GET', '/gezondheid/dalmatier/hd')->body, 'Hier komt binnenkort meer informatie'));
 }
