@@ -1,4 +1,4 @@
-// Shrinks a photo in the browser before upload (max 2400px, JPEG), keeping it upright.
+// Shrinks a photo in the browser before upload (max 1600px = het formaat dat de site bewaart, JPEG), keeping it upright.
 export const READ_ERROR = 'Deze foto kan niet gelezen worden (misschien een iPhone-foto). Zet hem eerst om naar JPG.';
 
 async function decode(file) {
@@ -19,7 +19,7 @@ async function decode(file) {
   }
 }
 
-export async function resizeImage(file, max = 2400) {
+export async function resizeImage(file, max = 1600) {
   let src;
   try {
     src = await decode(file);
@@ -38,7 +38,7 @@ export async function resizeImage(file, max = 2400) {
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.drawImage(src, 0, 0, canvas.width, canvas.height);
   if (src.close) src.close();
-  const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.9));
+  const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.85));
   if (!blob) throw new Error(READ_ERROR);
   return blob;
 }

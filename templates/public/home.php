@@ -25,7 +25,7 @@ $cards = [
     </div>
     <div class="welcome-art">
       <?= $view->partial('public/_spots', ['size' => 'lg']) ?>
-      <img class="welcome-logo" src="/assets/img/logo.webp" alt="Logo van Kennel The Three Turnip's: een whippet en een dalmatiër" width="1000" height="1000" fetchpriority="high">
+      <img class="welcome-logo" src="/assets/img/logo.webp" alt="Logo van Kennel Of The Three Turnip's: een whippet en een dalmatiër, opgericht 22 november 1966" width="1000" height="1000" fetchpriority="high">
     </div>
   </div>
 </section>

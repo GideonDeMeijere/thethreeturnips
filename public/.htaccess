@@ -15,7 +15,11 @@ DirectoryIndex index.php
 </IfModule>
 
 <IfModule mod_headers.c>
-  <FilesMatch "\.(css|js|woff2|svg|png|jpg|webp|ico)$">
+  <FilesMatch "\.(woff2|svg|png|jpg|webp|ico)$">
     Header set Cache-Control "public, max-age=604800"
+  </FilesMatch>
+  # CSS en JS: de browser vraagt na elke wijziging aan de site meteen de nieuwe versie op.
+  <FilesMatch "\.(css|js)$">
+    Header set Cache-Control "no-cache"
   </FilesMatch>
 </IfModule>
