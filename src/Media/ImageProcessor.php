@@ -30,29 +30,44 @@ final class ImageProcessor
         if (filesize($srcPath) > self::MAX_BYTES) {
             throw new ImageRejected('Deze foto is te groot.');
         }
-        $mime = (new \finfo(FILEINFO_MIME_TYPE))->file($srcPath);
+        return $this->processBytes((string) file_get_contents($srcPath));
+    }
+
+    /**
+     * Zelfde als process(), maar vanuit het geheugen: geen tijdelijk bestand nodig.
+     * @return array{large:string, small:string, width:int, height:int}
+     */
+    public function processBytes(string $bytes): array
+    {
+        if ($bytes === '') {
+            throw new ImageRejected('Dit bestand is geen foto.');
+        }
+        if (strlen($bytes) > self::MAX_BYTES) {
+            throw new ImageRejected('Deze foto is te groot.');
+        }
+        $mime = (new \finfo(FILEINFO_MIME_TYPE))->buffer($bytes);
         if (!in_array($mime, self::MIMES, true)) {
             throw new ImageRejected('Dit bestand is geen foto.');
         }
-        $info = @getimagesize($srcPath);
+        $info = @getimagesizefromstring($bytes);
         if ($info === false || $info[0] < 1 || $info[1] < 1) {
             throw new ImageRejected('Dit bestand is geen foto.');
         }
         if ($info[0] * $info[1] > self::MAX_PIXELS) {
             throw new ImageRejected('Deze foto is te groot.');
         }
-        $rotate = $mime === 'image/jpeg' && $this->orientation($srcPath) !== 1;
+        $rotate = $mime === 'image/jpeg' && $this->orientation($bytes) !== 1;
         // A decoded bitmap needs ~5 bytes per pixel (+ a second copy when rotating) plus the large/small copies.
-        $need = (int) ($info[0] * $info[1] * 5 * ($rotate ? 2 : 1) + self::LARGE * self::LARGE * 5 + filesize($srcPath) + 4 * 1024 * 1024);
+        $need = (int) ($info[0] * $info[1] * 5 * ($rotate ? 2 : 1) + self::LARGE * self::LARGE * 5 + strlen($bytes) + 4 * 1024 * 1024);
         if ($need > $this->available()) {
             throw new ImageRejected('Deze foto is te groot.');
         }
-        $im = @imagecreatefromstring((string) file_get_contents($srcPath));
+        $im = @imagecreatefromstring($bytes);
         if ($im === false) {
             throw new ImageRejected('Deze foto kan niet gelezen worden.');
         }
         if ($mime === 'image/jpeg') {
-            $im = $this->applyOrientation($im, $srcPath);
+            $im = $this->applyOrientation($im, $bytes);
         }
         $large = $this->fit($im, self::LARGE);
         $small = $this->fit($im, self::SMALL);
@@ -60,12 +75,16 @@ final class ImageProcessor
         return $out;
     }
 
-    private function orientation(string $path): int
+    private function orientation(string $bytes): int
     {
         if (!function_exists('exif_read_data')) {
             return 1;
         }
-        $exif = @exif_read_data($path);
+        $stream = fopen('php://memory', 'r+b');
+        fwrite($stream, $bytes);
+        rewind($stream);
+        $exif = @exif_read_data($stream);
+        fclose($stream);
         return is_array($exif) ? (int) ($exif['Orientation'] ?? 1) : 1;
     }
 
@@ -90,9 +109,9 @@ final class ImageProcessor
         };
     }
 
-    private function applyOrientation(\GdImage $im, string $path): \GdImage
+    private function applyOrientation(\GdImage $im, string $bytes): \GdImage
     {
-        $o = $this->orientation($path);
+        $o = $this->orientation($bytes);
         $angle = match ($o) {
             3 => 180,
             6 => -90,

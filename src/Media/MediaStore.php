@@ -22,14 +22,32 @@ final class MediaStore
         if (!self::validKind($kind, $slug)) {
             throw new \InvalidArgumentException('Ongeldige map');
         }
-        $r = $this->processor->process($srcPath);
+        return $this->save($kind, $slug, $this->processor->process($srcPath));
+    }
+
+    /** Slaat een foto op die al in het geheugen staat (geen tijdelijk bestand nodig). */
+    public function storeBytes(string $kind, string $slug, string $bytes): string
+    {
+        if (!self::validKind($kind, $slug)) {
+            throw new \InvalidArgumentException('Ongeldige map');
+        }
+        return $this->save($kind, $slug, $this->processor->processBytes($bytes));
+    }
+
+    /** @param array{large:string, small:string} $r */
+    private function save(string $kind, string $slug, array $r): string
+    {
         $dir = $this->dir($kind, $slug);
-        if (!is_dir($dir)) {
-            mkdir($dir, 0775, true);
+        if (!is_dir($dir) && !@mkdir($dir, 0775, true) && !is_dir($dir)) {
+            error_log('Foto opslaan: kan map niet maken: ' . $dir);
+            throw new ImageRejected('De website mag de foto niet opslaan (map voor foto\'s is niet schrijfbaar op de hosting).');
         }
         $id = bin2hex(random_bytes(8));
-        file_put_contents("$dir/$id-l.jpg", $r['large'], LOCK_EX);
-        file_put_contents("$dir/$id-s.jpg", $r['small'], LOCK_EX);
+        if (@file_put_contents("$dir/$id-l.jpg", $r['large'], LOCK_EX) === false || @file_put_contents("$dir/$id-s.jpg", $r['small'], LOCK_EX) === false) {
+            @unlink("$dir/$id-l.jpg");
+            error_log('Foto opslaan: kan niet schrijven in ' . $dir);
+            throw new ImageRejected('De website mag de foto niet opslaan (map voor foto\'s is niet schrijfbaar op de hosting).');
+        }
         return $id;
     }
 
