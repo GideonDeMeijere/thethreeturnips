@@ -24,7 +24,7 @@ $c = $site['contact'] ?? [];
 <meta property="og:type" content="website">
 <?php if (!empty($ogImage)): ?><meta property="og:image" content="<?= e($base . $ogImage) ?>">
 <?php endif ?>
-<link rel="icon" href="/assets/img/logo-1966-160.png" type="image/png">
+<link rel="icon" href="/assets/img/logo-1966b-160.png" type="image/png">
 <link rel="preload" href="/assets/fonts/poppins-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/css/site.css">
 <script src="/assets/js/lightbox.js" defer></script>
@@ -33,7 +33,7 @@ $c = $site['contact'] ?? [];
 <a class="skip" href="#inhoud">Naar de inhoud</a>
 <header class="site-header">
   <div class="wrap">
-    <a class="logo" href="/" aria-label="Kennel Of The Three Turnip's, naar de voorpagina"><img src="/assets/img/logo-1966-160.png" alt="" width="64" height="64"><span class="logo-txt" aria-hidden="true"><span class="logo-pre">Kennel</span><b>Of The Three Turnip's</b><span class="logo-tag">Dalmatiërs &amp; Whippets</span></span></a>
+    <a class="logo" href="/" aria-label="Kennel Of The Three Turnip's, naar de voorpagina"><img src="/assets/img/logo-1966b-160.png" alt="" width="64" height="64"><span class="logo-txt" aria-hidden="true"><span class="logo-pre">Kennel</span><b>Of The Three Turnip's</b><span class="logo-tag">Dalmatiërs &amp; Whippets</span></span></a>
     <nav aria-label="Hoofdmenu">
       <?php foreach ($menu as $key => [$href, $label]): $link = '<a href="' . $href . '"' . ($active === $key ? ' class="on" aria-current="page"' : '') . '>' . e($label) . '</a>'; ?>
       <?php if (isset($subs[$key])): ?><div class="has-sub"><?= $link ?><div class="sub"><?php foreach ($subs[$key] as $subHref => $subLabel): [$subText, $deeper] = is_array($subLabel) ? $subLabel : [$subLabel, []]; ?><?php if ($deeper): ?><div class="has-sub2"><a href="<?= e($subHref) ?>"><?= e($subText) ?></a><div class="sub2"><?php foreach ($deeper as $h2 => $t2): ?><a href="<?= e($h2) ?>"><?= e($t2) ?></a><?php endforeach ?></div></div><?php else: ?><a href="<?= e($subHref) ?>"><?= e($subText) ?></a><?php endif ?><?php endforeach ?></div></div>

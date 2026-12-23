@@ -23,7 +23,7 @@ $cards = [
       </div>
     </div>
     <div class="welcome-art">
-      <img class="welcome-logo" src="/assets/img/logo-1966.webp" alt="Logo van Kennel Of The Three Turnip's: een whippet en een dalmatiër, opgericht 22 november 1966" width="1000" height="1000" fetchpriority="high">
+      <img class="welcome-logo" src="/assets/img/logo-1966b.webp" alt="Logo van Kennel Of The Three Turnip's: een whippet en een dalmatiër, opgericht 22 november 1966" width="1000" height="1000" fetchpriority="high">
     </div>
   </div>
 </section>

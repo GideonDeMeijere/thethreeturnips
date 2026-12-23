@@ -48,7 +48,7 @@ final class PublicController
             'title' => $title,
             'active' => $active,
             'description' => $description !== '' ? $description : 'Kennel Of The Three Turnip\'s – fokker van dalmatiërs en whippets.',
-            'ogImage' => $ogImage ?? '/assets/img/logo-1966-delen.jpg',
+            'ogImage' => $ogImage ?? '/assets/img/logo-1966b-delen.jpg',
         ];
         return Response::html($this->app->view()->render("public/$tpl", $vars, 'layout-public'));
     }

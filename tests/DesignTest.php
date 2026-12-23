@@ -161,10 +161,10 @@ function test_design_logo_in_header_and_welcome()
     $app = public_app();
     $app->site()->save(['home' => ['hero' => 'abcdefabcdefabcd']]);
     $b = $app->handle('GET', '/')->body;
-    assert_true(str_contains($b, '<img class="welcome-logo" src="/assets/img/logo-1966.webp"'), 'welkom toont altijd het logo');
+    assert_true(str_contains($b, '<img class="welcome-logo" src="/assets/img/logo-1966b.webp"'), 'welkom toont altijd het logo');
     assert_true(!str_contains($b, '/media/site/site/abcdefabcdefabcd'));
-    assert_true(str_contains($b, 'naar de voorpagina"><img src="/assets/img/logo-1966-160.png"'));
-    assert_true(str_contains($app->handle('GET', '/nesten')->body, '/assets/img/logo-1966-160.png'));
+    assert_true(str_contains($b, 'naar de voorpagina"><img src="/assets/img/logo-1966b-160.png"'));
+    assert_true(str_contains($app->handle('GET', '/nesten')->body, '/assets/img/logo-1966b-160.png'));
 }
 
 // De profielfoto van een hond scrolt gewoon mee met de pagina (niet blijven plakken).
