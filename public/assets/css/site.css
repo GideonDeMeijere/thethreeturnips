@@ -225,6 +225,11 @@ h3.year{font-size:1.3rem;color:var(--red);margin:1.2em 0 .7em}
 .site-footer a{color:var(--footer-text)}
 .site-footer .cols{display:grid;grid-template-columns:repeat(3,1fr);gap:30px}
 .site-footer .member img{background:#fff;border-radius:50%;padding:4px}
+.site-footer .clubs{display:flex;flex-direction:column;gap:14px}
+.site-footer .club{display:flex;align-items:center;gap:14px;text-decoration:none;font-weight:600;line-height:1.35}
+.site-footer .club:hover span:last-child{text-decoration:underline}
+.site-footer .club img{width:64px;height:auto;background:#fff;border-radius:50%;padding:3px;flex:none}
+.site-footer .club-mark{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:#fff;color:#14203A;font:700 1rem var(--font-head);letter-spacing:.04em;flex:none}
 .site-footer .copy{margin-top:36px;font-size:.9rem}
 
 /* Lightbox */

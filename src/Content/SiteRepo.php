@@ -26,6 +26,12 @@ final class SiteRepo
     private const OLD_PUPPY_PLACEHOLDER = '(voorbeeld) Bel of mail ons gerust.';
     public const PLACE = 'Lambertschaag (Noord-Holland)';
 
+    /** Zinnen uit eerdere beginteksten die nu ook de Nederlandse Whippet Club noemen; alleen als de zin nog precies zo in de tekst staat. */
+    private const UPDATED_SENTENCES = [
+        'Wij fokken via de Nederlandse Club voor Dalmatische Honden ([NCDH](https://www.ncdh.nl/)) en houden ons aan de reglementen en richtlijnen rondom fokkerij, gezondheid en nestinventarisatie.' => 'Onze dalmatiërs fokken wij via de Nederlandse Club voor Dalmatische Honden ([NCDH](https://www.ncdh.nl/)) en onze whippets via de [Nederlandse Whippet Club](https://nederlandsewhippetclub.nl/). We houden ons aan de reglementen en richtlijnen van beide clubs rondom fokkerij, gezondheid en nestinventarisatie.',
+        'We zijn lid van de [NCDH](https://www.ncdh.nl/).' => 'We zijn lid van de [NCDH](https://www.ncdh.nl/) en van de [Nederlandse Whippet Club](https://nederlandsewhippetclub.nl/), en fokken onze dalmatiërs en whippets volgens de richtlijnen van deze clubs.',
+    ];
+
     public function get(): array
     {
         return self::fill($this->store->read(self::FILE));
@@ -54,6 +60,9 @@ final class SiteRepo
         }
         if (!is_string($raw['rehome']['text'] ?? null)) {
             $site['rehome']['text'] = self::textFile('herplaatsers');
+        }
+        foreach (['about' => 'text', 'contact' => 'puppy_text'] as $group => $k) {
+            $site[$group][$k] = strtr($site[$group][$k], self::UPDATED_SENTENCES);
         }
         // Kennelnaam in de juiste schrijfwijze, ook in eerder opgeslagen teksten.
         array_walk_recursive($site, function (&$v) { if (is_string($v)) { $v = DogRepo::spellKennel($v); } });

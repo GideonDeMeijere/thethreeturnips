@@ -205,3 +205,18 @@ function test_kennel_name_is_spelled_of_the_three_turnips_everywhere()
     }
     assert_same('thethreeturnips.nl', \Kennel\Content\DogRepo::spellKennel('thethreeturnips.nl'));
 }
+
+function test_member_of_the_dutch_whippet_club_and_breeds_whippets_there()
+{
+    $app = public_app();
+    $home = $app->handle('GET', '/')->body;
+    assert_true(str_contains($home, 'href="https://nederlandsewhippetclub.nl/"') && str_contains($home, 'Nederlandse Whippet Club'), 'in de voet');
+    assert_true(str_contains($home, 'href="https://www.ncdh.nl/"'));
+    assert_true(str_contains($app->handle('GET', '/over-ons')->body, 'van de <a href="https://nederlandsewhippetclub.nl/"'));
+    assert_true(str_contains($app->handle('GET', '/contact')->body, 'onze whippets via de <a href="https://nederlandsewhippetclub.nl/"'));
+    // Al opgeslagen teksten met de oude zin krijgen de nieuwe; eigen teksten blijven staan.
+    $app->site()->save(['contact' => ['puppy_text' => "Hallo.\n\nWij fokken via de Nederlandse Club voor Dalmatische Honden ([NCDH](https://www.ncdh.nl/)) en houden ons aan de reglementen en richtlijnen rondom fokkerij, gezondheid en nestinventarisatie. Meer."]]);
+    assert_true(str_contains($app->site()->get()['contact']['puppy_text'], "Hallo.\n\nOnze dalmatiërs fokken wij via"));
+    $app->site()->save(['contact' => ['puppy_text' => 'Eigen tekst over de NCDH.']]);
+    assert_same('Eigen tekst over de NCDH.', $app->site()->get()['contact']['puppy_text']);
+}
