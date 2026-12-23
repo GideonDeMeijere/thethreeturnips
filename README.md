@@ -33,11 +33,15 @@ node tests/e2e/smoke.mjs     # browsertest: inloggen, foto's uploaden, lightbox 
 1. **PHP:** versie 8.1 of hoger, met de extensies `gd`, `fileinfo` en `zip`. `exif` is aanbevolen, zodat foto's rechtop blijven.
 2. **Git-koppeling:** koppel deze repository (branch `main`) in het hostingpaneel.
 3. **Documentroot:** laat de webroot van het domein wijzen naar de map **`public/`**. Kan dat niet, zie hieronder.
-4. **Configuratie:** maak op de server `config/config.php` aan (kopie van `config/config.example.php`):
-   - `data_dir`: bij voorkeur een map **buiten** de webroot, bijvoorbeeld `/home/<account>/kennel-data`.
-   - `base_url`: `https://www.thethreeturnips.nl`
-   - `force_https`: `true`
-5. **Wachtwoord:** stel het in via SSH met `php bin/set-password.php <gebruikersnaam>`. Is er geen SSH, maak de hash dan lokaal aan en zet hem in `config.php`.
+4. **Installeren:** open de website in de browser. Zolang hij nog niet is ingesteld, komt u vanzelf op **`/installeren`**:
+   - Open met het bestandsbeheer van de hosting (of via FTP) het bestand `data/state/installatiecode.txt` en neem de code over. Zo kan alleen wie de hosting beheert de site installeren. Na 10 foute pogingen moet u een kwartier wachten.
+   - Kies een gebruikersnaam en een wachtwoord (minstens 12 tekens) voor het beheer, het webadres en of de site altijd https gebruikt.
+   - Kies **"Beginnen met de huidige inhoud"** (de honden, nesten, foto's en teksten uit `seed/`) of **"Beginnen met een volledig lege site"**.
+   - De pagina schrijft `config/config.php` (staat niet in Git) en verdwijnt daarna. Kan de map `config/` niet worden beschreven, dan toont de pagina de tekst die u er zelf in zet.
+   - Staat er al inhoud in de datamap, dan blijft die altijd staan.
+5. **Bijwerken:** elke `git pull` van de hosting werkt de site bij. `config/config.php` en `data/` staan niet in Git en blijven dus staan. Gebruik nooit `git clean -x`: dat wist ook genegeerde bestanden, en daarmee de inhoud. Wilt u de inhoud buiten de Git-map, verander dan `data_dir` in `config/config.php` en verplaats de map `data/`.
+   - Een database (MySQL) is niet nodig: alle teksten staan als kleine bestanden in de datamap, naast de foto's.
+   - Wachtwoord vergeten? Via SSH: `php bin/set-password.php <gebruikersnaam>`. Of verwijder `config/config.php`; dan verschijnt de installatiepagina opnieuw (de inhoud blijft staan).
 6. **HTTPS:** zet Let's Encrypt aan **met automatisch vernieuwen**. Het oude certificaat was verlopen.
 7. **Back-up:** stel een wekelijkse cron-taak in (zie hieronder) en zorg dat de hosting zelf ook back-ups maakt van de `data_dir`.
 

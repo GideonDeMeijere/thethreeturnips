@@ -128,3 +128,12 @@ label.check input{width:26px;height:26px;margin:0;flex:none}
 .group-head .count{font-weight:400;color:var(--muted);font-size:1rem}
 .dog-row{display:flex;align-items:center;gap:16px}
 .dog-thumb{width:64px;height:64px;border-radius:50%;object-fit:cover;flex:none;border:2px solid var(--line);background:#EDEDED}
+/* Installatiepagina */
+.install-checks{list-style:none;padding:0;margin:0}
+.install-checks li{padding:6px 0;display:flex;gap:10px;align-items:baseline}
+.install-checks span{font-weight:700;width:1.2em;flex:none}
+.install-checks .ok span{color:var(--green)}
+.install-checks .warn span{color:#B07F00}
+.install-checks .bad span{color:var(--red)}
+.choice-list .check{align-items:flex-start}
+.install-config{width:100%;font:.9rem/1.5 ui-monospace,Consolas,monospace}

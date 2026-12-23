@@ -45,6 +45,7 @@ $c = $site['contact'] ?? [];
         <?php if (!empty($c['phone'])): ?><a href="<?= e(tel_href($c['phone'])) ?>"><?= e($c['phone']) ?></a><br><?php endif ?>
         <?php if (!empty($c['email'])): ?><a href="mailto:<?= e($c['email']) ?>"><?= e($c['email']) ?></a><br><?php endif ?>
         <?= e($c['place'] ?? '') ?>
+        <?php if (empty($c['phone']) && empty($c['email']) && empty($c['place'])): ?><a href="/contact">Naar de contactpagina</a><?php endif ?>
       </p>
     </div>
     <div>

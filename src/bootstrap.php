@@ -25,9 +25,7 @@ function kennel_config(): array
     if ($config !== null) {
         return $config;
     }
-    // KENNEL_CONFIG lets tests (and unusual hostings) point to another config file.
-    $env = getenv('KENNEL_CONFIG');
-    $file = is_string($env) && $env !== '' && is_file($env) ? $env : KENNEL_ROOT . '/config/config.php';
+    $file = kennel_config_file();
     if (!is_file($file)) {
         if (defined('KENNEL_TESTING') || PHP_SAPI === 'cli') {
             $file = KENNEL_ROOT . '/config/config.example.php';
@@ -38,6 +36,19 @@ function kennel_config(): array
     }
     $config = require $file;
     return $config;
+}
+
+/** Het instellingenbestand: config/config.php, of het pad in KENNEL_CONFIG (tests, bijzondere hostings). */
+function kennel_config_file(): string
+{
+    $env = getenv('KENNEL_CONFIG');
+    return is_string($env) && $env !== '' ? $env : KENNEL_ROOT . '/config/config.php';
+}
+
+/** Ingesteld? Zo niet, dan toont de site de installatiepagina (bijv. direct na een Git-koppeling). */
+function kennel_is_installed(): bool
+{
+    return is_file(kennel_config_file());
 }
 
 function e(?string $s): string
