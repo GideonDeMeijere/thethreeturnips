@@ -1,0 +1,5 @@
+# Foto's en andere bestanden van de website. Niet rechtstreeks bereikbaar: de website toont ze zelf.
+Require all denied
+<IfModule !mod_authz_core.c>
+  Deny from all
+</IfModule>

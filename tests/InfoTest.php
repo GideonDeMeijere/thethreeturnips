@@ -239,3 +239,27 @@ function test_photo_upload_as_text_needs_no_server_tmp_dir()
     assert_true(str_contains($r->body, '"ok":false') || $r->status >= 400);
     assert_same(1, count($app->dogs()->find($dog['slug'])['photos']));
 }
+
+function test_photos_go_to_uploads_folder_when_data_folder_is_not_writable()
+{
+    // Zoals op de Plesk-hosting: de datamap bestaat niet en kan niet gemaakt worden.
+    $blocker = tmp_dir() . '/geen-map';
+    file_put_contents($blocker, 'x');
+    $fallback = tmp_dir();
+    $app = new \Kennel\App(['data_dir' => "$blocker/data", 'fallback_files_dir' => $fallback, 'admin_user' => '', 'admin_password_hash' => '', 'base_url' => 'http://x', 'force_https' => false]);
+    assert_same($fallback, $app->filesDir());
+    $img = imagecreatetruecolor(300, 200);
+    ob_start(); imagejpeg($img); $jpg = ob_get_clean();
+    $id = $app->media()->storeBytes('dogs', 'pien', $jpg);
+    assert_true(is_file("$fallback/media/dogs/pien/$id-l.jpg") && is_file("$fallback/media/dogs/pien/$id-s.jpg"));
+    // Een schrijfbare datamap blijft gewoon de plek voor foto's.
+    $d = tmp_dir();
+    assert_same($d, (new \Kennel\App(['data_dir' => $d, 'fallback_files_dir' => $fallback] + $app->config))->filesDir());
+}
+
+function test_uploads_folder_ships_with_git_and_is_closed_to_visitors()
+{
+    $root = __DIR__ . '/..';
+    assert_true(str_contains((string) file_get_contents("$root/uploads/.htaccess"), 'Require all denied'));
+    assert_true(str_contains((string) file_get_contents("$root/uploads/.gitignore"), "*\n!.gitignore\n!.htaccess"));
+}

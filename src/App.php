@@ -33,6 +33,31 @@ final class App
         return rtrim((string) $this->config['data_dir'], '/');
     }
 
+    /**
+     * Map voor foto's, prullenbak en inlogtellers. Normaal de datamap. Kan de website daar niet
+     * schrijven (zoals op sommige Plesk-hostings, waar data/ niet bestaat of niet van de website is),
+     * dan de map uploads/ die met Git wordt meegeleverd, net als bij de Muggenburger-site.
+     */
+    public function filesDir(): string
+    {
+        if (isset($this->services['filesDir'])) {
+            return $this->services['filesDir'];
+        }
+        if (!empty($this->config['files_dir'])) {
+            return $this->services['filesDir'] = rtrim((string) $this->config['files_dir'], '/');
+        }
+        $data = $this->dataDir();
+        if (!is_dir($data)) {
+            @mkdir($data, 0775, true);
+        }
+        if (is_dir($data) && is_writable($data)) {
+            return $this->services['filesDir'] = $data;
+        }
+        $fallback = rtrim((string) ($this->config['fallback_files_dir'] ?? dirname(__DIR__) . '/uploads'), '/');
+        error_log("Datamap $data is niet schrijfbaar; foto's gaan naar $fallback");
+        return $this->services['filesDir'] = $fallback;
+    }
+
     /** Inhoud in MySQL als de configuratie 'db' heeft, anders als bestanden in de datamap. */
     public function store(): Store
     {
@@ -58,12 +83,12 @@ final class App
 
     public function media(): MediaStore
     {
-        return $this->services['media'] ??= new MediaStore($this->dataDir());
+        return $this->services['media'] ??= new MediaStore($this->filesDir());
     }
 
     public function trash(): Trash
     {
-        return $this->services['trash'] ??= new Trash($this->dataDir());
+        return $this->services['trash'] ??= new Trash($this->filesDir());
     }
 
     public function auth(): Auth
@@ -78,8 +103,8 @@ final class App
         }
         return $this->services['auth'] ??= new Auth(
             $config,
-            new RateLimiter($this->dataDir() . '/state/ratelimit.json'),
-            $this->dataDir() . '/state/auth.log'
+            new RateLimiter($this->filesDir() . '/state/ratelimit.json'),
+            $this->filesDir() . '/state/auth.log'
         );
     }
 

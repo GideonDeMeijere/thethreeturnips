@@ -42,6 +42,7 @@ node tests/e2e/smoke.mjs     # browsertest: inloggen, foto's uploaden, lightbox 
    - Kies **"Beginnen met de huidige inhoud"** (de honden, nesten, foto's en teksten uit `seed/`) of **"Beginnen met een volledig lege site"**.
    - De pagina schrijft `config/config.php` (staat niet in Git) en verdwijnt daarna. Kan de map `config/` niet worden beschreven, dan toont de pagina de tekst die u er zelf in zet.
    - Staat er al inhoud in de datamap, dan blijft die altijd staan.
+4b. **Foto's:** die komen in `data/media`. Kan de website niet in `data/` schrijven (bijvoorbeeld op Plesk als die map er niet is), dan gebruikt hij vanzelf de map `uploads/`, die met Git wordt meegeleverd. Die map is niet rechtstreeks bereikbaar voor bezoekers.
 5. **Bijwerken:** elke `git pull` van de hosting werkt de site bij. `config/config.php` en `data/` staan niet in Git en blijven dus staan. Gebruik nooit `git clean -x`: dat wist ook genegeerde bestanden, en daarmee de inhoud. Wilt u de inhoud buiten de Git-map, verander dan `data_dir` in `config/config.php` en verplaats de map `data/`.
    - Met MySQL staan de databasegegevens in `config/config.php` (alleen leesbaar voor de server, afgeschermd voor het web). Maak ook back-ups van de database via de hosting; de knop "Download back-up" in het beheer neemt de teksten uit de database mee.
    - Wachtwoord vergeten? Via SSH: `php bin/set-password.php <gebruikersnaam>` (werkt ook met MySQL). Of verwijder `config/config.php`; dan verschijnt de installatiepagina opnieuw (de inhoud blijft staan).
