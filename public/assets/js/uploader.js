@@ -1,5 +1,5 @@
 // "Foto's toevoegen": uploads photos one by one with a progress bar.
-import { resizeImage, toBase64 } from './resize.js';
+import { resizeImage, toBase64 } from './foto-verkleinen.js';
 import { photoDate } from './exif.js';
 
 const form = document.getElementById('uploader');

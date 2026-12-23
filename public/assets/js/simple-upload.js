@@ -1,5 +1,5 @@
 // Forms with data-upload="<url>": shrink each chosen photo in the browser, send them one by one, then reload.
-import { resizeImage, toBase64 } from './resize.js';
+import { resizeImage, toBase64 } from './foto-verkleinen.js';
 import { saveChanges } from './keep-changes.js';
 
 for (const form of document.querySelectorAll('form[data-upload]')) {

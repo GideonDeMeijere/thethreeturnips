@@ -7,9 +7,10 @@
 <title><?= e($title) ?> – Beheer – <?= e(KENNEL_NAME) ?></title>
 <link rel="icon" href="/assets/img/mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/css/admin.css">
-<script type="module" src="/assets/js/keep-changes.js"></script>
-<script type="module" src="/assets/js/simple-upload.js"></script>
-<?php foreach ($scripts ?? [] as $s): ?><script type="module" src="<?= e($s) ?>"></script>
+<?php $v = static fn(string $u): string => $u . '?v=' . substr((string) @md5_file(dirname(__DIR__) . '/public' . $u), 0, 8); ?>
+<script type="module" src="/assets/js/keep-changes.js"></script><!-- zonder ?v: simple-upload.js importeert hem ook, en het moet één en dezelfde module zijn -->
+<script type="module" src="<?= e($v('/assets/js/simple-upload.js')) ?>"></script>
+<?php foreach ($scripts ?? [] as $s): ?><script type="module" src="<?= e($v($s)) ?>"></script>
 <?php endforeach ?>
 </head>
 <body>
