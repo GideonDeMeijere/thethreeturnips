@@ -23,6 +23,8 @@ Open daarna http://127.0.0.1:8080 voor de site en http://127.0.0.1:8080/beheer v
 
 ## Tests
 
+De MySQL-tests draaien standaard op SQLite. Tegen een echte MySQL/MariaDB: zet `KENNEL_TEST_MYSQL_DSN` (bijv. `mysql:host=localhost;dbname=kennel_test`), `KENNEL_TEST_MYSQL_USER` en `KENNEL_TEST_MYSQL_PASS`.
+
 ```bash
 php tests/run.php            # alle PHP-tests (zonder afhankelijkheden)
 node tests/e2e/smoke.mjs     # browsertest: inloggen, foto's uploaden, lightbox (vereist Playwright)
@@ -36,12 +38,13 @@ node tests/e2e/smoke.mjs     # browsertest: inloggen, foto's uploaden, lightbox 
 4. **Installeren:** open de website in de browser. Zolang hij nog niet is ingesteld, komt u vanzelf op **`/installeren`**:
    - Open met het bestandsbeheer van de hosting (of via FTP) het bestand `data/state/installatiecode.txt` en neem de code over. Zo kan alleen wie de hosting beheert de site installeren. Na 10 foute pogingen moet u een kwartier wachten.
    - Kies een gebruikersnaam en een wachtwoord (minstens 12 tekens) voor het beheer, het webadres en of de site altijd https gebruikt.
+   - Kies de opslag: **MySQL** (aanbevolen als de hosting een database heeft) of **bestanden**. Maak voor MySQL eerst in het hostingpaneel een lege database met een eigen gebruiker. De site maakt zelf de tabellen `kennel_documents` (teksten, honden, nesten) en `kennel_users` (beheeraccount, wachtwoord alleen versleuteld). Foto's, de prullenbak, sessies en logboeken blijven in de map `data/`.
    - Kies **"Beginnen met de huidige inhoud"** (de honden, nesten, foto's en teksten uit `seed/`) of **"Beginnen met een volledig lege site"**.
    - De pagina schrijft `config/config.php` (staat niet in Git) en verdwijnt daarna. Kan de map `config/` niet worden beschreven, dan toont de pagina de tekst die u er zelf in zet.
    - Staat er al inhoud in de datamap, dan blijft die altijd staan.
 5. **Bijwerken:** elke `git pull` van de hosting werkt de site bij. `config/config.php` en `data/` staan niet in Git en blijven dus staan. Gebruik nooit `git clean -x`: dat wist ook genegeerde bestanden, en daarmee de inhoud. Wilt u de inhoud buiten de Git-map, verander dan `data_dir` in `config/config.php` en verplaats de map `data/`.
-   - Een database (MySQL) is niet nodig: alle teksten staan als kleine bestanden in de datamap, naast de foto's.
-   - Wachtwoord vergeten? Via SSH: `php bin/set-password.php <gebruikersnaam>`. Of verwijder `config/config.php`; dan verschijnt de installatiepagina opnieuw (de inhoud blijft staan).
+   - Met MySQL staan de databasegegevens in `config/config.php` (alleen leesbaar voor de server, afgeschermd voor het web). Maak ook back-ups van de database via de hosting; de knop "Download back-up" in het beheer neemt de teksten uit de database mee.
+   - Wachtwoord vergeten? Via SSH: `php bin/set-password.php <gebruikersnaam>` (werkt ook met MySQL). Of verwijder `config/config.php`; dan verschijnt de installatiepagina opnieuw (de inhoud blijft staan).
 6. **HTTPS:** zet Let's Encrypt aan **met automatisch vernieuwen**. Het oude certificaat was verlopen.
 7. **Back-up:** stel een wekelijkse cron-taak in (zie hieronder) en zorg dat de hosting zelf ook back-ups maakt van de `data_dir`.
 

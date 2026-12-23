@@ -7,7 +7,7 @@ use InvalidArgumentException;
 use RuntimeException;
 
 /** JSON files under a base directory: atomic writes, locked read-modify-write. */
-final class JsonStore
+final class JsonStore implements Store
 {
     public function __construct(private string $baseDir)
     {
@@ -87,6 +87,27 @@ final class JsonStore
         $path = $this->path($rel);
         @unlink($path);
         @unlink($path . '.lock');
+    }
+
+    /** Bij bestanden staat het document al in de datamap. */
+    public function detach(string $rel): void
+    {
+        $this->path($rel);
+    }
+
+    public function attach(string $rel): void
+    {
+        $this->path($rel);
+    }
+
+    public function all(): array
+    {
+        $out = [];
+        $root = rtrim($this->baseDir, '/');
+        foreach ([...(glob("$root/content/*.json") ?: []), ...(glob("$root/content/*/*.json") ?: [])] as $f) {
+            $out[substr($f, strlen($root) + 1)] = $this->read(substr($f, strlen($root) + 1));
+        }
+        return $out;
     }
 
     public function baseDir(): string

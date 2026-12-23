@@ -208,6 +208,7 @@ final class AdminDogsController extends AdminBase
     {
         $dog = $this->app->dogs()->find($slug);
         if ($dog) {
+            $this->app->store()->detach($this->app->dogs()->relPath($slug));
             $this->app->trash()->move('dog', $slug, [$this->app->dogs()->filePath($slug), $this->app->media()->dir('dogs', $slug)], ['title' => 'Hond: ' . $dog['call_name']]);
             @unlink($this->app->dogs()->filePath($slug) . '.lock');
             $this->flash('✔ ' . $dog['call_name'] . ' is verwijderd. U kunt dit 30 dagen terugzetten via de prullenbak.');

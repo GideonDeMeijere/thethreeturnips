@@ -38,7 +38,30 @@
   </fieldset>
 
   <fieldset>
-    <legend>4. Inhoud</legend>
+    <legend>4. Opslag</legend>
+    <div class="choice-list">
+      <label class="check"><input type="radio" name="storage" value="mysql"<?= $form['storage'] === 'mysql' ? ' checked' : '' ?>> <span><strong>MySQL-database</strong><br><span class="help">Teksten, honden, nesten en het beheeraccount staan in de database van de hosting. De foto's blijven in de map voor inhoud en foto's.</span></span></label>
+      <label class="check"><input type="radio" name="storage" value="bestanden"<?= $form['storage'] === 'bestanden' ? ' checked' : '' ?>> <span><strong>Bestanden</strong><br><span class="help">Alles als bestanden op de server, zonder database.</span></span></label>
+    </div>
+    <div class="db-fields">
+      <p class="help">Maak in het hostingpaneel een (lege) database met een eigen gebruiker en neem de gegevens hier over.</p>
+      <label for="db_host">Databaseserver</label>
+      <input id="db_host" name="db_host" value="<?= e($form['db_host']) ?>" spellcheck="false" autocapitalize="none">
+      <label for="db_port">Poort</label>
+      <input id="db_port" name="db_port" value="<?= e($form['db_port']) ?>" inputmode="numeric">
+      <label for="db_name">Naam van de database</label>
+      <input id="db_name" name="db_name" value="<?= e($form['db_name']) ?>" spellcheck="false" autocapitalize="none">
+      <label for="db_user">Gebruikersnaam van de database</label>
+      <input id="db_user" name="db_user" value="<?= e($form['db_user']) ?>" spellcheck="false" autocapitalize="none" autocomplete="off">
+      <label for="db_pass">Wachtwoord van de database</label>
+      <input id="db_pass" name="db_pass" type="password" autocomplete="new-password">
+      <label for="db_prefix">Voorvoegsel voor de tabellen</label>
+      <input id="db_prefix" name="db_prefix" value="<?= e($form['db_prefix']) ?>" spellcheck="false" autocapitalize="none">
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>5. Inhoud</legend>
     <div class="choice-list">
       <label class="check"><input type="radio" name="content" value="huidig"<?= $form['content'] !== 'leeg' ? ' checked' : '' ?>> <span><strong>Beginnen met de huidige inhoud</strong><br><span class="help">De honden, nesten, foto's en teksten van de testsite.</span></span></label>
       <label class="check"><input type="radio" name="content" value="leeg"<?= $form['content'] === 'leeg' ? ' checked' : '' ?>> <span><strong>Beginnen met een volledig lege site</strong><br><span class="help">Geen honden, nesten, foto's of teksten; alles vult u zelf in via het beheer.</span></span></label>

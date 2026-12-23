@@ -11,4 +11,7 @@ if ($app->dogs()->all() || $app->litters()->all(true)) {
     exit(1);
 }
 $n = Kennel\Seed::install($app->dataDir());
+if ($app->store() instanceof Kennel\Store\DbStore) {
+    $app->store()->importFiles(); // teksten, honden en nesten in MySQL; de foto's blijven in de datamap
+}
 echo "Standaardinhoud toegevoegd in " . $app->dataDir() . " ($n bestanden)\n";

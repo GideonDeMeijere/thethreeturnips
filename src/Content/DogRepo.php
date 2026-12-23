@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace Kennel\Content;
 
-use Kennel\Store\JsonStore;
+use Kennel\Store\Store;
 use Kennel\Util\Dates;
 use Kennel\Util\Slug;
 
@@ -11,7 +11,7 @@ final class DogRepo
 {
     private const DIR = 'content/dogs';
 
-    public function __construct(private JsonStore $store)
+    public function __construct(private Store $store)
     {
     }
 
@@ -87,6 +87,12 @@ final class DogRepo
             }
             return $d;
         });
+    }
+
+    /** Pad van het document in de opslag, bijv. content/dogs/saar.json. */
+    public function relPath(string $slug): string
+    {
+        return self::DIR . "/$slug.json";
     }
 
     public function filePath(string $slug): string

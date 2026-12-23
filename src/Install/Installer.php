@@ -6,7 +6,10 @@ namespace Kennel\Install;
 use Kennel\Auth\RateLimiter;
 use Kennel\Http\Response;
 use Kennel\Seed;
+use Kennel\Store\DbStore;
 use Kennel\Store\JsonStore;
+use Kennel\Store\Store;
+use PDOException;
 use Kennel\View\View;
 
 /**
@@ -27,6 +30,7 @@ final class Installer
         private string $root,
         private string $configFile,
         private string $dataDir,
+        private ?string $testDsn = null, // alleen voor de tests (SQLite in plaats van MySQL)
     ) {
         $this->root = realpath($root) ?: rtrim($root, '/');
         $this->dataDir = self::clean($dataDir);
@@ -57,9 +61,16 @@ final class Installer
                 $errors[] = 'De installatiecode klopt niet. Kijk nog eens in het bestand op de server.';
             } else {
                 $errors = $this->validate($form, (string) ($post['pass'] ?? ''), (string) ($post['pass2'] ?? ''));
+                $db = null;
+                if (!$errors && $form['storage'] === 'mysql') {
+                    [$db, $dbError] = $this->connect($form, (string) ($post['db_pass'] ?? ''));
+                    if ($dbError !== null) {
+                        $errors[] = $dbError;
+                    }
+                }
                 if (!$errors) {
                     $limiter->reset($ip);
-                    return $this->install($form, (string) $post['pass']);
+                    return $this->install($form, (string) $post['pass'], $db, (string) ($post['db_pass'] ?? ''));
                 }
             }
         }
@@ -117,6 +128,12 @@ final class Installer
             'base_url' => (self::isHttps($server) ? 'https' : 'http') . '://' . $host,
             'force_https' => self::isHttps($server),
             'content' => 'huidig',
+            'storage' => 'mysql',
+            'db_host' => 'localhost',
+            'db_port' => '3306',
+            'db_name' => '',
+            'db_user' => '',
+            'db_prefix' => 'kennel_',
         ];
     }
 
@@ -127,6 +144,12 @@ final class Installer
             'base_url' => rtrim(trim((string) ($post['base_url'] ?? $form['base_url'])), '/'),
             'force_https' => !empty($post['force_https']),
             'content' => ($post['content'] ?? '') === 'leeg' ? 'leeg' : 'huidig',
+            'storage' => ($post['storage'] ?? '') === 'bestanden' ? 'bestanden' : 'mysql',
+            'db_host' => trim((string) ($post['db_host'] ?? '')),
+            'db_port' => trim((string) ($post['db_port'] ?? '')),
+            'db_name' => trim((string) ($post['db_name'] ?? '')),
+            'db_user' => trim((string) ($post['db_user'] ?? '')),
+            'db_prefix' => trim((string) ($post['db_prefix'] ?? '')),
         ];
     }
 
@@ -152,30 +175,90 @@ final class Installer
         if (!$this->writableDir($this->dataDir)) {
             $errors[] = 'De map voor inhoud en foto\'s (' . $this->relative($this->dataDir) . ') is niet schrijfbaar.';
         }
+        if ($form['storage'] === 'mysql') {
+            if (!preg_match('/^[A-Za-z0-9.\-]{1,255}$/', $form['db_host'])) {
+                $errors[] = 'Vul de databaseserver in, bijvoorbeeld localhost.';
+            }
+            if (!preg_match('/^[0-9]{1,5}$/', $form['db_port']) || (int) $form['db_port'] < 1 || (int) $form['db_port'] > 65535) {
+                $errors[] = 'De poort van de database is een getal, meestal 3306.';
+            }
+            if (!preg_match('/^[A-Za-z0-9_\-]{1,64}$/', $form['db_name'])) {
+                $errors[] = 'Vul de naam van de database in (letters, cijfers, _ of -).';
+            }
+            if (!preg_match('/^[A-Za-z0-9_.\-@]{1,80}$/', $form['db_user'])) {
+                $errors[] = 'Vul de gebruikersnaam van de database in.';
+            }
+            if (!preg_match('/^[a-z][a-z0-9_]{0,20}$/', $form['db_prefix'])) {
+                $errors[] = 'Het voorvoegsel voor de tabellen bestaat uit kleine letters, cijfers of _ (bijvoorbeeld kennel_).';
+            }
+            if (!extension_loaded('pdo_mysql') && $this->testDsn === null) {
+                $errors[] = 'De PHP-extensie pdo_mysql ontbreekt op deze hosting. Zet hem aan in het hostingpaneel, of kies voor bestanden.';
+            }
+        }
         return $errors;
     }
 
-    private function install(array $form, string $pass): Response
+    private function dbSettings(array $form, string $pass): array
     {
-        // Inhoud: alleen als de datamap nog leeg is; bestaande inhoud blijft altijd staan.
-        $hadContent = is_file($this->dataDir . '/content/site.json') || glob($this->dataDir . '/content/*/*.json');
+        return [
+            'dsn' => $this->testDsn ?? sprintf('mysql:host=%s;port=%d;dbname=%s;charset=utf8mb4', $form['db_host'], (int) $form['db_port'], $form['db_name']),
+            'user' => $form['db_user'],
+            'pass' => $pass,
+            'prefix' => $form['db_prefix'],
+        ];
+    }
+
+    /** @return array{0:?DbStore,1:?string} verbinding, of een foutmelding in gewone woorden */
+    private function connect(array $form, string $pass): array
+    {
+        try {
+            $db = new DbStore($this->dbSettings($form, $pass), $this->dataDir);
+            $db->createTables();
+            return [$db, null];
+        } catch (PDOException $e) {
+            error_log('Installatie: databaseverbinding mislukt: ' . $e->getMessage());
+            $code = (string) ($e->errorInfo[1] ?? $e->getCode());
+            $why = match ($code) {
+                '1045' => 'de gebruikersnaam of het wachtwoord van de database klopt niet',
+                '1044', '1142' => 'deze databasegebruiker mag geen tabellen maken in deze database',
+                '1049' => 'deze database bestaat niet',
+                '2002', '2005' => 'de databaseserver is niet bereikbaar',
+                default => 'onbekende fout (' . preg_replace('/[^0-9A-Z]/', '', $code) . ')',
+            };
+            return [null, "Verbinding met de database lukt niet: $why. Controleer de gegevens in het hostingpaneel."];
+        }
+    }
+
+    private function install(array $form, string $pass, ?DbStore $db, string $dbPass): Response
+    {
+        $store = $db ?? new JsonStore($this->dataDir);
+        // Inhoud: alleen als er nog niets is; bestaande inhoud blijft altijd staan.
+        $hadFiles = is_file($this->dataDir . '/content/site.json') || glob($this->dataDir . '/content/*/*.json');
+        $hadContent = self::hasContent($store) || $hadFiles;
+        if ($db !== null && $hadFiles) {
+            $db->importFiles(); // eerder als bestanden opgeslagen inhoud gaat mee naar MySQL
+        }
         if (!$hadContent) {
             if ($form['content'] === 'leeg') {
-                (new JsonStore($this->dataDir))->write('content/site.json', [
+                $store->write('content/site.json', [
                     'home' => ['intro' => '', 'hero' => null],
                     'about' => ['text' => '', 'photos' => []],
                     'contact' => ['phone' => '', 'email' => '', 'place' => '', 'puppy_text' => ''],
                 ]);
             } else {
                 Seed::install($this->dataDir);
+                $db?->importFiles(); // teksten naar MySQL; de foto's blijven in de datamap
             }
         }
-        $config = $this->configCode([
-            'admin_user' => $form['user'],
-            'admin_password_hash' => password_hash($pass, defined('PASSWORD_ARGON2ID') ? PASSWORD_ARGON2ID : PASSWORD_BCRYPT),
-            'base_url' => $form['base_url'],
-            'force_https' => $form['force_https'],
-        ]);
+        $hash = password_hash($pass, defined('PASSWORD_ARGON2ID') ? PASSWORD_ARGON2ID : PASSWORD_BCRYPT);
+        $values = ['base_url' => $form['base_url'], 'force_https' => $form['force_https']];
+        if ($db !== null) {
+            $db->setAdmin($form['user'], $hash); // beheeraccount in de database
+            $values['db'] = $this->dbSettings($form, $dbPass);
+        } else {
+            $values = ['admin_user' => $form['user'], 'admin_password_hash' => $hash] + $values;
+        }
+        $config = $this->configCode($values);
         $written = $this->writeConfig($config);
         if ($written) {
             @unlink($this->dataDir . '/' . self::CODE_FILE);
@@ -188,7 +271,13 @@ final class Installer
             'configFile' => $this->relative($this->configFile),
             'kept' => (bool) $hadContent,
             'choice' => $form['content'],
+            'mysql' => $db !== null,
         ]);
+    }
+
+    private static function hasContent(Store $store): bool
+    {
+        return $store->read('content/site.json') !== [] || $store->list('content/dogs') || $store->list('content/litters');
     }
 
     /** PHP-code voor config/config.php; de datamap relatief aan de configmap als die in de site staat. */
@@ -241,6 +330,7 @@ final class Installer
             $c[] = [extension_loaded($ext), "PHP-extensie $ext ($why)"];
         }
         $c[] = [extension_loaded('exif') ? true : null, 'PHP-extensie exif (foto\'s rechtop zetten, aanbevolen)'];
+        $c[] = [extension_loaded('pdo_mysql') ? true : null, 'PHP-extensie pdo_mysql (nodig voor MySQL)'];
         $c[] = [$this->writableDir($this->dataDir), 'Map voor inhoud en foto\'s is schrijfbaar: ' . $this->relative($this->dataDir)];
         $cd = dirname($this->configFile);
         $c[] = [is_dir($cd) && is_writable($cd) ? true : null, 'Instellingen kunnen worden opgeslagen in ' . $this->relative($this->configFile)

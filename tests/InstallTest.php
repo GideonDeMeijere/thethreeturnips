@@ -17,7 +17,7 @@ function installer(): array
 function install_post(Installer $i, array $over = [], string $ip = '1.2.3.4'): \Kennel\Http\Response
 {
     $post = $over + ['code' => $i->code(), 'user' => 'anita', 'pass' => 'een-lang-wachtwoord', 'pass2' => 'een-lang-wachtwoord',
-        'base_url' => 'https://www.thethreeturnips.nl', 'force_https' => '1', 'content' => 'huidig'];
+        'base_url' => 'https://www.thethreeturnips.nl', 'force_https' => '1', 'content' => 'huidig', 'storage' => 'bestanden'];
     return $i->handle('POST', '/installeren', $post, ['REMOTE_ADDR' => $ip, 'HTTP_HOST' => 'www.thethreeturnips.nl', 'HTTPS' => 'on']);
 }
 

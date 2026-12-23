@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace Kennel\Content;
 
-use Kennel\Store\JsonStore;
+use Kennel\Store\Store;
 
 final class SiteRepo
 {
@@ -14,7 +14,7 @@ final class SiteRepo
         'contact' => ['phone' => '', 'email' => '', 'place' => '', 'puppy_text' => ''],
     ];
 
-    public function __construct(private JsonStore $store)
+    public function __construct(private Store $store)
     {
     }
 

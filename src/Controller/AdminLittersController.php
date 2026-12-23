@@ -172,6 +172,7 @@ final class AdminLittersController extends AdminBase
     {
         $l = $this->app->litters()->find($slug);
         if ($l) {
+            $this->app->store()->detach($this->app->litters()->relPath($slug));
             $this->app->trash()->move('litter', $slug, [$this->app->litters()->filePath($slug), $this->app->media()->dir('litters', $slug)], ['title' => 'Nest: ' . PublicController::litterTitle($l)]);
             @unlink($this->app->litters()->filePath($slug) . '.lock');
             $this->flash('✔ Het nest is verwijderd. U kunt dit 30 dagen terugzetten via de prullenbak.');
@@ -204,6 +205,11 @@ final class AdminLittersController extends AdminBase
         }
         try {
             $m = $this->app->trash()->restore($entry);
+            foreach ($m['files'] ?? [] as $rel) {
+                if (preg_match('#^content/[a-z]+/[a-z0-9-]+\.json$#', (string) $rel)) {
+                    $this->app->store()->attach((string) $rel); // terug in MySQL (bij bestanden: niets te doen)
+                }
+            }
         } catch (\RuntimeException) {
             $this->flash('Terugzetten lukt niet. Er staat al iets met dezelfde naam. Geef het nieuwe nest of de nieuwe hond eerst een andere naam, of verwijder die.');
             return Response::redirect('/beheer/prullenbak');

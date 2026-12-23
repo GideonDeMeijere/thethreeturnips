@@ -120,7 +120,7 @@ final class AdminController extends AdminBase
             return Response::redirect('/beheer');
         }
         $tmp = tempnam(sys_get_temp_dir(), 'ktb');
-        \Kennel\Backup::zip($this->app->dataDir(), $tmp);
+        \Kennel\Backup::zip($this->app->dataDir(), $tmp, false, $this->app->store());
         register_shutdown_function(static fn() => @unlink($tmp));
         return new Response(200, '', [
             'Content-Type: application/zip',

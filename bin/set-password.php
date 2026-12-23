@@ -34,8 +34,18 @@ if (!is_file($file)) {
     copy(__DIR__ . '/../config/config.example.php', $file);
 }
 $config = require $file;
+$hash = password_hash($p1, defined('PASSWORD_ARGON2ID') ? PASSWORD_ARGON2ID : PASSWORD_BCRYPT);
+if (!empty($config['db'])) {
+    // Met MySQL staat het beheeraccount in de database.
+    require_once __DIR__ . '/../src/bootstrap.php';
+    $db = new Kennel\Store\DbStore((array) $config['db'], (string) $config['data_dir']);
+    $db->createTables();
+    $db->setAdmin($user, $hash);
+    echo "Wachtwoord voor '$user' is ingesteld (in de database).\n";
+    exit(0);
+}
 $config['admin_user'] = $user;
-$config['admin_password_hash'] = password_hash($p1, defined('PASSWORD_ARGON2ID') ? PASSWORD_ARGON2ID : PASSWORD_BCRYPT);
+$config['admin_password_hash'] = $hash;
 $code = "<?php\n// Gegenereerd door bin/set-password.php. Staat NIET in Git.\nreturn " . var_export($config, true) . ";\n";
 file_put_contents($file, $code, LOCK_EX);
 @chmod($file, 0640);

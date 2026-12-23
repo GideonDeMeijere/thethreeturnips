@@ -13,7 +13,9 @@ use Kennel\Controller\MediaController;
 use Kennel\Http\Response;
 use Kennel\Http\Router;
 use Kennel\Media\MediaStore;
+use Kennel\Store\DbStore;
 use Kennel\Store\JsonStore;
+use Kennel\Store\Store;
 use Kennel\View\View;
 
 /** Small service container + request entry point. */
@@ -31,9 +33,12 @@ final class App
         return rtrim((string) $this->config['data_dir'], '/');
     }
 
-    public function store(): JsonStore
+    /** Inhoud in MySQL als de configuratie 'db' heeft, anders als bestanden in de datamap. */
+    public function store(): Store
     {
-        return $this->services['store'] ??= new JsonStore($this->dataDir());
+        return $this->services['store'] ??= !empty($this->config['db'])
+            ? new DbStore((array) $this->config['db'], $this->dataDir())
+            : new JsonStore($this->dataDir());
     }
 
     public function site(): SiteRepo
@@ -63,8 +68,16 @@ final class App
 
     public function auth(): Auth
     {
+        $config = $this->config;
+        $store = $this->store();
+        if ($store instanceof DbStore) {
+            // Met MySQL staat het beheeraccount in de database, niet in config.php.
+            $admin = $store->admin();
+            $config['admin_user'] = $admin['user'] ?? '';
+            $config['admin_password_hash'] = $admin['hash'] ?? '';
+        }
         return $this->services['auth'] ??= new Auth(
-            $this->config,
+            $config,
             new RateLimiter($this->dataDir() . '/state/ratelimit.json'),
             $this->dataDir() . '/state/auth.log'
         );

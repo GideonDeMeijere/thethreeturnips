@@ -3,13 +3,15 @@ declare(strict_types=1);
 
 namespace Kennel;
 
+use Kennel\Store\DbStore;
+use Kennel\Store\Store;
 use RuntimeException;
 use ZipArchive;
 
 final class Backup
 {
     /** Zips the data dir (without backups/, state/ and lock files). $textsOnly skips media/ and trash/. */
-    public static function zip(string $dataDir, string $target, bool $textsOnly = false): void
+    public static function zip(string $dataDir, string $target, bool $textsOnly = false, ?Store $store = null): void
     {
         if (!class_exists(ZipArchive::class)) {
             throw new RuntimeException('zip-extensie ontbreekt');
@@ -38,11 +40,17 @@ final class Backup
                 $z->setCompressionName($rel, ZipArchive::CM_STORE);
             }
         }
+        if ($store instanceof DbStore) {
+            // De teksten staan in MySQL: als dezelfde bestanden in de back-up, zodat hij er hetzelfde uitziet.
+            foreach ($store->all() as $rel => $data) {
+                $z->addFromString($rel, (string) json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+            }
+        }
         $z->close();
     }
 
     /** Writes a backup into data/backups and keeps only the newest $keep. Returns the path. */
-    public static function rotate(string $dataDir, int $keep = 8, ?string $name = null, bool $textsOnly = false): string
+    public static function rotate(string $dataDir, int $keep = 8, ?string $name = null, bool $textsOnly = false, ?Store $store = null): string
     {
         $dir = rtrim($dataDir, '/') . '/backups';
         if (!is_dir($dir)) {
@@ -50,7 +58,7 @@ final class Backup
         }
         $name ??= 'threeturnips-backup-' . date('Y-m-d-His') . ($textsOnly ? '-teksten' : '');
         $path = "$dir/$name.zip";
-        self::zip($dataDir, $path, $textsOnly);
+        self::zip($dataDir, $path, $textsOnly, $store);
         $all = glob("$dir/*.zip") ?: [];
         usort($all, fn($a, $b) => filemtime($b) <=> filemtime($a) ?: strcmp($b, $a));
         foreach (array_slice($all, $keep) as $old) {
