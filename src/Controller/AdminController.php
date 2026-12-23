@@ -25,6 +25,7 @@ final class AdminController extends AdminBase
         $r->post('/beheer/teksten/hero', $this->guard(fn() => $this->uploadSite('hero')));
         $r->post('/beheer/teksten/fotos', $this->guard(fn() => $this->uploadSite('about')));
         $r->get('/beheer/backup', $this->guard(fn() => $this->backup()));
+        $r->get('/beheer/controle', $this->guard(fn() => $this->render('admin/check', ['checks' => $this->systemChecks()], 'Controle')));
         $r->post('/beheer/teksten/foto/{id}/verwijder', $this->guard(fn(array $p) => $this->removeAboutPhoto($p['id'])));
     }
 
@@ -55,6 +56,43 @@ final class AdminController extends AdminBase
     {
         $this->app->auth()->logout();
         return Response::redirect('/beheer/inloggen');
+    }
+
+    /**
+     * Wat de hosting toestaat voor foto's: zo is te zien waarom uploaden misgaat.
+     * @return array<int, array{0:string, 1:bool, 2:string}> [onderdeel, in orde, uitleg]
+     */
+    private function systemChecks(): array
+    {
+        $data = $this->app->dataDir();
+        $files = $this->app->filesDir();
+        $out = [];
+        $out[] = ['PHP-versie', PHP_VERSION_ID >= 80100, PHP_VERSION];
+        $out[] = ['Fotobewerking (GD)', function_exists('imagecreatefromstring') && function_exists('imagejpeg'), function_exists('gd_info') ? (string) (gd_info()['GD Version'] ?? 'aanwezig') : 'ontbreekt: zet in Plesk bij PHP-instellingen de extensie "gd" aan'];
+        $out[] = ['Datamap', is_dir($data) && is_writable($data), $data . (is_dir($data) ? (is_writable($data) ? ' (schrijfbaar)' : ' (niet schrijfbaar)') : ' (bestaat niet)')];
+        $out[] = ['Map voor foto\'s', is_dir($files) && is_writable($files), $files . (is_dir($files) ? (is_writable($files) ? ' (schrijfbaar)' : ' (niet schrijfbaar)') : ' (bestaat niet)')];
+        foreach (['memory_limit', 'post_max_size', 'upload_max_filesize', 'open_basedir'] as $k) {
+            $out[] = [$k, true, (string) ini_get($k) ?: '(niet ingesteld)'];
+        }
+        // Echte proef: een kleine foto maken, opslaan en weer weghalen.
+        try {
+            if (!function_exists('imagecreatetruecolor')) {
+                throw new \RuntimeException('GD ontbreekt');
+            }
+            $im = imagecreatetruecolor(40, 30);
+            ob_start();
+            imagejpeg($im);
+            $jpg = (string) ob_get_clean();
+            $id = $this->app->media()->storeBytes('site', 'proef', $jpg);
+            $dir = $this->app->media()->dir('site', 'proef');
+            @unlink("$dir/$id-l.jpg");
+            @unlink("$dir/$id-s.jpg");
+            @rmdir($dir);
+            $out[] = ['Proeffoto opslaan', true, 'gelukt'];
+        } catch (\Throwable $e) {
+            $out[] = ['Proeffoto opslaan', false, $e->getMessage()];
+        }
+        return $out;
     }
 
     private function dashboard(): Response

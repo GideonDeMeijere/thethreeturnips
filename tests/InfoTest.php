@@ -263,3 +263,13 @@ function test_uploads_folder_ships_with_git_and_is_closed_to_visitors()
     assert_true(str_contains((string) file_get_contents("$root/uploads/.htaccess"), 'Require all denied'));
     assert_true(str_contains((string) file_get_contents("$root/uploads/.gitignore"), "*\n!.gitignore\n!.htaccess"));
 }
+
+function test_admin_check_page_shows_whether_photos_can_be_stored()
+{
+    $app = admin_app();
+    admin_login();
+    $b = $app->handle('GET', '/beheer/controle')->body;
+    assert_true(str_contains($b, 'Controle van de hosting') && str_contains($b, '✔ Proeffoto opslaan'), $b);
+    assert_same([], glob($app->filesDir() . '/media/site/proef/*') ?: []);
+    assert_true(str_contains($app->handle('GET', '/beheer')->body, 'href="/beheer/controle"'));
+}

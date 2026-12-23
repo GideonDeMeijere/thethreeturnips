@@ -12,6 +12,7 @@
 <div class="small-links">
   <a href="/beheer/prullenbak">Prullenbak</a> ·
   <a href="/beheer/backup">Download back-up</a> ·
+  <a href="/beheer/controle">Controle hosting</a> ·
   <a href="/" target="_blank" rel="noopener">Bekijk de website</a> ·
   <form method="post" action="/beheer/uitloggen" class="inline"><?= Csrf::field() ?><button type="submit" class="linkbtn">Uitloggen</button></form>
 </div>
