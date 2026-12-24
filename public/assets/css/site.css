@@ -277,6 +277,21 @@ h3.year{font-size:1.3rem;color:var(--red);margin:1.2em 0 .7em}
   .slider-count{display:block}
 }
 
+/* Pagina niet gevonden (dalmatiër in de kuil) en storing (whippet in de mand) */
+.oeps{background:var(--white)}
+.oeps-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);align-items:center;gap:clamp(24px,4vw,56px)}
+.oeps .oeps-in{padding-top:56px;padding-bottom:64px}
+.oeps-txt h1{margin-bottom:0}
+.oeps-txt .bar{margin:12px 0 20px}
+.oeps-lead{font-size:1.2rem;line-height:1.55;font-weight:500;color:var(--head)}
+.oeps-txt .actions{margin-top:26px}
+.oeps-art{display:block;width:100%;height:auto;overflow:visible}
+@media (max-width:860px){
+  .oeps-in{grid-template-columns:1fr;gap:14px}
+  .oeps .oeps-in{padding-top:26px;padding-bottom:44px}
+  .oeps-art{order:-1;max-width:460px;margin:0 auto}
+}
+
 /* Beweging: rustig en alleen waar het iets laat zien. Met "minder beweging" staat alles stil. */
 @media (prefers-reduced-motion:no-preference){
   html{scroll-behavior:smooth}
@@ -313,6 +328,22 @@ h3.year{font-size:1.3rem;color:var(--red);margin:1.2em 0 .7em}
   .jump:hover .jump-icon{animation:kwispel .6s ease-in-out}
   @keyframes kwispel{25%{transform:rotate(-8deg)}55%{transform:rotate(6deg)}80%{transform:rotate(-2deg)}}
   .jump h3{transition:color .2s}
+
+  /* Niet gevonden: de hond komt één keer uit de kuil en houdt zijn kop scheef; daarna knippert hij alleen af en toe */
+  .oeps-hond{animation:kuil-uit .75s .25s cubic-bezier(.3,1.35,.5,1) both}
+  .oeps-poten{animation:poten .3s .7s ease-out both}
+  .oeps-kop{transform-origin:440px 700px;animation:kop-scheef 2.6s 1.3s ease-in-out both}
+  .oeps-ogen{transform-origin:425px 295px;animation:knipper 5s 4s infinite}
+  @keyframes kuil-uit{from{transform:translateY(290px)}}
+  @keyframes poten{from{opacity:0;transform:translateY(14px)}}
+  @keyframes kop-scheef{0%,100%{transform:none}18%,72%{transform:rotate(7deg)}}
+  @keyframes knipper{0%,94%,100%{transform:none}97%{transform:scaleY(.1)}}
+  /* Storing: de whippet komt één keer overeind in zijn mand, houdt zijn kop even scheef en knippert daarna af en toe */
+  .oeps-whippet{animation:overeind .9s .25s cubic-bezier(.2,.8,.3,1) both}
+  .oeps-kopw{transform-origin:450px 780px;animation:kop-scheef-w 2.6s 1.4s ease-in-out both}
+  .oeps-ogenw{transform-origin:510px 358px;animation:knipper 5s 4.2s infinite}
+  @keyframes overeind{from{transform:translateY(190px)}}
+  @keyframes kop-scheef-w{0%,100%{transform:none}18%,72%{transform:rotate(-6deg)}}
 
   /* Knoppen reageren op aanraken */
   .btn{transition:background-color .2s,box-shadow .2s,transform .12s}

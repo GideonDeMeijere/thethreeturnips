@@ -26,11 +26,14 @@ final class HttpsRedirect
         return 'https://' . $host . $path;
     }
 
-    /** Foutpagina zonder inline stijl (die blokkeert de Content-Security-Policy). */
+    /**
+     * Foutpagina ("De website ligt even in de mand"). Een vast bestand, zonder database of instellingen: die
+     * kunnen juist de oorzaak zijn. Geen inline stijl, want die blokkeert de Content-Security-Policy.
+     */
     public static function errorPage(): string
     {
-        return '<!doctype html><html lang="nl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
-            . '<title>Fout</title><link rel="stylesheet" href="/assets/css/site.css">'
-            . '<main class="wrap"><h1>Er ging iets mis</h1><p>Er ging iets mis. Probeer het later opnieuw.</p><p><a href="/">Naar de voorpagina</a></p></main></html>';
+        $page = @file_get_contents(__DIR__ . '/../../templates/public/storing.html');
+        return is_string($page) && $page !== '' ? $page
+            : '<!doctype html><html lang="nl"><meta charset="utf-8"><title>Fout</title><h1>Er ging iets mis</h1><p>Probeer het later opnieuw.</p></html>';
     }
 }

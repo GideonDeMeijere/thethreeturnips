@@ -198,3 +198,14 @@ function test_security_anonymous_sessions_are_removed_after_a_day()
     assert_same('ok', $a->attempt('oma', 'geheim-123', '1.2.3.4'));
     assert_same(['sess_anoniem-nieuw', 'sess_ingelogd-oud'], array_map('basename', glob("$d/state/sessions/*")));
 }
+
+// Beide foutpagina's: de tekening staat erin, een weg terug, en niets wat de Content-Security-Policy blokkeert.
+function test_error_pages_have_drawing_and_way_back()
+{
+    $missing = admin_app()->handle('GET', '/bestaat-niet');
+    assert_same(404, $missing->status);
+    foreach ([$missing->body, HttpsRedirect::errorPage()] as $html) {
+        assert_true(str_contains($html, 'class="oeps-art"') && str_contains($html, 'Naar de voorpagina'));
+        assert_true(!str_contains($html, 'style=') && !str_contains($html, '<style'));
+    }
+}
