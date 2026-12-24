@@ -1,6 +1,12 @@
 <?php
 declare(strict_types=1);
 
+// Technische meldingen horen in het foutenlogboek, nooit op de site. In dat logboek komen geen
+// waarden van functies te staan (daar kan een wachtwoord tussen zitten), en de PHP-versie blijft binnen.
+ini_set('display_errors', '0');
+ini_set('zend.exception_ignore_args', '1');
+header_remove('X-Powered-By');
+
 require __DIR__ . '/../src/bootstrap.php';
 
 use Kennel\App;

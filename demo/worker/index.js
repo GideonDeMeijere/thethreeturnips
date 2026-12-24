@@ -18,21 +18,20 @@ export class Store extends DurableObject {
     );
     ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS fails (ip TEXT PRIMARY KEY, count INTEGER NOT NULL, since INTEGER NOT NULL)');
   }
-  // Aantal foute wachtwoordpogingen van dit adres binnen het venster.
-  failCount(ip) {
+  // Eén wachtwoordpoging van dit adres: 'ok', 'fout' of 'geblokkeerd'. Tellen en beslissen gebeurt hier in
+  // één stap; zo komt niemand met veel pogingen tegelijk langs de grens. Is het adres geblokkeerd, dan
+  // telt ook het goede wachtwoord niet (anders verraadt het antwoord dat het klopte).
+  attempt(ip, correct) {
     const now = Date.now();
     this.ctx.storage.sql.exec('DELETE FROM fails WHERE since < ?', now - FAIL_WINDOW_MS);
     const rows = this.ctx.storage.sql.exec('SELECT count FROM fails WHERE ip = ?', ip).toArray();
-    return rows.length ? rows[0].count : 0;
-  }
-  addFail(ip) {
+    if (rows.length && rows[0].count >= MAX_FAILS) return 'geblokkeerd';
+    if (correct) return 'ok';
     this.ctx.storage.sql.exec(
       'INSERT INTO fails (ip, count, since) VALUES (?, 1, ?) ON CONFLICT(ip) DO UPDATE SET count = count + 1',
-      ip, Date.now()
+      ip, now
     );
-  }
-  clearFails(ip) {
-    this.ctx.storage.sql.exec('DELETE FROM fails WHERE ip = ?', ip);
+    return 'fout';
   }
   list() {
     return this.ctx.storage.sql.exec('SELECT path, size, updated FROM files ORDER BY path').toArray();
@@ -74,25 +73,35 @@ function toBase64(buf) {
   return btoa(s);
 }
 
+// Waar we pogingen op tellen: het IPv4-adres, of het /64-netwerk bij IPv6 (één aansluiting heeft daar ontelbaar veel adressen).
+export function ipKey(ip) {
+  if (!ip.includes(':')) return ip;
+  const [head, tail] = ip.split('::');
+  const groups = head.split(':').filter(Boolean);
+  if (tail !== undefined) {
+    const end = tail.split(':').filter(Boolean);
+    while (groups.length + end.length < 8) groups.push('0');
+    groups.push(...end);
+  }
+  return groups.slice(0, 4).map((g) => parseInt(g, 16).toString(16)).join(':') + '::/64';
+}
+
 // null = toegestaan; anders een Response met de reden (401 fout wachtwoord, 429 te veel pogingen).
 async function allowedToWrite(request, env, store) {
   const secret = env.DEMO_WRITE_PASSWORD || '';
   if (!secret) return text('Opslaan staat uit: er is nog geen testwachtwoord ingesteld (DEMO_WRITE_PASSWORD).', 401);
-  const ip = request.headers.get('cf-connecting-ip') || 'onbekend';
-  if ((await store.failCount(ip)) >= MAX_FAILS) {
-    return text('Te vaak een verkeerd testwachtwoord. Probeer het over een kwartier opnieuw.', 429);
-  }
+  const ip = ipKey(request.headers.get('cf-connecting-ip') || 'onbekend');
   const given = request.headers.get('x-demo-wachtwoord') || '';
   const enc = new TextEncoder();
   const [a, b] = await Promise.all([
     crypto.subtle.digest('SHA-256', enc.encode(given)),
     crypto.subtle.digest('SHA-256', enc.encode(secret)),
   ]);
-  if (crypto.subtle.timingSafeEqual(a, b)) {
-    return null;
-  }
-  await store.addFail(ip);
-  return text('Verkeerd testwachtwoord.', 401);
+  const result = await store.attempt(ip, crypto.subtle.timingSafeEqual(a, b));
+  if (result === 'ok') return null;
+  return result === 'geblokkeerd'
+    ? text('Te vaak een verkeerd testwachtwoord. Probeer het over een kwartier opnieuw.', 429)
+    : text('Verkeerd testwachtwoord.', 401);
 }
 
 export default {
@@ -134,7 +143,7 @@ export default {
       if (!PATH_RE.test(path) || path.includes('..')) return text('Ongeldig pad', 400);
       if (method === 'GET') {
         const data = await store.get(path);
-        return data ? new Response(data, { headers: { 'content-type': 'application/octet-stream', 'cache-control': 'no-store' } }) : text('Niet gevonden', 404);
+        return data ? new Response(data, { headers: { 'content-type': 'application/octet-stream', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' } }) : text('Niet gevonden', 404);
       }
       const denied = await allowedToWrite(request, env, store);
       if (denied) return denied;

@@ -12,12 +12,13 @@ function admin_app(): App
     $_FILES = [];
     $_SERVER['REMOTE_ADDR'] = '10.0.0.1';
     $d = tmp_dir();
-    return new App(['data_dir' => $d, 'admin_user' => 'oma', 'admin_password_hash' => password_hash('geheim-123', PASSWORD_DEFAULT), 'base_url' => 'http://x', 'force_https' => false]);
+    return $GLOBALS['__admin_app'] = new App(['data_dir' => $d, 'admin_user' => 'oma', 'admin_password_hash' => password_hash('geheim-123', PASSWORD_DEFAULT), 'base_url' => 'http://x', 'force_https' => false]);
 }
 
-function admin_login(): string
+/** Logt in bij $app, of anders bij de laatste admin_app(). */
+function admin_login(?App $app = null): string
 {
-    $_SESSION['auth'] = ['user' => 'oma', 'at' => time()];
+    $_SESSION['auth'] = ['user' => 'oma', 'at' => time(), 'key' => ($app ?? $GLOBALS['__admin_app'])->auth()->accountKey()];
     return Csrf::token();
 }
 

@@ -3,11 +3,16 @@
   "private": true,
   "description": "Demo van de kennelsite: de echte PHP-code draait in de browser (php-wasm).",
   "type": "module",
-  "scripts": { "build": "node build.mjs" },
+  "scripts": {
+    "build": "node build.mjs"
+  },
   "dependencies": {
-    "@php-wasm/universal": "3.1.68",
-    "@php-wasm/web": "3.1.68",
+    "@php-wasm/universal": "3.1.72",
+    "@php-wasm/web": "3.1.72",
     "events": "3.3.0"
   },
-  "devDependencies": { "esbuild": "0.25.12" }
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "wrangler": "4.177.0"
+  }
 }

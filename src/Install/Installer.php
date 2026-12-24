@@ -344,21 +344,16 @@ final class Installer
         return $c;
     }
 
-    /**
-     * Veilig als de webmap public/ is, of als de hele site in de webmap staat en de
-     * .htaccess in de hoofdmap werkt (dan komt dit verzoek binnen via een herschreven adres).
-     */
+    /** Is echt alleen public/ de webmap? Anders hangt de afscherming van de rest af van de .htaccess-bestanden. */
+    public static function webrootIsPublic(string $root, string $documentRoot): bool
+    {
+        $doc = realpath($documentRoot);
+        return $documentRoot !== '' && $doc !== false && $doc === realpath($root . '/public');
+    }
+
     private function protectedWebroot(array $server): bool
     {
-        $doc = realpath((string) ($server['DOCUMENT_ROOT'] ?? '')) ?: '';
-        if ($doc === '' || PHP_SAPI === 'cli-server') {
-            return true;
-        }
-        if ($doc === realpath($this->root . '/public')) {
-            return true;
-        }
-        $uri = (string) ($server['REQUEST_URI'] ?? '');
-        return $doc === realpath($this->root) && !str_starts_with($uri, '/public/');
+        return PHP_SAPI === 'cli-server' || self::webrootIsPublic($this->root, (string) ($server['DOCUMENT_ROOT'] ?? ''));
     }
 
     private static function isHttps(array $server): bool

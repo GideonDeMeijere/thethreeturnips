@@ -16,8 +16,10 @@ const base = `http://127.0.0.1:${port}`;
 const fail = (m) => { throw new Error(m); };
 
 // Config + data: one litter born 3 days ago, admin "oma" / "test-wachtwoord-1".
+// De hash ligt vast, zoals op de echte site: een nieuwe hash betekent een nieuw wachtwoord, en dan logt de site iedereen uit.
+const hash = execFileSync('php', ['-r', "echo password_hash('test-wachtwoord-1', PASSWORD_DEFAULT);"]).toString();
 writeFileSync(join(dir, 'config.php'), `<?php return ['data_dir' => ${JSON.stringify(join(dir, 'data'))}, 'admin_user' => 'oma',
- 'admin_password_hash' => password_hash('test-wachtwoord-1', PASSWORD_DEFAULT), 'base_url' => '${base}', 'force_https' => false];`);
+ 'admin_password_hash' => '${hash}', 'base_url' => '${base}', 'force_https' => false];`);
 execFileSync('php', ['-r', `require '${root}/src/bootstrap.php'; $c = require '${dir}/config.php'; $app = new Kennel\\App($c);
  $app->litters()->create(['name' => 'Testnest', 'breed' => 'dalmatier', 'born' => date('Y-m-d', strtotime('-2 days')), 'status' => 'geboren']);
  for ($i = 0; $i < 6; $i++) { $im = imagecreatetruecolor(1800, 1200); imagefill($im, 0, 0, imagecolorallocate($im, 40 * $i, 120, 200)); imagejpeg($im, '${dir}/p' . $i . '.jpg'); }`]);
@@ -41,7 +43,7 @@ try {
   await page.click('text=Foto\'s toevoegen');
   await page.waitForSelector('#day-label:has-text("Dag 3")');
   await page.setInputFiles('#photo', [0, 1, 2, 3, 4].map((i) => join(dir, `p${i}.jpg`)));
-  await page.waitForSelector('#status-line:has-text("✔ 5 foto\'s toegevoegd aan Dag 3")', { timeout: 30000 });
+  await page.waitForSelector('#status-line:has-text("✔ 5 foto\'s toegevoegd bij dag 3")', { timeout: 30000 });
   if ((await page.locator('#thumbs img').count()) !== 5) fail('expected 5 thumbs');
 
   await page.goto(base + '/nesten/testnest');

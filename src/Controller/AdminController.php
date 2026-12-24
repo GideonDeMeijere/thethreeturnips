@@ -6,6 +6,7 @@ namespace Kennel\Controller;
 use Kennel\Auth\Csrf;
 use Kennel\Http\Response;
 use Kennel\Http\Router;
+use Kennel\Install\Installer;
 use Kennel\Media\MediaStore;
 
 /** Login, dashboard, texts. */
@@ -71,6 +72,9 @@ final class AdminController extends AdminBase
         $out[] = ['Fotobewerking (GD)', function_exists('imagecreatefromstring') && function_exists('imagejpeg'), function_exists('gd_info') ? (string) (gd_info()['GD Version'] ?? 'aanwezig') : 'ontbreekt: zet in Plesk bij PHP-instellingen de extensie "gd" aan'];
         $out[] = ['Datamap', is_dir($data) && is_writable($data), $data . (is_dir($data) ? (is_writable($data) ? ' (schrijfbaar)' : ' (niet schrijfbaar)') : ' (bestaat niet)')];
         $out[] = ['Map voor foto\'s', is_dir($files) && is_writable($files), $files . (is_dir($files) ? (is_writable($files) ? ' (schrijfbaar)' : ' (niet schrijfbaar)') : ' (bestaat niet)')];
+        $doc = (string) ($_SERVER['DOCUMENT_ROOT'] ?? '');
+        $public = Installer::webrootIsPublic(KENNEL_ROOT, $doc);
+        $out[] = ['Webmap', $public, $doc . ($public ? ' (alleen public/ is bereikbaar)' : ' – veiliger is de map public/: in Plesk bij Hostinginstellingen › Documenthoofdmap')];
         foreach (['memory_limit', 'post_max_size', 'upload_max_filesize', 'open_basedir'] as $k) {
             $out[] = [$k, true, (string) ini_get($k) ?: '(niet ingesteld)'];
         }
@@ -211,7 +215,17 @@ final class AdminController extends AdminBase
             $this->flash('Back-up maken is op deze server niet mogelijk; vraag uw helper.');
             return Response::redirect('/beheer');
         }
-        $tmp = tempnam(sys_get_temp_dir(), 'ktb');
+        // Klaarzetten in de eigen map van de website: de tijdelijke map van de hosting kan gedeeld of afgesloten zijn.
+        $dir = $this->app->filesDir() . '/state';
+        if (!is_dir($dir)) {
+            @mkdir($dir, 0770, true);
+        }
+        foreach (glob("$dir/backup-*.tmp") ?: [] as $old) {
+            if (filemtime($old) < time() - 3600) {
+                @unlink($old); // blijven liggen na een afgebroken download
+            }
+        }
+        $tmp = "$dir/backup-" . bin2hex(random_bytes(8)) . '.tmp';
         \Kennel\Backup::zip($this->app->filesDir(), $tmp, false, $this->app->store());
         register_shutdown_function(static fn() => @unlink($tmp));
         return new Response(200, '', [

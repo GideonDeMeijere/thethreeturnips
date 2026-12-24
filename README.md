@@ -51,7 +51,7 @@ node tests/e2e/smoke.mjs     # browsertest: inloggen, foto's uploaden, lightbox 
 
 Kan de documentroot niet naar `public/` wijzen? Dan moet de inhoud van `public/` in de webroot komen te staan en de rest erbuiten. Pas in dat geval in `public/index.php` het pad naar `src/bootstrap.php` aan. Komt toch de hele repository in de webroot terecht (bijvoorbeeld na uploaden via FTP), dan stuurt de `.htaccess` in de hoofdmap elk verzoek naar `public/`, en blokkeren `.htaccess`-bestanden daarnaast de mappen `src/`, `templates/`, `bin/`, `tests/`, `config/` en `docs/`. De site schrijft ook zelf een blokkerende `.htaccess` in de datamap. Dat werkt alleen op Apache; buiten de webroot is altijd veiliger.
 
-Controleer ook `upload_max_filesize` (minstens 8M) en `memory_limit` (minstens 128M). Foto's worden in de browser al verkleind tot 2400px.
+Controleer ook `upload_max_filesize` (minstens 8M) en `memory_limit` (minstens 128M). Foto's worden in de browser al verkleind tot 1600px.
 
 ### Back-ups
 
@@ -94,7 +94,7 @@ proberen, maar blijft het alleen in je eigen venster. Met **Testgegevens wissen*
 voorbeeldinhoud. Gebruik de testsite alleen voor testgegevens, niet voor de echte site.
 
 - Bouwen: `cd demo && npm ci && node build.mjs ../build/demo`
-- Lokaal testen: zet `DEMO_WRITE_PASSWORD="..."` in `.dev.vars` en start `npx wrangler@4 dev` in de hoofdmap.
+- Lokaal testen: zet `DEMO_WRITE_PASSWORD="..."` in `.dev.vars` en start `demo/node_modules/.bin/wrangler dev` in de hoofdmap (na `npm ci` in `demo/`).
 - Publiceren: `.github/workflows/demo.yml` bij elke push naar `main` (tests, bouwen, `wrangler deploy`).
   Nodig in GitHub: de geheimen `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` en `DEMO_WRITE_PASSWORD`.
 - Verschillen met de echte hosting: Argon2id ontbreekt in php-wasm (de testsite gebruikt bcrypt), de kopjes

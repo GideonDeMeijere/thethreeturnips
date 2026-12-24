@@ -62,7 +62,7 @@ final class App
     public function store(): Store
     {
         return $this->services['store'] ??= !empty($this->config['db'])
-            ? new DbStore((array) $this->config['db'], $this->dataDir())
+            ? new DbStore((array) $this->config['db'], $this->filesDir()) // zelfde map als de prullenbak: verwijderen verplaatst het document daarheen
             : new JsonStore($this->dataDir());
     }
 
@@ -93,7 +93,10 @@ final class App
 
     public function auth(): Auth
     {
-        $config = $this->config;
+        if (isset($this->services['auth'])) {
+            return $this->services['auth'];
+        }
+        $config = ['data_dir' => $this->filesDir()] + $this->config; // sessies in de map die schrijfbaar is
         $store = $this->store();
         if ($store instanceof DbStore) {
             // Met MySQL staat het beheeraccount in de database, niet in config.php.
@@ -101,7 +104,7 @@ final class App
             $config['admin_user'] = $admin['user'] ?? '';
             $config['admin_password_hash'] = $admin['hash'] ?? '';
         }
-        return $this->services['auth'] ??= new Auth(
+        return $this->services['auth'] = new Auth(
             $config,
             new RateLimiter($this->filesDir() . '/state/ratelimit.json'),
             $this->filesDir() . '/state/auth.log'

@@ -56,7 +56,8 @@ final class Backup
         if (!is_dir($dir)) {
             mkdir($dir, 0770, true);
         }
-        $name ??= 'threeturnips-backup-' . date('Y-m-d-His') . ($textsOnly ? '-teksten' : '');
+        // Met een willekeurig stuk in de naam: zo is hij niet te raden als de map ooit via het web bereikbaar is.
+        $name ??= 'threeturnips-backup-' . date('Y-m-d-His') . ($textsOnly ? '-teksten' : '') . '-' . bin2hex(random_bytes(8));
         $path = "$dir/$name.zip";
         self::zip($dataDir, $path, $textsOnly, $store);
         $all = glob("$dir/*.zip") ?: [];

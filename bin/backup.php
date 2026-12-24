@@ -8,5 +8,5 @@ if (PHP_SAPI !== 'cli') {
     exit(1);
 }
 $app = new Kennel\App(kennel_config());
-$path = Kennel\Backup::rotate($app->dataDir(), 8, null, in_array('--texts-only', $argv, true), $app->store());
+$path = Kennel\Backup::rotate($app->filesDir(), 8, null, in_array('--texts-only', $argv, true), $app->store());
 echo "Back-up gemaakt: $path\n";

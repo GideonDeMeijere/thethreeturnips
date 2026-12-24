@@ -117,7 +117,7 @@ function test_dbstore_app_login_uses_database_account()
 function test_dbstore_app_content_trash_restore_and_backup()
 {
     $app = db_app();
-    admin_login();
+    admin_login($app);
     admin_post($app, '/beheer/honden/nieuw', dog_post());
     assert_same('Zoë', $app->dogs()->find('zoe')['call_name']);
     assert_true(!is_dir($app->dataDir() . '/content'), 'geen inhoudsbestanden: alles in de database');

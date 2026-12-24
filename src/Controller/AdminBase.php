@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace Kennel\Controller;
 
 use Kennel\App;
+use Kennel\Auth\Auth;
 use Kennel\Auth\Csrf;
 use Kennel\Http\Response;
 use Kennel\Media\ImageRejected;
@@ -30,8 +31,12 @@ abstract class AdminBase
     protected function guard(callable $handler, bool $json = false): callable
     {
         return function (array $params) use ($handler, $json): Response {
-            $this->boot();
-            if (!$this->app->auth()->check()) {
+            // Zonder sessiecookie is er niemand ingelogd: dan ook geen sessiebestand aanmaken (bots proberen /beheer vaak).
+            $visitor = PHP_SAPI !== 'cli' && !isset($_COOKIE[Auth::COOKIE]);
+            if (!$visitor) {
+                $this->boot();
+            }
+            if ($visitor || !$this->app->auth()->check()) {
                 return $json ? Response::json(['error' => 'uitgelogd'], 401) : Response::redirect('/beheer/inloggen');
             }
             if ($this->isPost() && $_POST === [] && $_FILES === [] && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
